@@ -1,0 +1,74 @@
+# photo.sherpa.yaml — Sherpa 3's reading of photo.cmnd: resolved photoproduction, e- p at EIC energies
+# (photoproduction.toml, jets.toml). legacy/_xx/photo_ep.sherpa.yaml, which matched it to Pythia line by line
+# (its DIFFERS notes stand), for an electron beam.
+#
+# Heimdall owns the run control and writes it into the point card: BEAMS and BEAM_ENERGIES (the lepton first),
+# the proton's PDF_SET[1] (MPI_PDF_SET[1] follows it), EVENTS, RANDOM_SEED and EVENT_OUTPUT.
+
+# ── beams ────────────────────────────────────────────────────────────────────
+# The lepton first, then the proton, as Sherpa wants (a process's incoming particles in beam order, the
+# lepton first) and as Pythia is given too (`Beams:idA` the lepton), so the two share one frame: the
+# lepton along +z. An analysis that does not read DISKinematics::orientation() sees eta mirrored against
+# runs made proton-first (00/B26 was that trap).
+# BEAMS and BEAM_ENERGIES are set by the plan; for 18x275, [11, 2212] and [18.0, 275.0].
+BEAM_SPECTRA: [EPA, Monochromatic]
+
+# `PDF:lepton2gamma = on` + `Photon:Q2max = 1.0`.
+EPA:
+  Q2Max: 1.0
+
+# ── parton densities ─────────────────────────────────────────────────────────
+# One per beam, in beam order: the photon's from Sherpa's built-in CJK, the proton's from LHAPDF.
+#
+# The photon PDF is the one place the two generators can be matched exactly. Pythia has exactly one
+# photon PDF and no way to change it — `PDF:GammaSet` is `min="1" max="1"`, CJKL — and Sherpa's
+# `CJKSherpa` library provides `CJKLLO`, the same leading-order parameterisation.
+PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
+PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed]
+
+# The multiple-interaction model reads `MPI_PDF_SET`, **not** `PDF_SET`, and falls back to Sherpa's
+# compiled default (`PDF4LHC21_40_pdfas`) when it is absent — a set this LHAPDF installation does not
+# have, so leaving these out makes every run with a hadron beam die in initialisation with an error
+# that names a set nothing in the card asked for. Measured in P7-S02.
+MPI_PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
+MPI_PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed]
+
+# ── the hard process ─────────────────────────────────────────────────────────
+# `93` is Sherpa's light-parton container, so `93 93 -> 93 93` is `HardQCD:all` with a resolved photon
+# on one side. Leading order only.
+PROCESSES:
+  - 93 93 -> 93 93:
+      Order: {QCD: 2, EW: 0}
+
+# DIFFERS: `PhaseSpace:pTHatMin = 6.` is a cut on the 2->2 matrix element's pT-hat. Sherpa regulates
+# the same divergence with a jet cut on the matrix-element final state. The two agree on which region
+# is being kept and not on its edge: a clustered jet is not a parton, so the turn-on differs in the
+# first bin or two. There is no pT-hat cut in Sherpa to use instead.
+SELECTORS:
+  - NJetFinder:
+      N: 2
+      PTMin: 6.0
+      R: 1.0
+      Exp: 1
+
+# DIFFERS, twice over.
+#
+# 1. `MultipartonInteractions:pT0Ref = 3.2` is a Pythia tune parameter. Sherpa's MPI is Amisic, a
+#    different model with its own tune, so there is no number to copy across — only "MPI on" would
+#    match, not the tune.
+# 2. **Amisic is off here because it does not work for this process on this machine.** Measured in
+#    P7-S02: with `MI_HANDLER: Amisic` the integration finished in 75 s and then produced *0 events
+#    in 768 s*; with `None` the same card produces 2 000 events in 4 s. So a Sherpa point currently
+#    has **no underlying event**, which is a real difference from the Pythia reference and not a
+#    modelling choice. Turn it back on when someone works out why.
+MI_HANDLER: None #Amisic
+
+# BATCH_MODE: 5
+
+NLO_Model: MC@NLO
+SCALES: METS{H_T2/4}{H_T2/4}{H_T2/4}
+ME_GENERATORS: [Comix]
+
+# DIFFERS: weighted events (Pythia's are unweighted); Rivet takes either. legacy's choice, kept.
+EVENT_GENERATION_MODE: Weighted
+

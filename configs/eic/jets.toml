@@ -1,0 +1,24 @@
+# jets.toml — inclusive jets in photoproduction, e- p at EIC energies: photoproduction.toml's events and
+# variations, through this work dir's own photo_eic (modules/legacy/Rivet: jet E_T and pseudorapidity with
+# the k_T, anti-k_T and SISCone algorithms, in the ZEUS 2012 style at EIC energies). Build it first:
+# `heimdall build`.
+#
+#   heimdall run eic/jets                        the generators side by side, at 18x275
+#   heimdall run eic/jets generator_energies     a page per beam setting, a curve per generator
+#
+# Everything is photoproduction.toml's (imported), but the analysis and the names.
+
+[file]
+schema = 3
+import = ["photoproduction"]
+
+[run]
+name    = "jets"
+project = "eic"
+
+[tools.rivet]
+analyses = ["photo_eic"]
+output   = "jets.yoda"
+
+[tools.yd2rt]
+output = "jets.root"

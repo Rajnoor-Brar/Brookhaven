@@ -1,0 +1,109 @@
+# dis.toml — neutral-current DIS dijets at HERA, Pythia 8 and Sherpa 3 against ZEUS (ZEUS_2010_I875006,
+# Rivet's own analysis and data: 125 < Q^2 < 20000 GeV^2, k_T jets in the Breit frame, E_T > 8 GeV,
+# M_jj > 20 GeV). Leading-order generators against dijets: the normalisation is not the point, the shapes
+# are.
+#
+#   heimdall run zeus/dis                      the generators against the data
+#   heimdall run zeus/dis generator_pdf        a page per generator, a curve per PDF
+
+[file]
+schema = 3
+import = ["common"]
+
+[file.vars]
+pythia_card = "dis.cmnd"
+sherpa_card = "dis.sherpa.yaml"
+
+[run]
+name    = "dis"
+project = "zeus"
+run     = "generators"
+events  = 1_000_000
+threads = 4                        # Pythia's; Sherpa runs one process per point
+chain   = [["@generator", "rivet"], "yd2rt"]
+plot    = ["totality"]               # the sets each configuration draws (its own plot below)
+
+[tools.rivet]
+input       = "events.hepmc"
+analyses    = ["ZEUS_2010_I875006"]
+output      = "dis.yoda"
+stall_after = 5200
+
+[tools.yd2rt]
+input  = "rivet"
+output = "dis.root"
+
+[cfgs.generators]
+description = "Pythia 8 and Sherpa 3 at HERA, against ZEUS's NC DIS dijets"
+vary        = ["generator"]
+
+[cfgs.pdf]
+description = "The proton's PDF, Pythia 8, against ZEUS's NC DIS dijets"
+vary        = ["pdf"]
+fixed       = { generator = "py8" }
+
+[cfgs.generator_pdf]
+description = "Generators x PDFs: a page per generator, a curve per PDF"
+vary        = ["generator", "pdf"]
+plot_points = ["generator"]
+plot        = ["totality", "generator_by_pdf", "together"]
+
+[plot.data]
+file   = "rivet:ZEUS_2010_I875006"
+legend = "ZEUS"
+
+[plot.data.map]                    # each MC object to its data (explicit, never matched by name)
+"d01-x01-y01" = "/REF/ZEUS_2010_I875006/d01-x01-y01"
+"d01-x01-y02" = "/REF/ZEUS_2010_I875006/d01-x01-y02"
+"d01-x01-y03" = "/REF/ZEUS_2010_I875006/d01-x01-y03"
+"d02-x01-y01" = "/REF/ZEUS_2010_I875006/d02-x01-y01"
+"d02-x01-y02" = "/REF/ZEUS_2010_I875006/d02-x01-y02"
+"d02-x01-y03" = "/REF/ZEUS_2010_I875006/d02-x01-y03"
+"d03-x01-y01" = "/REF/ZEUS_2010_I875006/d03-x01-y01"
+"d03-x01-y02" = "/REF/ZEUS_2010_I875006/d03-x01-y02"
+"d03-x01-y03" = "/REF/ZEUS_2010_I875006/d03-x01-y03"
+"d04-x01-y01" = "/REF/ZEUS_2010_I875006/d04-x01-y01"
+"d04-x01-y02" = "/REF/ZEUS_2010_I875006/d04-x01-y02"
+"d04-x01-y03" = "/REF/ZEUS_2010_I875006/d04-x01-y03"
+"d05-x01-y01" = "/REF/ZEUS_2010_I875006/d05-x01-y01"
+"d05-x01-y02" = "/REF/ZEUS_2010_I875006/d05-x01-y02"
+"d05-x01-y03" = "/REF/ZEUS_2010_I875006/d05-x01-y03"
+"d06-x01-y01" = "/REF/ZEUS_2010_I875006/d06-x01-y01"
+"d06-x01-y02" = "/REF/ZEUS_2010_I875006/d06-x01-y02"
+"d06-x01-y03" = "/REF/ZEUS_2010_I875006/d06-x01-y03"
+"d07-x01-y01" = "/REF/ZEUS_2010_I875006/d07-x01-y01"
+"d07-x01-y02" = "/REF/ZEUS_2010_I875006/d07-x01-y02"
+"d07-x01-y03" = "/REF/ZEUS_2010_I875006/d07-x01-y03"
+"d08-x01-y01" = "/REF/ZEUS_2010_I875006/d08-x01-y01"
+"d08-x01-y02" = "/REF/ZEUS_2010_I875006/d08-x01-y02"
+"d08-x01-y03" = "/REF/ZEUS_2010_I875006/d08-x01-y03"
+"d09-x01-y01" = "/REF/ZEUS_2010_I875006/d09-x01-y01"
+"d09-x01-y02" = "/REF/ZEUS_2010_I875006/d09-x01-y02"
+"d09-x01-y03" = "/REF/ZEUS_2010_I875006/d09-x01-y03"
+"d10-x01-y01" = "/REF/ZEUS_2010_I875006/d10-x01-y01"
+"d10-x01-y02" = "/REF/ZEUS_2010_I875006/d10-x01-y02"
+"d10-x01-y03" = "/REF/ZEUS_2010_I875006/d10-x01-y03"
+"d11-x01-y01" = "/REF/ZEUS_2010_I875006/d11-x01-y01"
+"d11-x01-y02" = "/REF/ZEUS_2010_I875006/d11-x01-y02"
+"d11-x01-y03" = "/REF/ZEUS_2010_I875006/d11-x01-y03"
+"d12-x01-y01" = "/REF/ZEUS_2010_I875006/d12-x01-y01"
+"d12-x01-y02" = "/REF/ZEUS_2010_I875006/d12-x01-y02"
+"d12-x01-y03" = "/REF/ZEUS_2010_I875006/d12-x01-y03"
+"d13-x01-y01" = "/REF/ZEUS_2010_I875006/d13-x01-y01"
+"d13-x01-y02" = "/REF/ZEUS_2010_I875006/d13-x01-y02"
+"d13-x01-y03" = "/REF/ZEUS_2010_I875006/d13-x01-y03"
+"d14-x01-y01" = "/REF/ZEUS_2010_I875006/d14-x01-y01"
+"d14-x01-y02" = "/REF/ZEUS_2010_I875006/d14-x01-y02"
+"d14-x01-y03" = "/REF/ZEUS_2010_I875006/d14-x01-y03"
+"d15-x01-y01" = "/REF/ZEUS_2010_I875006/d15-x01-y01"
+"d15-x01-y02" = "/REF/ZEUS_2010_I875006/d15-x01-y02"
+"d15-x01-y03" = "/REF/ZEUS_2010_I875006/d15-x01-y03"
+"d16-x01-y01" = "/REF/ZEUS_2010_I875006/d16-x01-y01"
+"d16-x01-y02" = "/REF/ZEUS_2010_I875006/d16-x01-y02"
+"d16-x01-y03" = "/REF/ZEUS_2010_I875006/d16-x01-y03"
+"d17-x01-y01" = "/REF/ZEUS_2010_I875006/d17-x01-y01"
+"d17-x01-y02" = "/REF/ZEUS_2010_I875006/d17-x01-y02"
+"d17-x01-y03" = "/REF/ZEUS_2010_I875006/d17-x01-y03"
+"d18-x01-y01" = "/REF/ZEUS_2010_I875006/d18-x01-y01"
+"d18-x01-y02" = "/REF/ZEUS_2010_I875006/d18-x01-y02"
+"d18-x01-y03" = "/REF/ZEUS_2010_I875006/d18-x01-y03"

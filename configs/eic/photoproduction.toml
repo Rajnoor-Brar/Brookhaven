@@ -1,0 +1,59 @@
+# photoproduction.toml — photoproduction, e- p at EIC energies: a quasi-real photon (Q^2 < 1 GeV^2) from
+# the electron, resolved or direct, on a parton of the proton. Pythia 8 and Sherpa 3 (photo.cmnd,
+# photo.sherpa.yaml: Sherpa's is the resolved part, its DIFFERS notes say why), through Rivet's
+# MC_PHOTOPRODUCTION (jets with E_T > 6 GeV and the photon's kinematics, at any beam energies).
+#
+#   heimdall run eic/photoproduction                     the generators side by side, at 18x275
+#   heimdall run eic/photoproduction generator_energies  a page per beam setting, a curve per generator
+#
+# The generators, the beams, the energies and the PDFs are common.toml's. No polarisation: a quasi-real
+# photon's interactions here do not depend on the electron's helicity in any observable these analyses fill.
+
+[file]
+schema = 3
+import = ["common"]
+
+[file.vars]
+pythia_card = "photo.cmnd"
+sherpa_card = "photo.sherpa.yaml"
+
+[run]
+name    = "photoproduction"
+project = "eic"
+run     = "energies"
+events  = 1_000_000
+threads = 4                         # Pythia's; Sherpa runs one process per point
+parallelism = 4
+chain   = [["@generator", "rivet"], "yd2rt"]
+plot    = ["totality"]               # the sets each configuration draws (generator_energies: its own)
+
+[tools.rivet]
+input    = "events.hepmc"
+analyses = ["photo_eic"]
+output   = "photo.yoda"
+
+[tools.yd2rt]
+input  = "rivet"
+output = "photo.root"
+
+# ── configurations ─────────────────────────────────────────────────────────────────────────────────
+
+[cfgs.generators]
+description = "Pythia 8 and Sherpa 3 at 18x275"
+vary        = ["generator"]
+
+[cfgs.energies]
+description = "The eight beam settings, Pythia 8"
+vary        = ["energies"]
+
+[cfgs.pdf]
+description = "The proton's PDF, Pythia 8 at 18x275"
+vary        = ["pdf"]
+
+[cfgs.generator_energies]
+description = "Generators x beam settings: a page per setting, a curve per generator"
+vary        = ["generator", "energies"]
+plot_points = ["energies"]
+plot        = ["totality", "energies_by_generator"]
+
+

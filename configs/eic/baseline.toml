@@ -1,0 +1,190 @@
+# baseline.toml — the active EIC baseline: DIS, showers, photoproduction and
+# jets all run for every point.  They share the same generator, beams and PDF
+# setting, but use two physical event streams: DIS (Q^2 > 4 GeV^2) and EPA
+# photoproduction (Q^2 < 1 GeV^2).  This is essential for Sherpa, whose EPA
+# spectrum cannot also describe monochromatic DIS in one card.
+
+[file]
+schema = 3
+import = ["common"]
+
+# These satisfy the inherited generic tool tables; the baseline chain uses the
+# explicit py8_*/sh3_* aliases below.
+[file.vars]
+pythia_card = "baseline_dis.cmnd"
+sherpa_card = "baseline_dis.sherpa.yaml"
+
+[run]
+name    = "baseline"
+project = "eic"
+run     = "generators"
+events  = 200_000
+threads = 4
+chain   = ["@generator"]
+plot    = ["totality"]               # the sets each configuration draws (generator_energies: its own)
+
+# Every generator point expands to both channels.  The output pair is kept
+# separate because their cross sections and Rivet analyses are distinct.
+[quantities.generator]
+fixed  = "py8"
+points = [
+  { tag = "py8", value = [["py8_dis", "rivet_dis"], "yd2rt_dis", ["py8_photo", "rivet_photo"], "yd2rt_photo"], label = "Pythia 8.318" },
+  { tag = "sh3", value = [["sh3_dis", "rivet_dis"], "yd2rt_dis", ["sh3_photo", "rivet_photo"], "yd2rt_photo"], label = "Sherpa 3.0.5" },
+]
+
+[tools.py8_dis]
+uses   = "pythia"
+card   = "baseline_dis.cmnd"
+output = "dis-events.hepmc"
+
+[tools.py8_photo]
+uses   = "pythia"
+card   = "baseline_photo.cmnd"
+output = "photo-events.hepmc"
+
+[tools.sh3_dis]
+uses        = "sherpa"
+card        = "baseline_dis.sherpa.yaml"
+output      = "dis-events.hepmc"
+stall_after = 1200
+
+[tools.sh3_photo]
+uses        = "sherpa"
+card        = "baseline_photo.sherpa.yaml"
+output      = "photo-events.hepmc"
+stall_after = 1200
+
+[tools.rivet_dis]
+uses     = "rivet"
+input    = "dis-events.hepmc"
+analyses = ["MC_DIS", "MC_FSPARTICLES", "MC_IDENTIFIED"]
+output   = "dis.yoda"
+
+[tools.rivet_photo]
+uses     = "rivet"
+input    = "photo-events.hepmc"
+analyses = ["MC_PHOTOPRODUCTION", "photo_eic"]
+output   = "photo.yoda"
+
+[tools.yd2rt_dis]
+uses   = "yd2rt"
+input  = "dis.yoda"
+output = "dis.root"
+
+[tools.yd2rt_photo]
+uses   = "yd2rt"
+input  = "photo.yoda"
+output = "photo.root"
+
+# Sherpa reads the longitudinal electron polarisation in the DIS stream only.
+[quantities.polarisation]
+to     = { sh3_dis = "BEAM_POLARIZATIONS[0]" }   # the electron's: beam A
+fixed  = "unpol"
+points = [
+  { tag = "unpol", value = 0.0,  label = "unpolarised" },
+  { tag = "pol65", value = 0.65, label = "$P_{e}$ = 65%" },
+  { tag = "pol70", value = 0.70, label = "$P_{e}$ = 70%" },
+  { tag = "pol75", value = 0.75, label = "$P_{e}$ = 75%" },
+]
+
+# Pythia-specific shower and photoproduction knobs retained from legacy/eic.
+[quantities.recoil]
+to     = { py8_dis = "SpaceShower:dipoleRecoil" }
+fixed  = "dipole"
+points = [
+  { tag = "dipole", value = true,  label = "dipole recoil" },
+  { tag = "global", value = false, label = "global recoil" },
+]
+
+[quantities.jet_radius]
+to     = { "rivet_photo/photo_eic" = "R" }
+fixed  = "r10"
+points = [
+  { tag = "r04", value = 0.4, label = "R = 0.4" },
+  { tag = "r07", value = 0.7, label = "R = 0.7" },
+  { tag = "r10", value = 1.0, label = "R = 1.0" },
+]
+
+[quantities.pthatmin]
+to     = { py8_photo = "PhaseSpace:pTHatMin" }
+fixed  = "pth6"
+points = [
+  { tag = "pth4", value = 4.0, label = "$\\hat{p}_T > 4$ GeV" },
+  { tag = "pth5", value = 5.0, label = "$\\hat{p}_T > 5$ GeV" },
+  { tag = "pth6", value = 6.0, label = "$\\hat{p}_T > 6$ GeV" },
+]
+
+[quantities.pt0ref]
+to     = { py8_photo = "MultipartonInteractions:pT0Ref" }
+fixed  = "pt32"
+points = [
+  { tag = "pt28", value = 2.8, label = "$p_{T0}^{ref} = 2.8$ GeV" },
+  { tag = "pt30", value = 3.0, label = "$p_{T0}^{ref} = 3.0$ GeV" },
+  { tag = "pt32", value = 3.2, label = "$p_{T0}^{ref} = 3.2$ GeV" },
+  { tag = "pt34", value = 3.4, label = "$p_{T0}^{ref} = 3.4$ GeV" },
+]
+
+[quantities.mpi]
+to     = { py8_photo = "PartonLevel:MPI" }
+fixed  = "on"
+points = [
+  { tag = "on",  value = true,  label = "MPI on" },
+  { tag = "off", value = false, label = "MPI off" },
+]
+
+[cfgs.generators]
+description = "Both baseline channels, Pythia 8 versus Sherpa 3 at 18x275"
+vary        = ["generator"]
+
+[cfgs.energies]
+description = "Both baseline channels across all EIC beam settings, Pythia 8"
+vary        = ["energies"]
+
+[cfgs.pdf]
+description = "Both baseline channels across proton PDFs, Pythia 8 at 18x275"
+vary        = ["pdf"]
+
+[cfgs.generator_energies]
+description = "Generators x EIC beam settings, with both channels active at every point"
+vary        = ["generator", "energies"]
+plot_points = ["energies"]
+plot        = ["totality", "energies_by_generator"]
+
+[cfgs.polarisation]
+description = "Sherpa baseline across electron longitudinal polarisations"
+vary        = ["polarisation"]
+fixed       = { generator = "sh3" }
+
+[cfgs.generator_polarisation]
+description = "Pythia baseline (unpolarised) and Sherpa baseline at each polarisation"
+vary        = [{ points = [
+  { generator = "py8" },
+  { generator = "sh3", polarisation = "unpol" },
+  { generator = "sh3", polarisation = "pol65" },
+  { generator = "sh3", polarisation = "pol70" },
+  { generator = "sh3", polarisation = "pol75" },
+] }]
+
+[cfgs.energies_polarisation]
+description = "Sherpa baseline across beam settings x electron polarisation"
+vary        = ["energies", "polarisation"]
+plot_points = ["energies"]
+fixed       = { generator = "sh3" }
+
+[cfgs.shower_recoil]
+description = "Pythia DIS shower recoil with the photoproduction/jet channel also active"
+vary        = ["recoil"]
+fixed       = { generator = "py8" }
+
+[cfgs.jet_radius]
+description = "Jet-radius variation in the active photoproduction channel, for both generators"
+vary        = ["jet_radius"]
+
+[cfgs.photo_model]
+description = "Pythia photoproduction pT-hat, MPI pT0 and MPI switches; DIS remains active"
+vary        = ["pthatmin", "pt0ref", "mpi"]
+fixed       = { generator = "py8" }
+
+[plot]
+formats = ["pdf", "png"]
+ratio   = true
