@@ -32,8 +32,8 @@ shards   = 10
 
 [run]
 name          = "eic"
-serial        = 2
-project       = "PhotoProduction"
+# serial        = 2
+project       = "legacy"
 run           = "single"
 # sweep_runs    = ["ener0", "ener1", "ener2", "ener3"]
 threads       = 12            # Pythia's; with rivet's 10 shards that fills the 24 hardware threads
@@ -71,7 +71,7 @@ folder      = "Energies_50M"
 events      = 50_000_000
 
 [cfgs.single]
-events      = 25_000_000
+events      = 1_000_000
 description = "One run at the static point"
 
 # [cfgs.energy_pdf]
