@@ -1,6 +1,6 @@
 # zeus_jets_report.toml — zeus_report.toml, then Sherpa's FastjetFinder selector: for a Run of zeus_sherpa.
 #
-#   heimdall report eic/zeus_jets_report.toml eic/zeus_sherpa/01_sherpa_pdf_dr_alg
+#   heimdall report eic/reports/zeus_jets_report.toml eic/zeus_sherpa/01_sherpa_pdf_dr_alg
 
 [report]
 template = "zeus_report"

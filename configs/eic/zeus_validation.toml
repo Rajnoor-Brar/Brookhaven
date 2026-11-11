@@ -2,7 +2,7 @@
 #
 #   heimdall run eic/zeus_validation                     generators x PDFs (the Runs 01 to 14)
 #   heimdall run eic/zeus_validation generator_pdf_mpi   the same, MPI on and off
-#   heimdall report eic/zeus_report.toml <Run>           its report (zeus_report.toml)
+#   heimdall report eic/reports/zeus_report.toml <Run>           its report (zeus_report.toml)
 #
 # The beams, PDFs, Rivet and cards are zeus.toml's; the look and sets zeus_plot.toml's.
 
@@ -60,4 +60,4 @@ plot_points = ["generator", "mpi"]
 plot        = ["totality", "mpi_pythia_few", "mpi_sherpa_few", "mpi_by_pdf"]
 
 [report]
-template = "zeus_validation_report"
+template = "eic/reports/zeus_validation_report"

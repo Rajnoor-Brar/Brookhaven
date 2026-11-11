@@ -9,10 +9,10 @@
 #   zeus_lepton_report.toml   the lepton's QED and PDF    (zeus_pythia pythia_qed_lepton, pdf_ptref_qed_lepton)
 #   zeus_jets_report.toml     Sherpa's jet finder         (zeus_sherpa)
 #
-#   heimdall report eic/zeus_report.toml eic/zeus_validation/14_generator_pdf
-#   heimdall report eic/zeus_ptref_report.toml eic/zeus_pythia/01_pdf_ptref
-#   heimdall report eic/zeus_report.toml <Run> --list            what it would hold; nothing written
-#   heimdall report eic/zeus_report.toml <Run> -o <folder>       built elsewhere than reports/
+#   heimdall report eic/reports/zeus_report.toml eic/zeus_validation/14_generator_pdf
+#   heimdall report eic/reports/zeus_ptref_report.toml eic/zeus_pythia/01_pdf_ptref
+#   heimdall report eic/reports/zeus_report.toml <Run> --list            what it would hold; nothing written
+#   heimdall report eic/reports/zeus_report.toml <Run> -o <folder>       built elsewhere than reports/
 #
 # What it holds, in order: what was run; how the numbers are made (Heimdall writes it); the numbers (the
 # leaderboard, the marginals: one axis at a time, the others averaged over; each category's ranking); the

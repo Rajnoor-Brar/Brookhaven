@@ -1,6 +1,6 @@
 # photoproduction_generators_report.toml — photoproduction_report.toml, then Pythia 8 against Sherpa 3: for a Run of generators or generator_energies.
 #
-#   heimdall report eic/photoproduction_generators_report.toml eic/photoproduction/<NN>_<configuration>
+#   heimdall report eic/reports/photoproduction_generators_report.toml eic/photoproduction/<NN>_<configuration>
 
 [report]
 template = "photoproduction_report"

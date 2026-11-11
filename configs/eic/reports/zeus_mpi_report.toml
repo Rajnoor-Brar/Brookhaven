@@ -1,6 +1,6 @@
 # zeus_mpi_report.toml — zeus_validation_report.toml, then MPI on and off: for a Run of zeus_validation generator_pdf_mpi.
 #
-#   heimdall report eic/zeus_mpi_report.toml eic/zeus_validation/<NN>_generator_pdf_mpi
+#   heimdall report eic/reports/zeus_mpi_report.toml eic/zeus_validation/<NN>_generator_pdf_mpi
 
 [report]
 template = "zeus_validation_report"

@@ -5,7 +5,7 @@
 #
 #   heimdall run eic/photoproduction                          Pythia 8 over the PDFs and the eight beam settings
 #   heimdall run eic/photoproduction generator_energies       a page per beam setting, a curve per generator
-#   heimdall report eic/photoproduction_report.toml <Run>     its report (photoproduction_report.toml)
+#   heimdall report eic/reports/photoproduction_report.toml <Run>     its report (photoproduction_report.toml)
 #
 # This file is the physics and the configurations. The generators, beams, energies and PDFs are common.toml's;
 # how the pages look and which sets there are, photoproduction_plot.toml's; what the report shows,
@@ -99,4 +99,4 @@ plot_points = ["polarisation"]
 plot        = ["totality", "polarisation_by_energies"]
 
 [report]
-template = "photoproduction_report"
+template = "eic/reports/photoproduction_report"

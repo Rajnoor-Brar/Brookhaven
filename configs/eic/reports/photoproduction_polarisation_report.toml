@@ -1,6 +1,6 @@
 # photoproduction_polarisation_report.toml — photoproduction_report.toml, then the electron's polarisation: for a Run of polarisation_energies or polarisation_energies_pdf.
 #
-#   heimdall report eic/photoproduction_polarisation_report.toml eic/photoproduction/<NN>_<configuration>
+#   heimdall report eic/reports/photoproduction_polarisation_report.toml eic/photoproduction/<NN>_<configuration>
 
 [report]
 template = "photoproduction_report"

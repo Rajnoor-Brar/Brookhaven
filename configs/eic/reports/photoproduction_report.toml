@@ -3,8 +3,8 @@
 # A section whose set a Run cannot draw (an axis it does not vary) is left out, and said.
 # Every key: Heimdall's docs/reference/settings/report.md.
 #
-#   heimdall report eic/photoproduction_report.toml eic/photoproduction/01_energies
-#   heimdall report eic/photoproduction_report.toml <Run> --list     what it would hold; nothing written
+#   heimdall report eic/reports/photoproduction_report.toml eic/photoproduction/01_energies
+#   heimdall report eic/reports/photoproduction_report.toml <Run> --list     what it would hold; nothing written
 #
 # It shows only what every Run of the errand has (the beam settings); an axis only some configurations vary has a
 # recipe of its own that lays its sections over this one:

@@ -1,6 +1,6 @@
 # photoproduction_pdf_report.toml — photoproduction_report.toml, then the proton's PDF: for a Run of pythia_pdfs_energies, pdf or polarisation_energies_pdf.
 #
-#   heimdall report eic/photoproduction_pdf_report.toml eic/photoproduction/<NN>_<configuration>
+#   heimdall report eic/reports/photoproduction_pdf_report.toml eic/photoproduction/<NN>_<configuration>
 
 [report]
 template = "photoproduction_report"

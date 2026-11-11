@@ -14,17 +14,17 @@ file naming them.
 | `plot.toml` | backends, formats, each PDF's colour, each generator's line, generator × PDF sets | the `*_plot.toml` files |
 | `photoproduction.toml` | **errand** `photoproduction`: polarisation, its configurations | `heimdall run eic/photoproduction <cfg>` |
 | `photoproduction_plot.toml` | its sets: energies, generators, PDFs, polarisation, one axis a page | `photoproduction.toml` |
-| `photoproduction_report.toml` | its report: what was run, the numbers, the beam settings | its `[report] template` |
-| `photoproduction_{pdf,polarisation,generators}_report.toml` | that report, then one axis more | `heimdall report` by hand |
+| `reports/photoproduction_report.toml` | its report: what was run, the numbers, the beam settings | its `[report] template` |
+| `reports/photoproduction_{pdf,polarisation,generators}_report.toml` | that report, then one axis more | `heimdall report` by hand |
 | `zeus.toml` | HERA's beams, the eight PDFs, Rivet's ZEUS analysis, the cards | the `zeus_*` errand files |
 | `zeus_plot.toml` | ZEUS's data, y ranges, colours, every ZEUS set | the `zeus_*` errand files |
 | `zeus_validation.toml` | **errand** `zeus_validation`: generators × PDFs, MPI on/off | `heimdall run eic/zeus_validation <cfg>` |
 | `zeus_pythia.toml` | **errand** `zeus_pythia`: pT0Ref, the lepton's QED shower and PDF | `heimdall run eic/zeus_pythia <cfg>` |
 | `zeus_sherpa.toml` | **errand** `zeus_sherpa`: FastjetFinder DR and algorithm | `heimdall run eic/zeus_sherpa <cfg>` |
 | `zeus_test.toml` | **errand** `zeus_test`: 10k events, four PDFs, Pythia | `heimdall run eic/zeus_test test` |
-| `zeus_report.toml` | the ZEUS report: what was run, the numbers, the PDFs, the rest of the analysis | `zeus_pythia`, `zeus_sherpa` |
-| `zeus_validation_report.toml` | that, then Pythia against Sherpa, in one pool | `zeus_validation` |
-| `zeus_{mpi,ptref,lepton,jets}_report.toml` | that, then one axis more | `heimdall report` by hand |
+| `reports/zeus_report.toml` | the ZEUS report: what was run, the numbers, the PDFs, the rest of the analysis | `zeus_pythia`, `zeus_sherpa` |
+| `reports/zeus_validation_report.toml` | that, then Pythia against Sherpa, in one pool | `zeus_validation` |
+| `reports/zeus_{mpi,ptref,lepton,jets}_report.toml` | that, then one axis more | `heimdall report` by hand |
 
 Cards: `photo.cmnd`, `photo.sherpa.yaml` (EIC), `zeus.cmnd`, `zeus.yaml` (HERA). Sherpa runs the resolved part
 alone, and Pythia direct and resolved: keep that difference in any comparison of the two.
@@ -35,10 +35,10 @@ A Run's report is its errand's recipe. An axis only some configurations vary has
 its sections over the errand's:
 
 ```bash
-heimdall report eic/zeus_validation_report.toml eic/zeus_validation/14_generator_pdf
-heimdall report eic/zeus_ptref_report.toml eic/zeus_pythia/01_pdf_ptref
-heimdall report eic/zeus_jets_report.toml eic/zeus_sherpa/01_sherpa_pdf_dr_alg
-heimdall report eic/photoproduction_polarisation_report.toml eic/photoproduction/01_polarisation_energies
+heimdall report eic/reports/zeus_validation_report.toml eic/zeus_validation/14_generator_pdf
+heimdall report eic/reports/zeus_ptref_report.toml eic/zeus_pythia/01_pdf_ptref
+heimdall report eic/reports/zeus_jets_report.toml eic/zeus_sherpa/01_sherpa_pdf_dr_alg
+heimdall report eic/reports/photoproduction_polarisation_report.toml eic/photoproduction/01_polarisation_energies
 ```
 
 Add `--list` to see what one would hold, or `-o <folder>` to build it outside `reports/`.

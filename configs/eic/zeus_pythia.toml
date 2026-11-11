@@ -3,7 +3,7 @@
 #
 #   heimdall run eic/zeus_pythia                         the pT0Ref scan, 2.4 to 4.0 GeV, x PDFs
 #   heimdall run eic/zeus_pythia pythia_qed_lepton       the lepton switches x PDFs
-#   heimdall report eic/zeus_report.toml <Run>           its report (zeus_report.toml)
+#   heimdall report eic/reports/zeus_report.toml <Run>           its report (zeus_report.toml)
 #
 # The beams, PDFs, Rivet and cards are zeus.toml's; the look and sets zeus_plot.toml's.
 
@@ -81,4 +81,4 @@ fixed       = { generator = "py8" }
 plot        = ["totality", "ptref_by_pdf_lepton"]
 
 [report]
-template = "zeus_report"
+template = "eic/reports/zeus_report"

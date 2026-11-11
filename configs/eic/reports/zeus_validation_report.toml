@@ -1,7 +1,7 @@
 # zeus_validation_report.toml — zeus_report.toml, then Pythia 8 against Sherpa 3: for a Run of zeus_validation
 # (its errand file's [report] template names it). zeus_mpi_report.toml lays MPI on and off over it.
 #
-#   heimdall report eic/zeus_validation_report.toml eic/zeus_validation/14_generator_pdf
+#   heimdall report eic/reports/zeus_validation_report.toml eic/zeus_validation/14_generator_pdf
 
 [report]
 template = "zeus_report"

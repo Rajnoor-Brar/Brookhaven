@@ -2,7 +2,7 @@
 # across proton PDFs.
 #
 #   heimdall run eic/zeus_sherpa                         DR x algorithm x PDFs
-#   heimdall report eic/zeus_report.toml <Run>           its report (zeus_report.toml)
+#   heimdall report eic/reports/zeus_report.toml <Run>           its report (zeus_report.toml)
 #
 # The beams, PDFs, Rivet and cards are zeus.toml's; the look and sets zeus_plot.toml's.
 
@@ -64,4 +64,4 @@ vary        = ["jet_algorithm"]
 fixed       = { generator = "sh3" }
 
 [report]
-template = "zeus_report"
+template = "eic/reports/zeus_report"

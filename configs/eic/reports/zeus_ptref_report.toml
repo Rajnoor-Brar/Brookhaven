@@ -1,7 +1,7 @@
 # zeus_ptref_report.toml — zeus_report.toml, then Pythia's MPI reference scale: for a Run of zeus_pythia
 # pdf_ptref (or pdf_ptref_qed_lepton, whose pages are cut by the lepton switches too).
 #
-#   heimdall report eic/zeus_ptref_report.toml eic/zeus_pythia/01_pdf_ptref
+#   heimdall report eic/reports/zeus_ptref_report.toml eic/zeus_pythia/01_pdf_ptref
 
 [report]
 template = "zeus_report"
