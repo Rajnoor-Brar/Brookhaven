@@ -1,11 +1,11 @@
 # eic.toml — the EIC photoproduction studies (rework v2 schema, docs/04_Config_Reference.md).
 #
-#   hep run PhotoProduction/eic                 the configuration named in [run] (pdf)
-#   hep run PhotoProduction/eic energy_pdf      another one
-#   hep run PhotoProduction/eic radius --plan   look before running
+#   heimdall run PhotoProduction/eic                 the configuration named in [errand] (pdf)
+#   heimdall run PhotoProduction/eic energy_pdf      another one
+#   heimdall run PhotoProduction/eic radius --plan   look before running
 #
 # Translated from the v1 schema-2 file (git show rework/v1-final:configs/PhotoProduction/eic.toml):
-# each [study.<s>] is a [run.cfgs.<s>], `across` is `sweeps`, `overlay` became `plot_points`, a study's
+# each [study.<s>] is an [errand.cfgs.<s>], `across` is `sweeps`, `overlay` became `plot_points`, a study's
 # pin is its `static`, and v1's quantity types became per-tool keys (the master TOML knows how
 # pythia consumes energies and pdf).
 #
@@ -30,10 +30,10 @@ analysis = "photo_eic"
 product  = "photo"
 shards   = 10
 
-[run]
+[errand]
 name          = "eic"
 # serial        = 2
-project       = "legacy"
+assignment    = "legacy"
 run           = "single"
 # sweep_runs    = ["ener0", "ener1", "ener2", "ener3"]
 threads       = 12            # Pythia's; with rivet's 10 shards that fills the 24 hardware threads

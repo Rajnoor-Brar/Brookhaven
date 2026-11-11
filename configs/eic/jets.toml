@@ -12,9 +12,9 @@
 schema = 3
 import = ["photoproduction"]
 
-[run]
+[errand]
 name    = "jets"
-project = "eic"
+assignment = "eic"
 
 [tools.rivet]
 analyses = ["photo_eic"]

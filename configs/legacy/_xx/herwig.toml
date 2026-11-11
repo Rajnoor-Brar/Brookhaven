@@ -1,15 +1,15 @@
 # herwig.toml — Herwig 7 through the chain (rework v2 schema, docs/04_Config_Reference.md).
 #
-#   hep run PhotoProduction/herwig             ep NC DIS at 18x275 → rivet: a chain check (P4 S2)
-#   hep run PhotoProduction/herwig export      a custom tool given Herwig's run file, Herwig not run
+#   heimdall run PhotoProduction/herwig             ep NC DIS at 18x275 → rivet: a chain check (P4 S2)
+#   heimdall run PhotoProduction/herwig export      a custom tool given Herwig's run file, Herwig not run
 #
 # dis_ep.herwig.in is DIS, not photoproduction: it checks the tool folder (read cached as a
 # prepare step, run into the FIFO, the count check), not physics against eic.toml.
 
-[run]
+[errand]
 serial        = 5
 name          = "herwig"
-project       = "PhotoProduction"
+assignment    = "PhotoProduction"
 run           = "single"
 events        = 2_000
 threads       = 1

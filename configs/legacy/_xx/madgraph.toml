@@ -1,14 +1,14 @@
 # madgraph.toml — MadGraph → LHE → Pythia shower → Rivet (rework v2 schema, docs/03_User_Guide.md §4.10).
 #
-#   hep run PhotoProduction/madgraph          ep NC DIS at 18x275: a chain check (P4 S3)
+#   heimdall run PhotoProduction/madgraph          ep NC DIS at 18x275: a chain check (P4 S3)
 #
 # Every hop that crosses a group is a file: the LHE must be complete before Pythia opens it. The
 # process directory is built once per proc card (.cache/madgraph/); each point is one launch.
 
-[run]
+[errand]
 serial        = 7
 name          = "madgraph"
-project       = "PhotoProduction"
+assignment    = "PhotoProduction"
 run           = "single"
 events        = 1_000
 threads       = 1                   # Pythia reads one LHE: one instance (no PythiaParallel split)

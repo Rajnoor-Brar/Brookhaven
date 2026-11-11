@@ -23,8 +23,8 @@ PartonLevel:MPI = on
 MultipartonInteractions:pT0Ref = 3.2
 PDF:pSet = 13
 
-TimeShower:QEDshowerByL = off
-PDF:lepton = off
+TimeShower:QEDshowerByL = off 
+PDF:lepton = on
 
 Init:showChangedSettings = on
 Init:showMultipartonInteractions = on

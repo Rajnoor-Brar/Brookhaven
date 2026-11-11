@@ -1,12 +1,12 @@
 # InProcZeus.toml — zeus_validation.toml with Pythia and Rivet in one process (InprocJets, V33).
 #
-#   hep run PhotoProduction/InProcZeus               default3 and default4, in turn (sweep_runs)
-#   hep run PhotoProduction/InProcZeus default       the PDF comparison at 1M events
+#   heimdall run PhotoProduction/InProcZeus               default3 and default4, in turn (sweep_runs)
+#   heimdall run PhotoProduction/InProcZeus default       the PDF comparison at 1M events
 #
 # The physics is zeus_validation.toml's, imported (V94, V95): its statics, quantities, tools (the
 # pythia table's card photo_zs.cmnd, ZEUS_2012_I1116258), plots, and its default3 and default4 (their
 # folders and event counts), so an edit there is an edit here. Only what differs is written below: the
-# integrated program, which [run] gives every configuration, and the serial. The run's name is
+# integrated program, which [errand] gives every configuration, and the serial. The run's name is
 # zeus_validation's, so these folders sit beside the chain's (03_PDFs_150M beside 02_PDFs_150M, V100).
 # Instead of App_Pythia → FIFO → rivet, one program
 # (modules/PhotoProduction/InprocJets.cc) runs PythiaParallel and its Rivets, and hands each event to
@@ -26,12 +26,12 @@
 
 [file]
 import = [{ from = "zeus_validation", only = ["static", "quantities", "tools", "plot",
-                                             "run.cfgs.default3", "run.cfgs.default4"] }]
+                                             "errand.cfgs.default3", "errand.cfgs.default4"] }]
 
-[run]
+[errand]
 serial        = 3             # zeus_validation's is 2: the same run folder, these beside its own
 name          = "zeus"
-project       = "PhotoProduction"
+assignment    = "PhotoProduction"
 run           = "default"
 sweep_runs    = ["default3", "default4"]
 seed = "random"

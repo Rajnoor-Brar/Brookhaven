@@ -37,7 +37,8 @@ The retained channel-specific TOMLs are diagnostic/reference studies:
 - `photoproduction.toml`: quasi-real-photon photoproduction sweeps.
 - `jets.toml`: EIC inclusive photoproduction jets.
 - `zeus.toml`: 27.5 GeV e+ on 920 GeV p photoproduction, compared against
-  `ZEUS_2012_I1116258` data supplied by Rivet.
+  `ZEUS_2012_I1116258` data supplied by Rivet. Its `ptref` configuration is a
+  Pythia-only MPI pT0Ref scan from 2.4 to 4.0 GeV in 0.2 GeV steps.
 
 All EIC energy scans use the full `(5, 9, 10, 18) GeV × (130, 275) GeV`
 electron × proton grid. The supported proton-PDF points are NNPDF 2.3 LO/NLO,

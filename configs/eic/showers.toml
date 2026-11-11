@@ -13,9 +13,9 @@
 schema = 3
 import = ["dis"]
 
-[run]
+[errand]
 name    = "showers"
-project = "eic"
+assignment = "eic"
 
 [tools.rivet]
 analyses = ["MC_FSPARTICLES", "MC_IDENTIFIED"]

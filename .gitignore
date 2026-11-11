@@ -67,7 +67,7 @@ vcpkg_installed/
 Testing/
 .cache/
 
-# Heimdall (hep setup): what the runner and the build make
+# Heimdall (heimdall setup): what the runner and the build make
 records/
 logs/
 results/

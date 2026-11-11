@@ -1,9 +1,9 @@
 # zeus_validation.toml — HERA validation of the photoproduction card against ZEUS 2012
 # (rework v2 schema, docs/04_Config_Reference.md).
 #
-#   hep run PhotoProduction/zeus_validation          PDF comparison at HERA kinematics
-#   hep run PhotoProduction/zeus_validation ptref    MPI pT0Ref scan, 2.8–3.4 GeV
-#   hep run PhotoProduction/zeus_validation mpi      MPI on vs off
+#   heimdall run PhotoProduction/zeus_validation          PDF comparison at HERA kinematics
+#   heimdall run PhotoProduction/zeus_validation ptref    MPI pT0Ref scan, 2.8–3.4 GeV
+#   heimdall run PhotoProduction/zeus_validation mpi      MPI on vs off
 #
 # The base card is photo_zs.cmnd, rebuilt from the nine cards of the 2025 ZEUS study
 # (Photo-Production/Backups/v23107_masterwork/daebrns/zeus_2012/): they were one card copied nine
@@ -27,10 +27,10 @@ analysis = "ZEUS_2012_I1116258"      # Rivet's own
 product  = "zeus"
 shards   = 6
 
-[run]
+[errand]
 serial        = 2
 name          = "zeus"
-project       = "PhotoProduction"
+assignment    = "PhotoProduction"
 run           = "single"
 sweep_runs    = ["default3", "default4"]
 seed = "random"

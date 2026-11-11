@@ -1,17 +1,17 @@
 # sherpa.toml — EIC photoproduction with Sherpa 3 (photo_ep.sherpa.yaml), through the same Rivet
 # analysis as eic.toml (rework v2 schema, docs/04_Config_Reference.md).
 #
-#   hep run PhotoProduction/sherpa            18x275, LO, MPI off: v1 measured 9,636 ± 782 pb (L24)
-#   hep run PhotoProduction/sherpa pdf        the proton PDF swept (MPI_PDF_SET follows it)
+#   heimdall run PhotoProduction/sherpa            18x275, LO, MPI off: v1 measured 9,636 ± 782 pb (L24)
+#   heimdall run PhotoProduction/sherpa pdf        the proton PDF swept (MPI_PDF_SET follows it)
 #
 # Its own file, because the Pythia-only settings of eic.toml (pT0Ref, MPI, ProcessType) have no
 # Sherpa key and would be refused as unconsumed (C7). The card's DIFFERS notes say where the two
 # generators' setups cannot be matched.
 
-[run]
+[errand]
 serial        = 4
 name          = "sherpa"
-project       = "PhotoProduction"
+assignment    = "PhotoProduction"
 run           = "single"
 events        = 5_000
 threads       = 1                   # Sherpa runs one process per point

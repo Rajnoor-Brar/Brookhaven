@@ -1,5 +1,5 @@
 # common.toml — what every PhotoProduction run TOML shares: the chain's tools, the quantities, the
-# statics and the plot keys they have in common. Not a run (no [run]): each run TOML imports it,
+# statics and the plot keys they have in common. Not a run (no [errand]): each run TOML imports it,
 # directly or through another (`[config] import = ["common"]`, V94), and lays its own tables over it:
 # a quantity or tool of its own replaces the one here whole, [static] and [plot] go key by key.
 #

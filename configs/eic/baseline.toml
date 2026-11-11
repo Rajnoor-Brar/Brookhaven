@@ -14,9 +14,9 @@ import = ["common"]
 pythia_card = "baseline_dis.cmnd"
 sherpa_card = "baseline_dis.sherpa.yaml"
 
-[run]
+[errand]
 name    = "baseline"
-project = "eic"
+assignment = "eic"
 run     = "generators"
 events  = 200_000
 threads = 4

@@ -1,0 +1,36 @@
+# zeus_test.toml — a small Pythia-only run of zeus.toml, to test with: 10k events, four proton PDFs.
+#
+#   heimdall run eic/zeus_test test
+#
+# Everything else is zeus.toml's (its cards, the ZEUS 2012 analysis, the beams); this file wins where it names a table.
+
+[file]
+schema = 3
+import = ["zeus"]
+# The sets that name PDFs this test does not run (or Sherpa's) are left out; the rest of the plot is zeus.toml's.
+drop   = ["plot.sets.best_v_best", "plot.sets.all_best", "plot.sets.pythia_best", "plot.sets.sherpa_at_pythia_best",
+          "plot.sets.sherpa_best", "plot.sets.pythia_at_sherpa_best", "plot.sets.mpi_sherpa_few",
+          "cfgs.generator_pdf", "cfgs.generator_pdf_mpi", "cfgs.dis_generator_pdf"]
+
+[errand]
+name        = "zeus_test"
+assignment  = "eic"
+run         = "test"
+events      = 10_000
+parallelism = 4                       # four PDFs at once, one thread each: light on the machine
+
+# The four PDFs Pythia's `mpi_pythia_few` set draws, as zeus.toml's comments gave them.
+[quantities.pdf]
+fixed  = "NNPDF23lo"
+to     = { sherpa = "PDF_SET[1]" }
+points = [
+  { tag = "NNPDF23lo",                 value = "NNPDF23_lo_as_0130_qed",    label = "NNPDF 2.3 QCD+QED LO" },
+  { tag = "NNPDF23nlo",                value = "NNPDF23_nlo_as_0119_qed",   label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "PDF4LHC21",                 value = "PDF4LHC21_40_pdfas",        label = "PDF4LHC21" },
+  { tag = "NNPDF40nnlo_hessian_pdfas", value = "NNPDF40_nnlo_hessian_pdfas", label = "NNPDF 4.0 NNLO Hessian pdfas" },
+]
+
+[cfgs.test]
+description = "Pythia 8 at HERA, four proton PDFs at 10k events, against ZEUS 2012 (a test of the run)"
+vary        = ["pdf"]
+fixed       = { generator = "py8" }

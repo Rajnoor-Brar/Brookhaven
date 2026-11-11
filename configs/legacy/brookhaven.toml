@@ -7,8 +7,8 @@
 # (`nuclear`). Not modelled: multiparton interactions with several nucleons, the nuclear breakup,
 # in-medium effects (an eA generator's).
 #
-#   hep run PhotoProduction/brookhaven            the configuration named in [run] (single)
-#   hep run PhotoProduction/brookhaven --plan     look before running
+#   heimdall run PhotoProduction/brookhaven            the configuration named in [errand] (single)
+#   heimdall run PhotoProduction/brookhaven --plan     look before running
 #
 # The chain, the quantities and the plot keys are common.toml's (imported); this file says its card,
 # analysis and shards, its beams and its own configuration.
@@ -24,10 +24,10 @@ analysis = "photo_eic"
 product  = "photo"
 shards   = 10
 
-[run]
+[errand]
 name          = "brookhaven"
 serial        = 2
-project       = "PhotoProduction"
+assignment    = "PhotoProduction"
 run           = "single"
 threads       = 12
 chain         = ["inproc", "yd2rt"]

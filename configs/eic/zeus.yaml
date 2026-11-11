@@ -16,7 +16,7 @@ MPI_PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed]
 SHOWER:
   KIN_SCHEME: 1
 
-MEPS:
+MEPS: 
   CORE_SCALE: VAR{0.25*H_T2}
 
 SCALE_VARIATIONS:
@@ -62,12 +62,12 @@ ME_GENERATORS:
 
 SELECTORS:
   - FastjetFinder:
-      Algorithm: antikt
+      Algorithm: antiktd
       N: 2
       PTMin: 6.0
-      R: 1.0
-      Exp: 1
-      DR:    0.4
+      # R: 1.0
+      # Exp: 1
+      DR:    0.8
   # - [Q2, -11, -11, 4, 1e12]
 
 EVENT_GENERATION_MODE: Weighted

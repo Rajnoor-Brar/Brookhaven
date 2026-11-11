@@ -1,9 +1,9 @@
 # zeus_seedSweep.toml — the ZEUS 2012 PDF comparison, each PDF run with several seeds and the seeds
 # merged into one curve (combine, V35).
 #
-#   hep run PhotoProduction/zeus_seedSweep            4 PDFs × 5 seeds: pages with one curve per PDF,
+#   heimdall run PhotoProduction/zeus_seedSweep            4 PDFs × 5 seeds: pages with one curve per PDF,
 #                                                    each the 5 seeds merged (5M events)
-#   hep run PhotoProduction/zeus_seedSweep spread     the same 20 points, one page per PDF with a
+#   heimdall run PhotoProduction/zeus_seedSweep spread     the same 20 points, one page per PDF with a
 #                                                    curve per seed: how far the seeds scatter
 #
 # The physics is zeus_validation.toml's at the paper's MPI setting (pT0Ref = 3.2 GeV, the 2025 study's
@@ -29,10 +29,10 @@ import = [{ from = "zeus_validation", only = ["prelim", "static", "quantities", 
 [file.vars]
 shards = 10                               # one Rivet reads ~1,500 ev/s; 12 threads + 10 shards ~9,200 (L27)
 
-[run]
+[errand]
 serial        = 1
 name          = "zeus_seeds"
-project       = "PhotoProduction"
+assignment    = "PhotoProduction"
 run           = "default"
 events        = 1_000_000                 # per seed, as the paper's per PDF
 threads       = 12                        # Pythia's; with rivet's 10 shards it fills the 24 hardware threads

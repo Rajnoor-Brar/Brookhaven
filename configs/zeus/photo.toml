@@ -16,9 +16,9 @@ import = ["common"]
 pythia_card = "photo.cmnd"
 sherpa_card = "photo.sherpa.yaml"
 
-[run]
+[errand]
 name    = "photo"
-project = "zeus"
+assignment = "zeus"
 run     = "generators"
 events  = 2_000_000
 threads = 4                        # Pythia's; Sherpa runs one process per point

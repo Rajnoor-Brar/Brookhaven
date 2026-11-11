@@ -17,13 +17,13 @@ import = ["common"]
 pythia_card = "photo.cmnd"
 sherpa_card = "photo.sherpa.yaml"
 
-[run]
+[errand]
 name    = "photoproduction"
-project = "eic"
-run     = "energies"
+assignment = "eic"
+run     = "pythia_pdfs_energies"
 events  = 1_000_000
-threads = 4                         # Pythia's; Sherpa runs one process per point
-parallelism = 4
+# threads = 4                         # Pythia's; Sherpa runs one process per point
+parallelism = 2
 chain   = [["@generator", "rivet"], "yd2rt"]
 plot    = ["totality"]               # the sets each configuration draws (generator_energies: its own)
 
@@ -43,6 +43,7 @@ description = "Pythia 8 and Sherpa 3 at 18x275"
 vary        = ["generator"]
 
 [cfgs.energies]
+fixed       = { generator = "sh3", pdf = "MSHT20lo_as130" }
 description = "The eight beam settings, Pythia 8"
 vary        = ["energies"]
 
@@ -50,10 +51,60 @@ vary        = ["energies"]
 description = "The proton's PDF, Pythia 8 at 18x275"
 vary        = ["pdf"]
 
+[cfgs.pythia_pdfs_energies]
+fixed = {generator = "py8"}
+vary = ["pdf", "energies"]
+
 [cfgs.generator_energies]
 description = "Generators x beam settings: a page per setting, a curve per generator"
 vary        = ["generator", "energies"]
 plot_points = ["energies"]
 plot        = ["totality", "energies_by_generator"]
 
+[cfgs.polarisation_energies]
+description = "Generators x beam settings: a page per setting, a curve per generator"
+vary        = ["polarisation", "energies"]
+fixed      = { pdf = "MSHT20lo_as130" }
+plot_points = ["polarisation"]
+plot        = ["totality"]
 
+[cfgs.polarisation_energies_pdf]
+description = "Generators x beam settings: a page per setting, a curve per generator"
+vary        = ["polarisation", "energies", "pdf"]
+plot_points = ["polarisation"]
+plot        = ["totality"]
+
+[quantities.polarisation]
+to     = { sherpa = "BEAM_POLARIZATIONS[0]" }   # the electron's: beam A
+fixed  = "unpol"
+points = [
+  { tag = "unpol", value = 0.0,  label = "unpolarised" },
+  { tag = "pol65", value = 0.65, label = "$P_{e}$ = 65%" },
+  { tag = "pol70", value = 0.70, label = "$P_{e}$ = 70%" },
+  { tag = "pol75", value = 0.75, label = "$P_{e}$ = 75%" },
+]
+
+[plot.style]
+legend = { position = "out-bottom" }  # under the frames, as many columns as fit
+ratio = { gap = 4.0 }                 # points between the frame and the ratio's
+
+[quantities.pdf]
+fixed  = "MSHT20lo_as130"
+to     = { sherpa = "PDF_SET[1]" }
+points = [
+  { tag = "NNPDF23lo",                 value = "NNPDF23_lo_as_0130_qed", label = "NNPDF 2.3 QCD+QED LO" },
+  { tag = "MSHT20lo_as130",            value = "MSHT20lo_as130", label = "MSHT 20 LO 130" },
+ 
+  { tag = "MSTW08lo",                  value = "MSTW2008lo68cl", label = "MSTW 2008 LO 68" },
+
+  { tag = "NNPDF23nlo",                value = "NNPDF23_nlo_as_0119_qed", label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "PDF4LHC21",                 value = "PDF4LHC21_40_pdfas", label = "PDF4LHC21" },
+  { tag = "NNPDF40nnlo_hessian_pdfas", value = "NNPDF40_nnlo_hessian_pdfas", label = "NNPDF 4.0 NNLO Hessian pdfas" },
+  { tag = "MSTW08lo90cl",              value = "MSTW2008lo90cl", label = "MSTW 2008 LO 90" },
+  
+  { tag = "MSHT20nlo_as120",           value = "MSHT20nlo_as120", label = "MSHT 20 NLO 120" },
+  { tag = "MSHT20nlo_as118",           value = "MSHT20nlo_as118", label = "MSHT 20 NLO 118" },
+  { tag = "NNPDF40MClo_as01180qed",    value = "NNPDF40MC_lo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED LO" },
+  { tag = "NNPDF40lo_as01180",         value = "NNPDF40_lo_as_01180", label = "NNPDF 4.0 LO" },
+ 
+]

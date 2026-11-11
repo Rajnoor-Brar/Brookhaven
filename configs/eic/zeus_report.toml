@@ -1,0 +1,157 @@
+# configs/eic/zeus_report.toml: the ZEUS validation as a report to send, `heimdall report eic/zeus_report.toml`
+# (what a report is: Heimdall's docs/03_Plots.md §11; every key: docs/04_Config_Reference.md §15).
+#
+# Pythia 8.318 and Sherpa 3.0.5 across 19 PDFs, e+p at 27.5x920 GeV, against ZEUS 2012 (ZEUS_2012_I1116258,
+# inclusive jets in photoproduction): d01 dσ/dE_T (-1 < η < 2.5), d02 and d03 dσ/dη (E_T > 17 and 21 GeV),
+# d04-d08 dσ/dE_T in five η ranges, all k_T jets; d09-d12 the same with anti-k_T and SISCone.
+#
+# Another run of the configuration, the same report: the sources on the command line replace `from` (a section's
+# own `from` stays), and it is built where results/ has them unless `output` says otherwise:
+#   heimdall report eic/zeus_report.toml eic/zeus_validation/05_generator_pdf
+#   heimdall report eic/zeus_report.toml --list          # what it would hold, its pages; nothing written
+
+[report]
+title    = "ZEUS inclusive jets in photoproduction: Pythia 8 and Sherpa 3 across PDFs"
+subtitle = "$e^{+}p$ at $\\sqrt{s}$ = 318 GeV against ZEUS 2012 · {errand}, {configuration}"
+from     = ["eic/zeus_validation/02_generator_pdf"]
+# output   = "eic/zeus_report"                       # reports/eic/zeus_report/; leave it out to build where results/ has
+                                                   # its sources (reports/eic/zeus_validation/02_generator_pdf/)
+
+# Its look. These are the defaults, written out to be changed.
+font     = "sans"        # "serif": the body (notes, prose) in TeX Gyre Termes; titles, tables and labels stay sans
+size     = 9.5           # the body's pt, 8 to 12 (its line 1.42 times it); tables and labels keep their own sizes
+accent   = "#2a78d6"     # section numbers, kickers, code's keys: Paint's first curve colour; "#0b6e4f" a green
+columns  = 2             # a grid's columns when its section names none (two A4-wide figures a row); 1 to 4
+contents = true          # the contents on the front page
+
+# What was run (the tools sections) and How the numbers are made (how a page is compared, each statistic's formula
+# and meaning, how points are scored) come before the results; "last" puts them after, as an appendix.
+# context  = "first"
+# method   = true          # false: no How the numbers are made; each statistics part keeps its own notes
+
+# template = "weekly"    # a recipe laid under this one (configs/eic/weekly.toml): its keys under these, its sections first
+# tools    = ["pythia", "sherpa"]   # only with no sections: which tools the default report's Tools section shows
+
+# ── what was run: each tool's configuration, shown first ─────────────────────────────────────────
+
+[[report.section]]
+title = "What was run"
+tools = ["*"]                                      # every tool given a card or options, from the records
+hide  = ["Random:seed", "RANDOM_SEED", "*SEED*"]   # what varies only by its seed
+note  = """Each tool's card as every point read it, then what varied from point to point: the PDF set, which the \
+generator and PDF axes choose."""
+# tools = ["pythia", "sherpa"]
+
+# ── the headline ──────────────────────────────────────────────────────────────────────────────────
+
+[[report.section]]
+title = "Standings"
+set   = "all_best"                                 # every point: Pythia's 19 PDFs and Sherpa's 19, on 12 objects each
+stats = ["top5"]
+note  = """Each page ranks its own curves in each statistic (χ²/ndf, |Δ| / reference, area / reference, the mean \
+ratio and mean |ratio − 1|): a 1st place scores 5 … a 5th 1. The top five are the points best on the most pages; \
+Pythia's and Sherpa's points never meet on a page."""
+# stats = ["top5", "scoreboard", "scoreboard-cells", "head-to-head", "scoreboards"]   # the whole of the standings
+
+# ── the spectra: each generator's chosen PDFs together (all_few) ──────────────────────────────────
+
+[[report.section]]
+title = "Inclusive $k_T$ jets"
+set   = "all_best"
+pages = ["d0[1-3]-*"]
+note  = """Pythia and Sherpa at best PDFS of both Pythia and Sherpa: \
+$d\\sigma/dE_T$ for $-1 < \\eta < 2.5$, then $d\\sigma/d\\eta$ for $E_T$ above 17 and 21 GeV."""
+ 
+[[report.section]]
+title = "$E_T$ in $\\eta$ ranges"
+set   = "all_best"
+pages = ["d0[4-8]-*"]
+note  = "$d\\sigma/dE_T$ in five ranges of $\\eta$, from $-1 < \\eta < 0$ to $2 < \\eta < 2.5$, $k_T$ jets."
+# columns = 3            # smaller figures, more to a page
+
+[[report.section]]
+title = "Anti-$k_T$ and SISCone"
+set   = "all_best"
+pages = ["d09-*", "d1[0-2]-*"]
+note  = "The same jets found by anti-$k_T$ and SISCone: $d\\sigma/dE_T$ (d09, d10), then $d\\sigma/d\\eta$ for $E_T$ > 17 GeV (d11, d12)."
+
+# ── each generator alone, its PDFs compared ────────────────────────────────────────────────────
+[[report.section]]
+title = "Best vs Best"
+set   = "best_v_best"
+# pages = ["d0[1-3]-*"]
+pages = ["*"]          # all 12 objects; set = "pythia_all" for all 19 PDFs on each
+note = "Pythia vs Sherpa at their respective best PDFs."
+
+[[report.section]]
+title = "Best of Pythia 8"
+set   = "sherpa_at_pythia_best"
+# pages = ["d0[1-3]-*"]
+pages = ["*"]          # all 12 objects; set = "pythia_all" for all 19 PDFs on each
+note = "Pythia vs Sherpa at Pythia's best PDFs."
+
+[[report.section]]
+title    = "Best of Sherpa 3"
+set      = "pythia_at_sherpa_best"
+pages    = ["*"]
+note     = "Pythia vs Sherpa at Sherpa's best PDFs."
+optional = true          # a run whose Sherpa points failed has no sherpa_best to show: left out, and said
+
+# ── the numbers ───────────────────────────────────────────────────────────────────────────────────
+
+[[report.section]]
+title = "Rankings"
+set   = "all_best"
+stats = [
+# "chi2_ndf:ranking", 
+"ratio_dev:ranking", "rel_abs_area:ranking"]
+note  = "Rankings of PDFs for both generator based different metrics of deviation."
+# stats = ["chi2_ndf"]                # a statistic whole: its ranking, its page cells against its curves, its table
+# stats = ["chi2_ndf:crossed"]        # one part of it: :ranking, :crossed or :table
+
+# [[report.section]]
+# title = "Head to head"
+# set   = "all_best"
+# stats = ["head-to-head"]
+# note  = "Every pair of a generator's points plays a match on each page and statistic: its win rate over them."
+
+[[report.section]]
+title = "Page by page"
+set   = "all_best"
+bars  = ["*"]
+note  = "The chosen PDFs' numbers on the inclusive spectra, a table each: a row a curve, a column a statistic."
+
+# ── worth knowing ─────────────────────────────────────────────────────────────────────────────────
+#
+# Shapes: the same pages drawn for the report with [plot] keys over the run's own, into the report's cache
+# (.cache/eic/reports/…), never into results/; its numbers measured so too ("as this report measures it").
+# [[report.section]]
+# title = "Shapes"
+# set   = "all_best"
+# pages = ["*"]
+# plot  = { normalise = "area" }
+#
+# A set the run never drew, drawn for the report from the run's own points: a page per PDF, the generators on it.
+# [[report.section]]
+# title = "Generators, PDF by PDF"
+# set   = "by_pdf"
+# pages = ["d01-*"]
+# plot  = { sets = { by_pdf = { pages = { pdf = ["NNPDF23lo", "MSTW08lo", "PDF4LHC21"] }, curves = { generator = "all" } } } }
+#
+# Runs side by side: a grid a page, a panel a run (labelled by its folder, or its events with label = "events").
+# [[report.section]]
+# title  = "Run by run"
+# from   = ["eic/zeus_validation/0[2-4]_generator_pdf"]
+# set    = "all_few"
+# pages  = ["d01-x01-y01"]
+# layout = "sources"
+# label  = "folder"
+# optional = true
+#
+# Only some page cells, or one backend's pages (in order of preference):
+#   cells   = ["py8"]
+#   backend = ["root", "mpl"]
+#
+# A compare figure's pages (its run's compare/<name>/), or your own PDFs and PNGs beside this file:
+#   compare = ["generators"]
+#   files   = ["extras/*.png"]

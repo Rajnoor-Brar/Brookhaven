@@ -1,8 +1,8 @@
 # InProcEIC.toml — eic.toml with Pythia and Rivet in one process (InprocJets, V33).
 #
-#   hep run PhotoProduction/InProcEIC                the configuration named in [run] (pdf)
-#   hep run PhotoProduction/InProcEIC energy_pdf     another one
-#   hep run PhotoProduction/InProcEIC radius --plan  look before running
+#   heimdall run PhotoProduction/InProcEIC                the configuration named in [errand] (pdf)
+#   heimdall run PhotoProduction/InProcEIC energy_pdf     another one
+#   heimdall run PhotoProduction/InProcEIC radius --plan  look before running
 #
 # The physics is eic.toml's, imported (V94, V95): its statics, quantities, plots and the tools these
 # configurations use (the pythia table's card photo_ep.cmnd, photo_eic, yd2rt, merge), so an edit
@@ -35,10 +35,10 @@
 import = [{ from = "eic", only = ["static", "quantities", "plot",
                                   "tools.pythia", "tools.rivet", "tools.yd2rt", "tools.merge"] }]
 
-[run]
+[errand]
 serial        = 1
 name          = "inproc_eic"
-project       = "PhotoProduction"
+assignment    = "PhotoProduction"
 run           = "pdf"
 events        = 1_000_000
 threads       = 12            # Pythia's; as eic.toml, so the same seeds (10 + 14 Rivets is 7% faster)
