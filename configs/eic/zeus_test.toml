@@ -34,3 +34,6 @@ description = "Pythia 8 at HERA, four proton PDFs at 10k events, against ZEUS 20
 vary        = ["pdf"]
 fixed       = { generator = "py8" }
 plot        = ["totality", "pythia_all"]
+
+[report]
+template = "eic/reports/zeus_report"
