@@ -1,0 +1,157 @@
+# zeus_plot.toml — how the ZEUS validation's pages look, its data, and its sets. plot.toml's look and sets are
+# under it. Not a run: zeus_validation.toml, zeus_pythia.toml and zeus_sherpa.toml import it; each configuration
+# draws the sets its [cfgs.<name>] plot names, and a report can draw any other for itself.
+# Nothing here is in a point's identity: change it and redraw (`heimdall plot <Run>`), nothing reruns.
+#
+# ZEUS_2012_I1116258's objects: d01 dσ/dE_T (-1 < η < 2.5), d02 and d03 dσ/dη (E_T > 17 and 21 GeV),
+# d04-d08 dσ/dE_T in five η ranges, all k_T jets; d09-d12 the same with anti-k_T and SISCone.
+
+[file]
+schema = 3
+import = ["plot"]
+
+[plot]
+backend = ["mpl"]
+
+[plot.data]
+file   = "rivet:ZEUS_2012_I1116258"
+legend = "ZEUS 2012"
+
+[plot.data.map]                       # each MC object to its data (explicit, never matched by name)
+"d01-x01-y01" = "/REF/ZEUS_2012_I1116258/d01-x01-y01"
+"d02-x01-y01" = "/REF/ZEUS_2012_I1116258/d02-x01-y01"
+"d03-x01-y01" = "/REF/ZEUS_2012_I1116258/d03-x01-y01"
+"d04-x01-y01" = "/REF/ZEUS_2012_I1116258/d04-x01-y01"
+"d05-x01-y01" = "/REF/ZEUS_2012_I1116258/d05-x01-y01"
+"d06-x01-y01" = "/REF/ZEUS_2012_I1116258/d06-x01-y01"
+"d07-x01-y01" = "/REF/ZEUS_2012_I1116258/d07-x01-y01"
+"d08-x01-y01" = "/REF/ZEUS_2012_I1116258/d08-x01-y01"
+"d09-x01-y01" = "/REF/ZEUS_2012_I1116258/d09-x01-y01"
+"d10-x01-y01" = "/REF/ZEUS_2012_I1116258/d10-x01-y01"
+"d11-x01-y01" = "/REF/ZEUS_2012_I1116258/d11-x01-y01"
+"d12-x01-y01" = "/REF/ZEUS_2012_I1116258/d12-x01-y01"
+
+[plot.figures]
+d01 = { objects = ["d01-x01-y01"], y_range = [1e-3, 1e3] }
+d02 = { objects = ["d02-x01-y01"], y_range = [0, 1000] }
+d03 = { objects = ["d03-x01-y01"], y_range = [0, 400] }
+d04 = { objects = ["d04-x01-y01"], y_range = [1e-3, 1e3] }
+d05 = { objects = ["d05-x01-y01"], y_range = [1e-4, 1e3] }
+d06 = { objects = ["d06-x01-y01"], y_range = [1e-3, 1e3] }
+d07 = { objects = ["d07-x01-y01"], y_range = [1e-3, 1e3] }
+d08 = { objects = ["d08-x01-y01"], y_range = [1e-3, 1e3] }
+d09 = { objects = ["d09-x01-y01"], y_range = [1e-3, 1e3] }
+d10 = { objects = ["d10-x01-y01"], y_range = [1e-3, 1e3] }
+d11 = { objects = ["d11-x01-y01"], y_range = [0, 1000] }
+d12 = { objects = ["d12-x01-y01"], y_range = [0, 1000] }
+
+# Over plot.toml's colours: the eight PDFs told apart on every page they share, colour-blind readers included
+# (checked with OKLab ΔE). The line is the generator's (plot.toml: Pythia solid, Sherpa dashed).
+[plot.looks.pdf]
+NNPDF23nlo                = "#E41A1C"
+PDF4LHC21                 = "#009988"
+NNPDF40nnlo_hessian_pdfas = "#FF7F00"
+NNPDF23lo                 = "#5254A3"
+MSTW08lo90cl              = "#CE6DBD"
+MSTW08lo                  = "#882255"
+MSHT20lo_as130            = "#66A61E"
+MSHT20qed_lo              = "#A65628"
+
+# ── zeus_validation: the chosen PDFs ──────────────────────────────────────────────────────────────
+# Each generator's best three PDFs (from the generator_pdf Runs' rankings), and each against the other's.
+
+[plot.sets.best_v_best]               # each generator at its own best three
+pages  = []
+curves = [
+  { generator = "py8", pdf = ["NNPDF23nlo", "NNPDF23lo", "MSHT20lo_as130"] },
+  { generator = "sh3", pdf = ["MSHT20qed_lo", "MSTW08lo90cl", "MSHT20lo_as130"] },
+]
+
+[plot.sets.all_best]                  # both generators at the five PDFs either chose
+pages  = []
+curves = [{ generator = "all", pdf = ["MSTW08lo90cl", "MSTW08lo", "NNPDF23lo", "NNPDF23nlo", "MSHT20lo_as130"] }]
+
+[plot.sets.pythia_all]
+pages  = { generator = "py8" }
+curves = { pdf = "all" }
+
+[plot.sets.pythia_best]
+pages  = { generator = "py8" }
+curves = { pdf = ["NNPDF23nlo", "MSHT20lo_as130", "NNPDF23lo"] }
+
+[plot.sets.sherpa_at_pythia_best]     # both generators at Pythia's best three
+pages  = {}
+curves = { generator = "all", pdf = ["NNPDF23nlo", "MSHT20lo_as130", "NNPDF23lo"] }
+
+[plot.sets.sherpa_all]
+pages  = { generator = "sh3" }
+curves = { pdf = "all" }
+
+[plot.sets.sherpa_best]
+pages  = { generator = "sh3" }
+curves = { pdf = ["MSHT20qed_lo", "MSTW08lo90cl", "MSHT20lo_as130"] }
+
+[plot.sets.pythia_at_sherpa_best]     # both generators at Sherpa's best three
+pages  = {}
+curves = { generator = "all", pdf = ["MSHT20qed_lo", "MSTW08lo90cl", "MSHT20lo_as130"] }
+
+# ── zeus_validation: MPI on (solid) beside off (dotted), each PDF its colour ───────────────────────
+
+[plot.looks.mpi]
+mpi   = { line = "solid" }
+nompi = { line = "dotted" }
+
+[plot.sets.mpi_pythia_few]            # Pythia's four PDFs, each with MPI on and off
+pages  = { generator = "py8" }
+curves = { pdf = ["NNPDF23nlo", "PDF4LHC21", "NNPDF40nnlo_hessian_pdfas", "NNPDF23lo"], mpi = "all" }
+
+[plot.sets.mpi_sherpa_few]            # Sherpa's four, each with Amisic and without
+pages  = { generator = "sh3" }
+curves = { pdf = ["MSTW08lo90cl", "MSTW08lo", "MSHT20lo_as130", "MSHT20qed_lo"], mpi = "all" }
+
+[plot.sets.mpi_by_pdf]                # a page per generator and PDF: MPI on against off
+pages  = { generator = "all", pdf = "all" }
+curves = { mpi = "all" }
+
+# ── zeus_pythia: one axis a page ──────────────────────────────────────────────────────────────────
+
+[plot.sets.ptref_by_pdf]              # a page per PDF: the pT0Ref scan on it
+pages  = { pdf = "all" }
+curves = { ptref = "all" }
+
+[plot.sets.ptref_by_pdf_lepton]       # a page per PDF and lepton switch pair: the pT0Ref scan on it
+pages  = { pdf = "all", qedl = "all", leptonpdf = "all" }
+curves = { ptref = "all" }
+
+[plot.sets.pdf_by_ptref]              # a page per pT0Ref: the PDFs on it
+pages  = { ptref = "all" }
+curves = { pdf = "all" }
+
+[plot.sets.qed_lepton_by_pdf]         # a page per PDF: the four switch pairs (colour the lepton PDF's, line the shower's)
+pages  = { pdf = "all" }
+curves = { qedl = "all", leptonpdf = "all" }
+look   = { colour = "leptonpdf", line = "qedl" }
+
+# ── zeus_sherpa: one axis a page ──────────────────────────────────────────────────────────────────
+
+[plot.sets.dr_by_pdf]                 # a page per PDF: the DR scan on it
+pages  = { pdf = "all" }
+curves = { jet_dr = "all" }
+
+[plot.sets.dr_by_pdf_algorithm]       # a page per PDF and algorithm: the DR scan on it
+pages  = { pdf = "all", jet_algorithm = "all" }
+curves = { jet_dr = "all" }
+
+[plot.sets.algorithm_by_pdf_dr]       # a page per PDF and DR: k_T against anti-k_T
+pages  = { pdf = "all", jet_dr = "all" }
+curves = { jet_algorithm = "all" }
+
+# ── the Runs of an errand together (heimdall plot eic/<errand> --across) ─────────────────────────
+
+[plot.across.pdf_by_events]           # a page per generator and event count, a curve per PDF
+pages  = { generator = "all", "@events" = "all" }
+curves = { pdf = "all" }
+
+[plot.across.events_by_pdf]           # a page per generator and PDF, a curve per event count
+pages  = { generator = "all", pdf = "all" }
+curves = { "@events" = "all" }

@@ -1,0 +1,63 @@
+# zeus_validation.toml — Pythia 8 and Sherpa 3 at HERA across proton PDFs, MPI on and off, against ZEUS 2012.
+#
+#   heimdall run eic/zeus_validation                     generators x PDFs (the Runs 01 to 14)
+#   heimdall run eic/zeus_validation generator_pdf_mpi   the same, MPI on and off
+#   heimdall report eic/zeus_report.toml <Run>           its report (zeus_report.toml)
+#
+# The beams, PDFs, Rivet and cards are zeus.toml's; the look and sets zeus_plot.toml's.
+
+[file]
+schema = 3
+import = ["zeus", "zeus_plot"]
+
+[errand]
+name        = "zeus_validation"
+assignment  = "eic"
+run         = "generator_pdf"
+events      = 100_000                 # as Run 14
+threads     = 1
+parallelism = 16
+chain       = [["@generator", "rivet"], "yd2rt"]
+plot        = ["totality"]            # the sets each configuration draws, unless it names its own
+
+# Multiple interactions on or off, each generator by its own switch: Pythia's PartonLevel:MPI, Sherpa's
+# multiple-interaction handler (Amisic, or None). A point has one generator and reads its field alone, so
+# on/off is one axis; "on" is what both cards already say.
+[quantities.mpi]
+fields = { py8 = { pythia = "PartonLevel:MPI" }, sh3 = { sherpa = "MI_HANDLER" } }
+points = [
+  { tag = "nompi", py8 = "off", sh3 = "None",   label = "no MPI" },
+  { tag = "mpi",   py8 = "on",  sh3 = "Amisic", label = "MPI" },
+]
+
+# ── configurations ─────────────────────────────────────────────────────────────────────────────────
+# Fixed, unless a configuration says otherwise: Sherpa 3, MSHT 20 LO, the cards' MPI.
+
+[cfgs.generators]
+title       = "Pythia 8 and Sherpa 3"
+description = "Pythia 8 and Sherpa 3 at HERA, compared with ZEUS 2012 inclusive-jet data"
+vary        = ["generator"]
+
+[cfgs.pdf]
+title       = "Sherpa 3 across proton PDFs"
+description = "The proton's PDF, Sherpa 3 at HERA, compared with ZEUS 2012"
+vary        = ["pdf"]
+fixed       = { generator = "sh3" }
+
+[cfgs.generator_pdf]
+title       = "Pythia 8 and Sherpa 3 across proton PDFs"
+description = "Generators x proton PDFs at HERA; interpret the direct/resolved modelling difference"
+vary        = ["generator", "pdf"]
+plot_points = ["generator"]
+plot        = ["totality", "generator_by_pdf", "pdf_by_generator", "all_best", "best_v_best",
+               "pythia_at_sherpa_best", "pythia_best", "pythia_all", "sherpa_at_pythia_best", "sherpa_best", "sherpa_all"]
+
+[cfgs.generator_pdf_mpi]
+title       = "Generators x PDFs, MPI on and off"
+description = "Generators x proton PDFs x MPI on/off at HERA, against ZEUS 2012"
+vary        = ["generator", "pdf", "mpi"]
+plot_points = ["generator", "mpi"]
+plot        = ["totality", "mpi_pythia_few", "mpi_sherpa_few", "mpi_by_pdf"]
+
+[report]
+template = "zeus_validation_report"

@@ -1,0 +1,20 @@
+# photoproduction_pdf_report.toml — photoproduction_report.toml, then the proton's PDF: for a Run of pythia_pdfs_energies, pdf or polarisation_energies_pdf.
+#
+#   heimdall report eic/photoproduction_pdf_report.toml eic/photoproduction/<NN>_<configuration>
+
+[report]
+template = "photoproduction_report"
+
+[[report.section]]
+title    = "The proton's PDF at each beam setting"
+set      = "pdf_by_energies"
+pages    = ["*"]
+optional = true
+note     = "A page per beam setting, the PDFs on it, against the first."
+
+[[report.section]]
+title    = "The beam settings, PDF by PDF"
+set      = "energies_by_pdf"
+pages    = ["*"]
+optional = true
+note     = "A page per PDF, the eight beam settings on it."

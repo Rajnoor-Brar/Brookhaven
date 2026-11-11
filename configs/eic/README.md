@@ -1,51 +1,59 @@
-# EIC electron–proton generator configurations
+# configs/eic: EIC photoproduction and the ZEUS validation
 
-This package was taken from `Tail-HEP:~/Github/Brookhaven/configs/eic` on
-2026-10-15, with `zeus.toml` and `zeus.cmnd` added for HERA/ZEUS validation.
-It targets Heimdall schema 3 explicitly. The copied source files did not pin a
-schema and are currently interpreted as an incompatible newer schema, so every
-TOML in this package pins `schema = 3`; importing TOMLs also declare their
-own `project = "eic"` as that schema requires.
+Two studies of inclusive-jet photoproduction, Pythia 8.318 and Sherpa 3.0.5 into Rivet:
 
-Copy this directory as `configs/eic` in a Heimdall work directory, then run
-`heimdall check` before generating events.
+- **EIC photoproduction:** e- p at the EIC's eight beam settings, `photo_eic`, no data.
+- **ZEUS validation:** e+ p at HERA (27.5x920 GeV) against ZEUS 2012 (`ZEUS_2012_I1116258`).
 
-The primary entry point is `baseline.toml`. Every point runs **both** physical
-event streams and their analyses:
+Each concern has its own file: the physics, the look of the pages, the report. Imports are found beside the
+file naming them.
 
-- `baseline_dis.cmnd` / `baseline_dis.sherpa.yaml`: NC DIS, its final-state
-  shower and identified-particle analyses.
-- `baseline_photo.cmnd` / `baseline_photo.sherpa.yaml`: quasi-real-photon
-  photoproduction plus inclusive-jet analyses.
+| File | Holds | Used by |
+|---|---|---|
+| `common.toml` | the generators, the EIC beams and energies, the PDFs | every errand file |
+| `plot.toml` | backends, formats, each PDF's colour, each generator's line, generator × PDF sets | the `*_plot.toml` files |
+| `photoproduction.toml` | **errand** `photoproduction`: polarisation, its configurations | `heimdall run eic/photoproduction <cfg>` |
+| `photoproduction_plot.toml` | its sets: energies, generators, PDFs, polarisation, one axis a page | `photoproduction.toml` |
+| `photoproduction_report.toml` | its report: what was run, the numbers, the beam settings | its `[report] template` |
+| `photoproduction_{pdf,polarisation,generators}_report.toml` | that report, then one axis more | `heimdall report` by hand |
+| `zeus.toml` | HERA's beams, the eight PDFs, Rivet's ZEUS analysis, the cards | the `zeus_*` errand files |
+| `zeus_plot.toml` | ZEUS's data, y ranges, colours, every ZEUS set | the `zeus_*` errand files |
+| `zeus_validation.toml` | **errand** `zeus_validation`: generators × PDFs, MPI on/off | `heimdall run eic/zeus_validation <cfg>` |
+| `zeus_pythia.toml` | **errand** `zeus_pythia`: pT0Ref, the lepton's QED shower and PDF | `heimdall run eic/zeus_pythia <cfg>` |
+| `zeus_sherpa.toml` | **errand** `zeus_sherpa`: FastjetFinder DR and algorithm | `heimdall run eic/zeus_sherpa <cfg>` |
+| `zeus_test.toml` | **errand** `zeus_test`: 10k events, four PDFs, Pythia | `heimdall run eic/zeus_test test` |
+| `zeus_report.toml` | the ZEUS report: what was run, the numbers, the PDFs, the rest of the analysis | `zeus_pythia`, `zeus_sherpa` |
+| `zeus_validation_report.toml` | that, then Pythia against Sherpa, in one pool | `zeus_validation` |
+| `zeus_{mpi,ptref,lepton,jets}_report.toml` | that, then one axis more | `heimdall report` by hand |
 
-They must remain two streams, particularly for Sherpa: DIS has a
-monochromatic lepton beam while photoproduction uses its EPA spectrum. They
-are nevertheless one configuration, one sweep interface, and both are active
-at every point. Each point produces `dis.{yoda,root}` and `photo.{yoda,root}`.
+Cards: `photo.cmnd`, `photo.sherpa.yaml` (EIC), `zeus.cmnd`, `zeus.yaml` (HERA). Sherpa runs the resolved part
+alone, and Pythia direct and resolved: keep that difference in any comparison of the two.
 
-`baseline.toml` exposes the requested generator, energy, PDF, generator ×
-energy, Sherpa-only polarisation, generator × polarisation, and energy ×
-polarisation configurations. It also retains practical settings from the
-legacy EIC study: Pythia DIS recoil, jet radius, photoproduction pT-hat, MPI
-pT0 reference, and MPI on/off.
+## Reports
 
-The retained channel-specific TOMLs are diagnostic/reference studies:
+A Run's report is its errand's recipe. An axis only some configurations vary has its own recipe, which lays
+its sections over the errand's:
 
-- `dis.toml`: neutral-current DIS.
-- `showers.toml`: DIS final-state shower and hadronisation observables, with
-  Pythia recoil comparison.
-- `photoproduction.toml`: quasi-real-photon photoproduction sweeps.
-- `jets.toml`: EIC inclusive photoproduction jets.
-- `zeus.toml`: 27.5 GeV e+ on 920 GeV p photoproduction, compared against
-  `ZEUS_2012_I1116258` data supplied by Rivet. Its `ptref` configuration is a
-  Pythia-only MPI pT0Ref scan from 2.4 to 4.0 GeV in 0.2 GeV steps.
+```bash
+heimdall report eic/zeus_validation_report.toml eic/zeus_validation/14_generator_pdf
+heimdall report eic/zeus_ptref_report.toml eic/zeus_pythia/01_pdf_ptref
+heimdall report eic/zeus_jets_report.toml eic/zeus_sherpa/01_sherpa_pdf_dr_alg
+heimdall report eic/photoproduction_polarisation_report.toml eic/photoproduction/01_polarisation_energies
+```
 
-All EIC energy scans use the full `(5, 9, 10, 18) GeV × (130, 275) GeV`
-electron × proton grid. The supported proton-PDF points are NNPDF 2.3 LO/NLO,
-MSTW 2008 LO, and PDF4LHC21. Sherpa-only electron longitudinal polarisation
-points are unpolarised, +65%, +70%, and +75%.
+Add `--list` to see what one would hold, or `-o <folder>` to build it outside `reports/`.
 
-For `photo.sherpa.yaml`, the direct/resolved treatment is intentionally not
-identical to Pythia: Sherpa runs the resolved component and currently disables
-Amisic MPI. The card documents both differences; they must be retained in any
-physics comparison.
+A Run keeps the `[plot]` it was drawn with, in its `plot.toml`. A Run made before these files has none of the
+one-axis sets, so its report leaves those sections out. To take today's `[plot]` into it, without rerunning or
+redrawing anything:
+
+```bash
+heimdall plot eic/zeus_validation --style-sync eic/zeus_validation --plan
+```
+
+Leave out `--plan` to write it, and add `--replot` to redraw too.
+
+## What is kept elsewhere
+
+The DIS, shower, jet and two-stream baseline studies, and the never-run `configs/zeus/`, were removed on
+2026-11-11. They are in git at the commit before the restructure. Their Runs in `results/` are untouched.

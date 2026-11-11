@@ -1,0 +1,31 @@
+# zeus_ptref_report.toml — zeus_report.toml, then Pythia's MPI reference scale: for a Run of zeus_pythia
+# pdf_ptref (or pdf_ptref_qed_lepton, whose pages are cut by the lepton switches too).
+#
+#   heimdall report eic/zeus_ptref_report.toml eic/zeus_pythia/01_pdf_ptref
+
+[report]
+template = "zeus_report"
+
+[[report.section]]
+title    = "Pythia's MPI reference scale"
+set      = "ptref_by_pdf"
+pages    = ["d01-*", "d02-*"]
+columns  = 3
+optional = true
+note     = "A page per PDF: the $p_{T0}^{\\mathrm{ref}}$ scan from 2.4 to 4.0 GeV (zeus.cmnd's nominal 3.2 GeV)."
+
+[[report.section]]
+title    = "Pythia's MPI reference scale, lepton switch by switch"
+set      = "ptref_by_pdf_lepton"
+pages    = ["d01-*"]
+columns  = 3
+optional = true
+note     = "A page per PDF and pair of lepton switches: the $p_{T0}^{\\mathrm{ref}}$ scan on it."
+
+[[report.section]]
+title    = "The PDFs at each pT0Ref"
+set      = "pdf_by_ptref"
+pages    = ["d01-*"]
+columns  = 3
+optional = true
+note     = "A page per $p_{T0}^{\\mathrm{ref}}$, the PDFs on it: whether the PDFs' order holds along the scan."

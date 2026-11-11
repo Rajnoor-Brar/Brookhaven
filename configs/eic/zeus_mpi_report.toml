@@ -1,0 +1,28 @@
+# zeus_mpi_report.toml — zeus_validation_report.toml, then MPI on and off: for a Run of zeus_validation generator_pdf_mpi.
+#
+#   heimdall report eic/zeus_mpi_report.toml eic/zeus_validation/<NN>_generator_pdf_mpi
+
+[report]
+template = "zeus_validation_report"
+
+[[report.section]]
+title    = "Multiple interactions on and off"
+set      = "mpi_by_pdf"
+pages    = ["d01-*", "d02-*"]
+columns  = 3
+optional = true
+note     = "A page per generator and PDF: MPI on (solid) against off (dotted)."
+
+[[report.section]]
+title    = "Each generator's chosen PDFs, MPI on and off"
+set      = "mpi_pythia_few"
+pages    = ["d0[1-3]-*"]
+optional = true
+note     = "Pythia's four PDFs, each with MPI on and off."
+
+[[report.section]]
+title    = "Sherpa's chosen PDFs, Amisic on and off"
+set      = "mpi_sherpa_few"
+pages    = ["d0[1-3]-*"]
+optional = true
+note     = "Sherpa's four PDFs, each with Amisic and without."

@@ -1,0 +1,20 @@
+# photoproduction_generators_report.toml — photoproduction_report.toml, then Pythia 8 against Sherpa 3: for a Run of generators or generator_energies.
+#
+#   heimdall report eic/photoproduction_generators_report.toml eic/photoproduction/<NN>_<configuration>
+
+[report]
+template = "photoproduction_report"
+
+[[report.section]]
+title    = "Pythia 8 against Sherpa 3 at each beam setting"
+set      = "generator_by_energies"
+pages    = ["*"]
+optional = true
+note     = "A page per beam setting, both generators on it."
+
+[[report.section]]
+title    = "Generators, PDF by PDF"
+set      = "generator_by_pdf"
+pages    = ["*"]
+optional = true
+note     = "A page per PDF, both generators on it."

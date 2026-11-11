@@ -1,11 +1,14 @@
-# zeus.toml — HERA photoproduction validation against Rivet's ZEUS 2012 data.
+# zeus.toml — what the ZEUS validation errands share: HERA photoproduction, e+ p at 27.5x920 GeV, against
+# Rivet's ZEUS 2012 inclusive jets (ZEUS_2012_I1116258). Not a run (no [errand]): each errand file imports it
+# with zeus_plot.toml, and says its own size, quantities and configurations.
 #
-# The shared photo.sherpa.yaml can be used at these beams: its BEAMS and
-# BEAM_ENERGIES are written by Heimdall.  It models resolved photoproduction
-# only, while zeus.cmnd uses Pythia's direct + resolved mixture; retain that
-# difference when interpreting a generator comparison.
+#   zeus_validation.toml   generators x proton PDFs, MPI on and off
+#   zeus_pythia.toml       Pythia alone: MPI pT0Ref, the lepton's QED shower and PDF
+#   zeus_sherpa.toml       Sherpa alone: FastjetFinder's DR and algorithm
+#   zeus_test.toml         a 10k-event Pythia test
 #
-#   heimdall run eic/zeus ptref    Pythia-only MPI pT0Ref scan, 2.4–4.0 GeV
+# The cards: zeus.cmnd (Pythia, direct + resolved) and zeus.yaml (Sherpa, resolved photoproduction at LO,
+# no Amisic by default). Retain that difference when reading a generator comparison.
 
 [file]
 schema = 3
@@ -13,28 +16,15 @@ import = ["common"]
 
 [file.vars]
 pythia_card = "zeus.cmnd"
-sherpa_card = "zeus.yaml"   # resolved photoproduction, LO (zeus.yaml, an NLO DIS try, is unused)
+sherpa_card = "zeus.yaml"
 
 [tools.sherpa]
 stall_after = 5200
 
-[errand]
-# serial  = 4 #temporarily defined explicitly for re-plots
-name    = "zeus_sherpa"
-assignment = "eic"
-# serial  = 12
-run     = "sherpa_pdf_dr_alg"
-# sweep_runs = ["pdf_ptref","pdf_ptref_qed_lepton"]
-events  = 10_000_000
-threads = 1
-parallelism = 16
-chain   = [["@generator", "rivet"], "yd2rt"]
-plot    = ["totality"]                # the sets each configuration draws (its own plot below)
-
 [tools.rivet]
-input    = "events.hepmc"
-analyses = ["ZEUS_2012_I1116258"]
-output   = "zeus.yoda"
+input       = "events.hepmc"
+analyses    = ["ZEUS_2012_I1116258"]
+output      = "zeus.yoda"
 stall_after = 5200
 
 [tools.yd2rt]
@@ -42,7 +32,7 @@ input  = "rivet"
 output = "zeus.root"
 
 # HERA ran a positron beam. The positron first, then the proton, as Sherpa wants the lepton first
-# (common.toml); both ZEUS analyses read DISKinematics::orientation(), so the proton along -z is fine.
+# (common.toml); ZEUS_2012_I1116258 reads DISKinematics::orientation(), so the proton along -z is fine.
 [quantities.beams]
 fixed  = "ep"
 points = [{ tag = "ep", value = [-11, 2212], label = "$e^{+}p$" }]
@@ -51,22 +41,20 @@ points = [{ tag = "ep", value = [-11, 2212], label = "$e^{+}p$" }]
 fixed  = "27x920"
 points = [{ tag = "27x920", value = [27.5, 920], label = "27.5x920 GeV ($\\sqrt{s}$ = 318 GeV)" }]
 
-# The 19 PDFs 04_generator_pdf ran (common.toml comments most out), so that this file reproduces it;
-# common.toml's fixed one (NNPDF23nlo) stays. Sherpa's goes to the proton's PDF_SET[1], as in common.toml.
+# The eight PDFs the generator_pdf Runs (11 to 14) and the pT0Ref scans ran. Sherpa's goes to the proton's
+# PDF_SET[1], as in common.toml.
 [quantities.pdf]
 fixed  = "MSHT20lo_as130"
 to     = { sherpa = "PDF_SET[1]" }
 points = [
-  { tag = "NNPDF23lo",                 value = "NNPDF23_lo_as_0130_qed", label = "NNPDF 2.3 QCD+QED LO" },
-  { tag = "MSHT20lo_as130",            value = "MSHT20lo_as130", label = "MSHT 20 LO 130" },
-  # { tag = "MSHT20qed_lo",              value = "MSHT20qed_lo", label = "MSHT 20 QCD+QED LO" },
-  { tag = "MSTW08lo",                  value = "MSTW2008lo68cl", label = "MSTW 2008 LO 68" },
-
-  # { tag = "NNPDF23nlo",                value = "NNPDF23_nlo_as_0119_qed", label = "NNPDF 2.3 QCD+QED NLO" },
-  { tag = "PDF4LHC21",                 value = "PDF4LHC21_40_pdfas", label = "PDF4LHC21" },
-  # { tag = "NNPDF40nnlo_hessian_pdfas", value = "NNPDF40_nnlo_hessian_pdfas", label = "NNPDF 4.0 NNLO Hessian pdfas" },
-  { tag = "MSTW08lo90cl",              value = "MSTW2008lo90cl", label = "MSTW 2008 LO 90" },
-  
+  { tag = "NNPDF23lo",                 value = "NNPDF23_lo_as_0130_qed",     label = "NNPDF 2.3 QCD+QED LO" },
+  { tag = "MSHT20lo_as130",            value = "MSHT20lo_as130",             label = "MSHT 20 LO 130" },
+  { tag = "MSHT20qed_lo",              value = "MSHT20qed_lo",               label = "MSHT 20 QCD+QED LO" },
+  { tag = "MSTW08lo",                  value = "MSTW2008lo68cl",             label = "MSTW 2008 LO 68" },
+  { tag = "NNPDF23nlo",                value = "NNPDF23_nlo_as_0119_qed",    label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "PDF4LHC21",                 value = "PDF4LHC21_40_pdfas",         label = "PDF4LHC21" },
+  { tag = "NNPDF40nnlo_hessian_pdfas", value = "NNPDF40_nnlo_hessian_pdfas", label = "NNPDF 4.0 NNLO Hessian pdfas" },
+  { tag = "MSTW08lo90cl",              value = "MSTW2008lo90cl",             label = "MSTW 2008 LO 90" },
   # { tag = "MSHT20nlo_as120",           value = "MSHT20nlo_as120", label = "MSHT 20 NLO 120" },
   # { tag = "MSHT20nlo_as118",           value = "MSHT20nlo_as118", label = "MSHT 20 NLO 118" },
   # { tag = "NNPDF40MClo_as01180qed",    value = "NNPDF40MC_lo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED LO" },
@@ -79,334 +67,3 @@ points = [
   # { tag = "NNPDF40lo_as01180",         value = "NNPDF40_lo_as_01180", label = "NNPDF 4.0 LO" },
   # { tag = "NNPDF40lopch_as01180",      value = "NNPDF40_lo_pch_as_01180", label = "NNPDF 4.0 LO (Positive-Definite Parametrisation)" },
 ]
-
-[quantities.jet_dr]
-description = "Sherpa FastjetFinder jet distance parameter"
-to = { sherpa = "SELECTORS[0]:FastjetFinder:DR" }
-points = [
-  { tag = "dr04", value = 0.4, label = "DR = 0.4" },
-  { tag = "dr08", value = 0.8, label = "DR = 0.8" },
-  { tag = "dr01", value = 0.1, label = "DR = 0.1" },
-  { tag = "dr02", value = 0.2, label = "DR = 0.2" },
-  { tag = "dr16", value = 1.6, label = "DR = 1.6" },
-  { tag = "dr32", value = 3.2, label = "DR = 3.2" },
-  # { tag = "dr64", value = 6.4, label = "DR = 6.4" },
-]
-
-[quantities.jet_algorithm]
-description = "Sherpa FastjetFinder jet algorithm"
-to = { sherpa = "SELECTORS[0]:FastjetFinder:Algorithm" }
-points = [
-  { tag = "antikt", value = "antikt", label = "anti-$k_{T}$" },
-  { tag = "kt",    value = "kt",    label = "$k_{T}$" },
-]
-
-# Multiple interactions on or off (generator_pdf_mpi), each generator by its own switch: Pythia's
-# PartonLevel:MPI, Sherpa's multiple-interaction handler (Amisic, or None). A point has one generator and
-# reads its field alone, so on/off is one axis; "on" is what both cards already say.
-[quantities.mpi]
-fields = { py8 = { pythia = "PartonLevel:MPI" }, sh3 = { sherpa = "MI_HANDLER" } }
-points = [
-
-  { tag = "nompi", py8 = "off", sh3 = "None",   label = "no MPI" },
-  { tag = "mpi",   py8 = "on",  sh3 = "Amisic", label = "MPI" },
-]
-
-# Pythia's MPI reference scale at HERA; the ZEUS card's nominal value is 3.2 GeV.
-[quantities.ptref]
-description = "Pythia MPI pT0Ref at HERA"
-to     = { pythia = "MultipartonInteractions:pT0Ref" }
-fixed  = "pt32"
-points = [
-  { tag = "pt24", value = 2.4, label = '$p_{T0}^{\mathrm{ref}}$ = 2.4 GeV' },
-  { tag = "pt26", value = 2.6, label = '$p_{T0}^{\mathrm{ref}}$ = 2.6 GeV' },
-  { tag = "pt28", value = 2.8, label = '$p_{T0}^{\mathrm{ref}}$ = 2.8 GeV' },
-  { tag = "pt30", value = 3.0, label = '$p_{T0}^{\mathrm{ref}}$ = 3.0 GeV' },
-  { tag = "pt32", value = 3.2, label = '$p_{T0}^{\mathrm{ref}}$ = 3.2 GeV' },
-  { tag = "pt34", value = 3.4, label = '$p_{T0}^{\mathrm{ref}}$ = 3.4 GeV' },
-  { tag = "pt36", value = 3.6, label = '$p_{T0}^{\mathrm{ref}}$ = 3.6 GeV' },
-  { tag = "pt38", value = 3.8, label = '$p_{T0}^{\mathrm{ref}}$ = 3.8 GeV' },
-  { tag = "pt40", value = 4.0, label = '$p_{T0}^{\mathrm{ref}}$ = 4.0 GeV' },
-]
-
-# Pythia's lepton switches (pythia_qed_lepton), each on and off: the QED shower off the lepton, and the
-# lepton's PDF (with PDF:lepton2gamma, `off` leaves the direct processes no photon: σ_direct = 0). Pythia
-# alone reads them; zeus.cmnd says both on.
-[quantities.qedl]
-description = "Pythia's QED shower off leptons (TimeShower:QEDshowerByL)"
-to     = { pythia = "TimeShower:QEDshowerByL" }
-points = [
-  { tag = "qedLon",  value = "on",  label = "lepton QED shower on" },
-  { tag = "qedLoff", value = "off", label = "lepton QED shower off" },
-]
-
-[quantities.leptonpdf]
-description = "Pythia's lepton PDF (PDF:lepton)"
-to     = { pythia = "PDF:lepton" }
-points = [
-  { tag = "lpdfon",  value = "on",  label = "lepton PDF on" },
-  { tag = "lpdfoff", value = "off", label = "lepton PDF off" },
-]
-
-# ── NC DIS at HERA (dis_generator_pdf): configs/zeus/'s DIS cards, against ZEUS's dijets ─────────────
-[tools.rivet_dis]
-uses        = "rivet"
-input       = "events.hepmc"
-analyses    = ["ZEUS_2010_I875006"]
-output      = "dis.yoda"
-stall_after = 5200
-
-[tools.yd2rt_dis]
-uses   = "yd2rt"
-input  = "rivet_dis"
-output = "dis.root"
-
-[cfgs.generators]
-description = "Pythia 8 and Sherpa 3 at HERA, compared with ZEUS 2012 inclusive-jet data"
-vary        = ["generator"]
-
-[cfgs.pdf]
-description = "Proton-PDF variation in Pythia 8 at HERA, compared with ZEUS 2012"
-vary        = ["pdf"]
-fixed       = { generator = "sh3" }
-
-[cfgs.sherpa_pdf_dr]
-description = "Sherpa-only proton PDFs x FastjetFinder DR at HERA, compared with ZEUS 2012"
-vary        = ["pdf", "jet_dr"]
-fixed       = { generator = "sh3" }
-
-[cfgs.sherpa_pdf_dr_alg]
-description = "Sherpa-only proton PDFs x FastjetFinder DR x Fastjet algorithms at HERA, compared with ZEUS 2012"
-vary        = [ "jet_dr", "jet_algorithm","pdf"]
-fixed       = { generator = "sh3" }
-
-[cfgs.sherpa_jet_algorithm]
-description = "Sherpa FastjetFinder kt and anti-kt algorithms at HERA, compared with ZEUS 2012"
-vary        = ["jet_algorithm"]
-fixed       = { generator = "sh3" }
-
-[cfgs.generator_pdf]
-description = "Generators x proton PDFs at HERA; interpret the direct/resolved modelling difference"
-vary        = ["generator", "pdf"]
-plot_points = ["generator"]
-plot        = ["totality", "all_best", "best_v_best", "pythia_at_sherpa_best", "pythia_best", "pythia_all", "sherpa_at_pythia_best", "sherpa_best", "sherpa_all"]
-
-[cfgs.generator_pdf_mpi]
-description = "Generators x proton PDFs x MPI on/off at HERA, against ZEUS 2012"
-vary        = ["generator", "pdf", "mpi"]
-plot_points = ["generator", "mpi"]
-plot        = ["totality", "mpi_pythia_few", "mpi_sherpa_few", "mpi_by_pdf"]
-
-[cfgs.pythia_qed_lepton]
-description = "Pythia 8 at HERA: proton PDFs x the lepton's QED shower x the lepton PDF, on and off, against ZEUS 2012"
-vary        = ["pdf", "qedl", "leptonpdf"]
-fixed       = { generator = "py8" }
-plot        = ["totality", "qed_lepton_by_pdf"]
-
-[cfgs.pdf_ptref]
-description = "Pythia-only MPI pT0Ref scan from 2.4 to 4.0 GeV at HERA, against ZEUS 2012"
-vary        = ["pdf", "ptref"]
-fixed       = { generator = "py8" }
-
-[cfgs.pdf_ptref_qed_lepton]
-description = "Pythia 8 at HERA: proton PDFs x the lepton's QED shower x the lepton PDF, on and off, against ZEUS 2012"
-vary        = ["pdf", "ptref", "qedl", "leptonpdf"]
-fixed       = { generator = "py8" }
-# plot        = ["totality", "qed_lepton_by_pdf"]
-
-
-[plot]
-backend = ["mpl"]
-formats = ["pdf", "png"]
-ratio   = true
-
-[plot.figures]
-d01 = { objects = ["d01-x01-y01"], y_range = [1e-3, 1e3] }
-d02 = { objects = ["d02-x01-y01"], y_range = [0, 1000] }
-d03 = { objects = ["d03-x01-y01"], y_range = [0, 400] }
-d04 = { objects = ["d04-x01-y01"], y_range = [1e-3, 1e3] }
-d05 = { objects = ["d05-x01-y01"], y_range = [1e-4, 1e3] }
-d06 = { objects = ["d06-x01-y01"], y_range = [1e-3, 1e3] }
-d07 = { objects = ["d07-x01-y01"], y_range = [1e-3, 1e3] }
-d08 = { objects = ["d08-x01-y01"], y_range = [1e-3, 1e3] }
-d09 = { objects = ["d09-x01-y01"], y_range = [1e-3, 1e3] }
-d10 = { objects = ["d10-x01-y01"], y_range = [1e-3, 1e3] }
-d11 = { objects = ["d11-x01-y01"], y_range = [0, 1000] }
-d12 = { objects = ["d12-x01-y01"], y_range = [0, 1000] }
-
-[plot.style]
-legend = { position = "out-bottom" }  # under the frames, as many columns as fit
-ratio = { gap = 4.0 }                 # points between the frame and the ratio's
-
-# Over common.toml's colours: the eight PDFs the *_few sets draw, told apart on every page they share,
-# colour-blind readers included (checked with OKLab ΔE). Pythia's four, then Sherpa's (the MSTW pair
-# in pinks, the MSHT pair green and brown); NNPDF23lo is on Sherpa's page too. The line is the generator's
-# (common.toml: Pythia solid, Sherpa dashed).
-[plot.looks.pdf]
-NNPDF23nlo                = "#E41A1C"
-PDF4LHC21                 = "#009988"
-NNPDF40nnlo_hessian_pdfas = "#FF7F00"
-NNPDF23lo                 = "#5254A3"
-MSTW08lo90cl              = "#CE6DBD"
-MSTW08lo                  = "#882255"
-MSHT20lo_as130            = "#66A61E"
-MSHT20qed_lo              = "#A65628"
-
-# generator_pdf's sets (from 04_generator_pdf's plot.toml); common.toml's are there too.
-# [plot.sets.best_v_best]                   # both generators' chosen PDFs on one page an object
-# pages  = []
-# curves = [{ generator = "py8", pdf = ["NNPDF23nlo", "PDF4LHC21", "NNPDF40nnlo_hessian_pdfas"] },
-#           { generator = "sh3", pdf = ["MSTW08lo90cl", "MSTW08lo","NNPDF23lo"] }]
-# # { pdf = ["NNPDF23nlo","PDF4LHC21","NNPDF40nnlo_hessian_pdfas","NNPDF23lo","MSTW08lo90cl","MSTW08lo","MSHT20lo_as130","MSHT20qed_lo"] }
-
-[plot.sets.best_v_best]
-pages = []
-curves = [
-  { generator = "py8", pdf = ["NNPDF23nlo", "NNPDF23lo", "MSHT20lo_as130"] },
-  { generator = "sh3", pdf = ["MSHT20qed_lo", "MSTW08lo90cl", "MSHT20lo_as130"] },
-]
-
-[plot.sets.all_best]
-pages = []
-curves = [
-  { generator = "all", pdf = ["MSTW08lo90cl", "MSTW08lo", "NNPDF23lo","NNPDF23nlo", "MSHT20lo_as130"] },
-]
-
-[plot.sets.pythia_all]
-pages = { generator = "py8" }
-curves = { pdf = "all" }
-
-[plot.sets.pythia_best]
-pages = { generator = "py8" }
-curves = { pdf = ["NNPDF23nlo",  "MSHT20lo_as130", "NNPDF23lo"
-# ,"PDF4LHC21"
-] }
-[plot.sets.sherpa_at_pythia_best]
-pages = {}
-curves = { generator = "all", pdf = ["NNPDF23nlo", "MSHT20lo_as130", "NNPDF23lo"
-# ,"PDF4LHC21"
-] }
-
-[plot.sets.sherpa_all]
-pages = { generator = "sh3" }
-curves = { pdf = "all" }
-
-[plot.sets.sherpa_best]
-pages = { generator = "sh3" }
-curves = { pdf = ["MSHT20qed_lo", "MSTW08lo90cl", "MSHT20lo_as130"
-# , "MSTW08lo", "NNPDF23lo", 
-] }
-
-[plot.sets.pythia_at_sherpa_best]
-pages = {}
-curves = { generator = "all", pdf = ["MSHT20qed_lo", "MSTW08lo90cl", "MSHT20lo_as130"
-# , "MSTW08lo", "NNPDF23lo", 
-] }
-
-# generator_pdf_mpi's: MPI on (solid) beside off (dotted), each PDF its colour.
-[plot.looks.mpi]
-mpi   = { line = "solid" }
-nompi = { line = "dotted" }
-
-[plot.sets.mpi_pythia_few]            # Pythia's four PDFs, each with MPI on and off
-pages  = { generator = "py8" }
-curves = { pdf = ["NNPDF23nlo", "PDF4LHC21", "NNPDF40nnlo_hessian_pdfas", "NNPDF23lo"], mpi = "all" }
-
-[plot.sets.mpi_sherpa_few]            # Sherpa's four, each with Amisic and without
-pages  = { generator = "sh3" }
-curves = { pdf = ["MSTW08lo90cl", "MSTW08lo", "MSHT20lo_as130", "MSHT20qed_lo"], mpi = "all" }
-
-[plot.sets.mpi_by_pdf]                # a page per generator and PDF: MPI on against off
-pages  = { generator = "all", pdf = "all" }
-curves = { mpi = "all" }
-
-# pythia_qed_lepton's: a page per PDF, its four switch pairs on it (the colour the lepton PDF's, the line
-# the QED shower's).
-[plot.sets.qed_lepton_by_pdf]
-pages  = { pdf = "all" }
-curves = { qedl = "all", leptonpdf = "all" }
-look   = { colour = "leptonpdf", line = "qedl" }
-
-[plot.data]
-file   = "rivet:ZEUS_2012_I1116258"
-legend = "ZEUS 2012"
-
-
-# The runs of this file together (heimdall plot eic/zeus --across): 04–07 ran 10M, 10k, 100k and 100k events.
-[plot.across.pdf_by_events]           # a page per generator and event count, a curve per PDF
-pages  = { generator = "all", "@events" = "all" }
-curves = { pdf = "all" }
-
-[plot.across.events_by_pdf]           # a page per generator and PDF, a curve per event count
-pages  = { generator = "all", pdf = "all" }
-curves = { "@events" = "all" }
-
-[plot.data.map]
-"d01-x01-y01" = "/REF/ZEUS_2012_I1116258/d01-x01-y01"
-"d02-x01-y01" = "/REF/ZEUS_2012_I1116258/d02-x01-y01"
-"d03-x01-y01" = "/REF/ZEUS_2012_I1116258/d03-x01-y01"
-"d04-x01-y01" = "/REF/ZEUS_2012_I1116258/d04-x01-y01"
-"d05-x01-y01" = "/REF/ZEUS_2012_I1116258/d05-x01-y01"
-"d06-x01-y01" = "/REF/ZEUS_2012_I1116258/d06-x01-y01"
-"d07-x01-y01" = "/REF/ZEUS_2012_I1116258/d07-x01-y01"
-"d08-x01-y01" = "/REF/ZEUS_2012_I1116258/d08-x01-y01"
-"d09-x01-y01" = "/REF/ZEUS_2012_I1116258/d09-x01-y01"
-"d10-x01-y01" = "/REF/ZEUS_2012_I1116258/d10-x01-y01"
-"d11-x01-y01" = "/REF/ZEUS_2012_I1116258/d11-x01-y01"
-"d12-x01-y01" = "/REF/ZEUS_2012_I1116258/d12-x01-y01"
-
-[cfgs.dis_generator_pdf.data.map]     # each MC object to its data (explicit, never matched by name)
-"d01-x01-y01" = "/REF/ZEUS_2010_I875006/d01-x01-y01"
-"d01-x01-y02" = "/REF/ZEUS_2010_I875006/d01-x01-y02"
-"d01-x01-y03" = "/REF/ZEUS_2010_I875006/d01-x01-y03"
-"d02-x01-y01" = "/REF/ZEUS_2010_I875006/d02-x01-y01"
-"d02-x01-y02" = "/REF/ZEUS_2010_I875006/d02-x01-y02"
-"d02-x01-y03" = "/REF/ZEUS_2010_I875006/d02-x01-y03"
-"d03-x01-y01" = "/REF/ZEUS_2010_I875006/d03-x01-y01"
-"d03-x01-y02" = "/REF/ZEUS_2010_I875006/d03-x01-y02"
-"d03-x01-y03" = "/REF/ZEUS_2010_I875006/d03-x01-y03"
-"d04-x01-y01" = "/REF/ZEUS_2010_I875006/d04-x01-y01"
-"d04-x01-y02" = "/REF/ZEUS_2010_I875006/d04-x01-y02"
-"d04-x01-y03" = "/REF/ZEUS_2010_I875006/d04-x01-y03"
-"d05-x01-y01" = "/REF/ZEUS_2010_I875006/d05-x01-y01"
-"d05-x01-y02" = "/REF/ZEUS_2010_I875006/d05-x01-y02"
-"d05-x01-y03" = "/REF/ZEUS_2010_I875006/d05-x01-y03"
-"d06-x01-y01" = "/REF/ZEUS_2010_I875006/d06-x01-y01"
-"d06-x01-y02" = "/REF/ZEUS_2010_I875006/d06-x01-y02"
-"d06-x01-y03" = "/REF/ZEUS_2010_I875006/d06-x01-y03"
-"d07-x01-y01" = "/REF/ZEUS_2010_I875006/d07-x01-y01"
-"d07-x01-y02" = "/REF/ZEUS_2010_I875006/d07-x01-y02"
-"d07-x01-y03" = "/REF/ZEUS_2010_I875006/d07-x01-y03"
-"d08-x01-y01" = "/REF/ZEUS_2010_I875006/d08-x01-y01"
-"d08-x01-y02" = "/REF/ZEUS_2010_I875006/d08-x01-y02"
-"d08-x01-y03" = "/REF/ZEUS_2010_I875006/d08-x01-y03"
-"d09-x01-y01" = "/REF/ZEUS_2010_I875006/d09-x01-y01"
-"d09-x01-y02" = "/REF/ZEUS_2010_I875006/d09-x01-y02"
-"d09-x01-y03" = "/REF/ZEUS_2010_I875006/d09-x01-y03"
-"d10-x01-y01" = "/REF/ZEUS_2010_I875006/d10-x01-y01"
-"d10-x01-y02" = "/REF/ZEUS_2010_I875006/d10-x01-y02"
-"d10-x01-y03" = "/REF/ZEUS_2010_I875006/d10-x01-y03"
-"d11-x01-y01" = "/REF/ZEUS_2010_I875006/d11-x01-y01"
-"d11-x01-y02" = "/REF/ZEUS_2010_I875006/d11-x01-y02"
-"d11-x01-y03" = "/REF/ZEUS_2010_I875006/d11-x01-y03"
-"d12-x01-y01" = "/REF/ZEUS_2010_I875006/d12-x01-y01"
-"d12-x01-y02" = "/REF/ZEUS_2010_I875006/d12-x01-y02"
-"d12-x01-y03" = "/REF/ZEUS_2010_I875006/d12-x01-y03"
-"d13-x01-y01" = "/REF/ZEUS_2010_I875006/d13-x01-y01"
-"d13-x01-y02" = "/REF/ZEUS_2010_I875006/d13-x01-y02"
-"d13-x01-y03" = "/REF/ZEUS_2010_I875006/d13-x01-y03"
-"d14-x01-y01" = "/REF/ZEUS_2010_I875006/d14-x01-y01"
-"d14-x01-y02" = "/REF/ZEUS_2010_I875006/d14-x01-y02"
-"d14-x01-y03" = "/REF/ZEUS_2010_I875006/d14-x01-y03"
-"d15-x01-y01" = "/REF/ZEUS_2010_I875006/d15-x01-y01"
-"d15-x01-y02" = "/REF/ZEUS_2010_I875006/d15-x01-y02"
-"d15-x01-y03" = "/REF/ZEUS_2010_I875006/d15-x01-y03"
-"d16-x01-y01" = "/REF/ZEUS_2010_I875006/d16-x01-y01"
-"d16-x01-y02" = "/REF/ZEUS_2010_I875006/d16-x01-y02"
-"d16-x01-y03" = "/REF/ZEUS_2010_I875006/d16-x01-y03"
-"d17-x01-y01" = "/REF/ZEUS_2010_I875006/d17-x01-y01"
-"d17-x01-y02" = "/REF/ZEUS_2010_I875006/d17-x01-y02"
-"d17-x01-y03" = "/REF/ZEUS_2010_I875006/d17-x01-y03"
-"d18-x01-y01" = "/REF/ZEUS_2010_I875006/d18-x01-y01"
-"d18-x01-y02" = "/REF/ZEUS_2010_I875006/d18-x01-y02"
-"d18-x01-y03" = "/REF/ZEUS_2010_I875006/d18-x01-y03"

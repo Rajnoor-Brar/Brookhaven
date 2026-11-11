@@ -1,0 +1,84 @@
+# zeus_pythia.toml — Pythia 8 alone at HERA against ZEUS 2012: its MPI reference scale, and the lepton's QED
+# shower and PDF, across proton PDFs.
+#
+#   heimdall run eic/zeus_pythia                         the pT0Ref scan, 2.4 to 4.0 GeV, x PDFs
+#   heimdall run eic/zeus_pythia pythia_qed_lepton       the lepton switches x PDFs
+#   heimdall report eic/zeus_report.toml <Run>           its report (zeus_report.toml)
+#
+# The beams, PDFs, Rivet and cards are zeus.toml's; the look and sets zeus_plot.toml's.
+
+[file]
+schema = 3
+import = ["zeus", "zeus_plot"]
+
+[errand]
+name        = "zeus_pythia"
+assignment  = "eic"
+run         = "pdf_ptref"
+events      = 1_000_000               # as Runs 01
+threads     = 1
+parallelism = 16
+chain       = [["@generator", "rivet"], "yd2rt"]
+plot        = ["totality"]
+
+# Pythia's MPI reference scale at HERA; zeus.cmnd's nominal value is 3.2 GeV.
+[quantities.ptref]
+description = "Pythia MPI pT0Ref at HERA"
+to     = { pythia = "MultipartonInteractions:pT0Ref" }
+fixed  = "pt32"
+points = [
+  { tag = "pt24", value = 2.4, label = '$p_{T0}^{\mathrm{ref}}$ = 2.4 GeV' },
+  { tag = "pt26", value = 2.6, label = '$p_{T0}^{\mathrm{ref}}$ = 2.6 GeV' },
+  { tag = "pt28", value = 2.8, label = '$p_{T0}^{\mathrm{ref}}$ = 2.8 GeV' },
+  { tag = "pt30", value = 3.0, label = '$p_{T0}^{\mathrm{ref}}$ = 3.0 GeV' },
+  { tag = "pt32", value = 3.2, label = '$p_{T0}^{\mathrm{ref}}$ = 3.2 GeV' },
+  { tag = "pt34", value = 3.4, label = '$p_{T0}^{\mathrm{ref}}$ = 3.4 GeV' },
+  { tag = "pt36", value = 3.6, label = '$p_{T0}^{\mathrm{ref}}$ = 3.6 GeV' },
+  { tag = "pt38", value = 3.8, label = '$p_{T0}^{\mathrm{ref}}$ = 3.8 GeV' },
+  { tag = "pt40", value = 4.0, label = '$p_{T0}^{\mathrm{ref}}$ = 4.0 GeV' },
+]
+
+# Pythia's lepton switches, each on and off: the QED shower off the lepton, and the lepton's PDF (with
+# PDF:lepton2gamma, `off` leaves the direct processes no photon: σ_direct = 0). zeus.cmnd says the shower off,
+# the PDF on.
+[quantities.qedl]
+description = "Pythia's QED shower off leptons (TimeShower:QEDshowerByL)"
+to     = { pythia = "TimeShower:QEDshowerByL" }
+points = [
+  { tag = "qedLon",  value = "on",  label = "lepton QED shower on" },
+  { tag = "qedLoff", value = "off", label = "lepton QED shower off" },
+]
+
+[quantities.leptonpdf]
+description = "Pythia's lepton PDF (PDF:lepton)"
+to     = { pythia = "PDF:lepton" }
+points = [
+  { tag = "lpdfon",  value = "on",  label = "lepton PDF on" },
+  { tag = "lpdfoff", value = "off", label = "lepton PDF off" },
+]
+
+# ── configurations: Pythia 8 every one ─────────────────────────────────────────────────────────────
+
+[cfgs.pdf_ptref]
+title       = "Pythia 8: the MPI pT0Ref scan across PDFs"
+description = "Pythia 8: the MPI pT0Ref scan from 2.4 to 4.0 GeV x proton PDFs at HERA, against ZEUS 2012"
+vary        = ["pdf", "ptref"]
+fixed       = { generator = "py8" }
+plot        = ["totality", "ptref_by_pdf", "pdf_by_ptref"]
+
+[cfgs.pythia_qed_lepton]
+title       = "Pythia 8: the lepton's QED shower and PDF"
+description = "Pythia 8 at HERA: proton PDFs x the lepton's QED shower x the lepton PDF, on and off, against ZEUS 2012"
+vary        = ["pdf", "qedl", "leptonpdf"]
+fixed       = { generator = "py8" }
+plot        = ["totality", "qed_lepton_by_pdf"]
+
+[cfgs.pdf_ptref_qed_lepton]
+title       = "Pythia 8: pT0Ref x the lepton's switches across PDFs"
+description = "Pythia 8 at HERA: proton PDFs x pT0Ref x the lepton's QED shower and PDF, against ZEUS 2012"
+vary        = ["pdf", "ptref", "qedl", "leptonpdf"]
+fixed       = { generator = "py8" }
+plot        = ["totality", "ptref_by_pdf_lepton"]
+
+[report]
+template = "zeus_report"

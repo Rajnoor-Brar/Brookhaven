@@ -1,0 +1,13 @@
+# photoproduction_polarisation_report.toml — photoproduction_report.toml, then the electron's polarisation: for a Run of polarisation_energies or polarisation_energies_pdf.
+#
+#   heimdall report eic/photoproduction_polarisation_report.toml eic/photoproduction/<NN>_<configuration>
+
+[report]
+template = "photoproduction_report"
+
+[[report.section]]
+title    = "The electron's polarisation"
+set      = "polarisation_by_energies"
+pages    = ["*"]
+optional = true
+note     = "Sherpa's alone: a page per beam setting (and PDF), unpolarised and 65, 70, 75 % on it."

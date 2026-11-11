@@ -1,0 +1,60 @@
+# plot.toml — the look every errand file of this assignment shares: backends, formats, each PDF's colour,
+# each generator's line, the legend, and the sets any generator × PDF study draws. Not a run: the
+# <study>_plot.toml files import it, and each errand file imports its study's plot file.
+# Nothing here is in a point's identity: change it and redraw (`heimdall plot <Run>`), nothing reruns.
+
+[file]
+schema = 3
+
+[plot]
+backend = ["mpl", "root"]
+formats = ["pdf", "png"]
+ratio   = true
+
+[plot.style]
+legend = { position = "out-bottom" }  # under the frames, as many columns as fit
+ratio  = { gap = 4.0 }                # points between the frame and the ratio's
+
+# Each PDF one colour on every page and in every run (heimdall plot … --style-sync takes it into a run's
+# plot.toml). Warm for MSTW/MSHT, purples for NNPDF 4.0, greens for HERAPDF.
+[plot.looks.pdf]
+NNPDF23lo                 = "#0067A5"
+NNPDF23nlo                = "#A1CAF1"
+MSTW08lo                  = "#BE0032"
+PDF4LHC21                 = "#848482"
+MSHT20nlo_as120           = "#F38400"
+MSHT20nlo_as118           = "#F6A600"
+MSHT20lo_as130            = "#E25822"
+MSHT20qed_lo              = "#882D17"
+NNPDF40MClo_as01180qed    = "#875692"
+NNPDF40MCnlo_as01180qed   = "#E68FAC"
+NNPDF40MClo_as01180       = "#604E97"
+NNPDF40nnlo_hessian_pdfas = "#B3446C"
+MSTW08lo90cl              = "#F99379"
+HERAPDF20JetsNLOEig       = "#008856"
+HERAPDF20loEig            = "#8DB600"
+HERAPDF20nloEig           = "#2B3D26"
+HERAPDF20nloVar           = "#654522"
+NNPDF40lo_as01180         = "#C2B280"
+NNPDF40lopch_as01180      = "#F3C300"
+
+# Each generator its own line on every page, the colour left to the other axis (the PDF's, the energy's).
+[plot.looks.generator]
+py8 = { line = "solid" }
+sh3 = { line = "dashed" }
+
+# ── sets: one axis on a page, the others fixed by the page ───────────────────────────────────────
+# A configuration draws those its [cfgs.<name>] plot names; a report can draw any of them for itself.
+# Every run's plot.toml also holds `totality`: the whole run, a page grid that reads well.
+
+[plot.sets.generator_by_pdf]         # a page per PDF: the generators on it
+pages  = { pdf = "all" }
+curves = { generator = "all" }
+
+[plot.sets.pdf_by_generator]         # a page per generator: its PDFs on it
+pages  = { generator = "all" }
+curves = { pdf = "all" }
+
+[plot.sets.together]                 # every generator's PDFs on one page: the colour the PDF's, the line the generator's
+curves = { generator = "all", pdf = "all" }
+look   = { line = "generator" }

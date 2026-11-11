@@ -1,31 +1,32 @@
 # photoproduction.toml — photoproduction, e- p at EIC energies: a quasi-real photon (Q^2 < 1 GeV^2) from
 # the electron, resolved or direct, on a parton of the proton. Pythia 8 and Sherpa 3 (photo.cmnd,
 # photo.sherpa.yaml: Sherpa's is the resolved part, its DIFFERS notes say why), through Rivet's
-# MC_PHOTOPRODUCTION (jets with E_T > 6 GeV and the photon's kinematics, at any beam energies).
+# photo_eic (jets with E_T > 6 GeV and the photon's kinematics, at any beam energies).
 #
-#   heimdall run eic/photoproduction                     the generators side by side, at 18x275
-#   heimdall run eic/photoproduction generator_energies  a page per beam setting, a curve per generator
+#   heimdall run eic/photoproduction                          Pythia 8 over the PDFs and the eight beam settings
+#   heimdall run eic/photoproduction generator_energies       a page per beam setting, a curve per generator
+#   heimdall report eic/photoproduction_report.toml <Run>     its report (photoproduction_report.toml)
 #
-# The generators, the beams, the energies and the PDFs are common.toml's. No polarisation: a quasi-real
-# photon's interactions here do not depend on the electron's helicity in any observable these analyses fill.
+# This file is the physics and the configurations. The generators, beams, energies and PDFs are common.toml's;
+# how the pages look and which sets there are, photoproduction_plot.toml's; what the report shows,
+# photoproduction_report.toml's.
 
 [file]
 schema = 3
-import = ["common"]
+import = ["common", "photoproduction_plot"]
 
 [file.vars]
 pythia_card = "photo.cmnd"
 sherpa_card = "photo.sherpa.yaml"
 
 [errand]
-name    = "photoproduction"
-assignment = "eic"
-run     = "pythia_pdfs_energies"
-events  = 1_000_000
-# threads = 4                         # Pythia's; Sherpa runs one process per point
-parallelism = 2
-chain   = [["@generator", "rivet"], "yd2rt"]
-plot    = ["totality"]               # the sets each configuration draws (generator_energies: its own)
+name        = "photoproduction"
+assignment  = "eic"
+run         = "pythia_pdfs_energies"
+events      = 1_000_000
+parallelism = 2                      # Sherpa runs one process per point
+chain       = [["@generator", "rivet"], "yd2rt"]
+plot        = ["totality"]           # the sets each configuration draws, unless it names its own
 
 [tools.rivet]
 input    = "events.hepmc"
@@ -36,44 +37,8 @@ output   = "photo.yoda"
 input  = "rivet"
 output = "photo.root"
 
-# ── configurations ─────────────────────────────────────────────────────────────────────────────────
-
-[cfgs.generators]
-description = "Pythia 8 and Sherpa 3 at 18x275"
-vary        = ["generator"]
-
-[cfgs.energies]
-fixed       = { generator = "sh3", pdf = "MSHT20lo_as130" }
-description = "The eight beam settings, Pythia 8"
-vary        = ["energies"]
-
-[cfgs.pdf]
-description = "The proton's PDF, Pythia 8 at 18x275"
-vary        = ["pdf"]
-
-[cfgs.pythia_pdfs_energies]
-fixed = {generator = "py8"}
-vary = ["pdf", "energies"]
-
-[cfgs.generator_energies]
-description = "Generators x beam settings: a page per setting, a curve per generator"
-vary        = ["generator", "energies"]
-plot_points = ["energies"]
-plot        = ["totality", "energies_by_generator"]
-
-[cfgs.polarisation_energies]
-description = "Generators x beam settings: a page per setting, a curve per generator"
-vary        = ["polarisation", "energies"]
-fixed      = { pdf = "MSHT20lo_as130" }
-plot_points = ["polarisation"]
-plot        = ["totality"]
-
-[cfgs.polarisation_energies_pdf]
-description = "Generators x beam settings: a page per setting, a curve per generator"
-vary        = ["polarisation", "energies", "pdf"]
-plot_points = ["polarisation"]
-plot        = ["totality"]
-
+# The electron's longitudinal polarisation, Sherpa's alone (Pythia reads no such key): a Pythia point is the
+# same at every value.
 [quantities.polarisation]
 to     = { sherpa = "BEAM_POLARIZATIONS[0]" }   # the electron's: beam A
 fixed  = "unpol"
@@ -84,27 +49,54 @@ points = [
   { tag = "pol75", value = 0.75, label = "$P_{e}$ = 75%" },
 ]
 
-[plot.style]
-legend = { position = "out-bottom" }  # under the frames, as many columns as fit
-ratio = { gap = 4.0 }                 # points between the frame and the ratio's
+# ── configurations ─────────────────────────────────────────────────────────────────────────────────
+# Fixed, unless a configuration says otherwise: Sherpa 3, 18x275, MSHT 20 LO, unpolarised.
 
-[quantities.pdf]
-fixed  = "MSHT20lo_as130"
-to     = { sherpa = "PDF_SET[1]" }
-points = [
-  { tag = "NNPDF23lo",                 value = "NNPDF23_lo_as_0130_qed", label = "NNPDF 2.3 QCD+QED LO" },
-  { tag = "MSHT20lo_as130",            value = "MSHT20lo_as130", label = "MSHT 20 LO 130" },
- 
-  { tag = "MSTW08lo",                  value = "MSTW2008lo68cl", label = "MSTW 2008 LO 68" },
+[cfgs.generators]
+title       = "Pythia 8 and Sherpa 3 at 18x275"
+description = "Pythia 8 and Sherpa 3 at 18x275"
+vary        = ["generator"]
+plot        = ["totality", "generator_by_pdf"]
 
-  { tag = "NNPDF23nlo",                value = "NNPDF23_nlo_as_0119_qed", label = "NNPDF 2.3 QCD+QED NLO" },
-  { tag = "PDF4LHC21",                 value = "PDF4LHC21_40_pdfas", label = "PDF4LHC21" },
-  { tag = "NNPDF40nnlo_hessian_pdfas", value = "NNPDF40_nnlo_hessian_pdfas", label = "NNPDF 4.0 NNLO Hessian pdfas" },
-  { tag = "MSTW08lo90cl",              value = "MSTW2008lo90cl", label = "MSTW 2008 LO 90" },
-  
-  { tag = "MSHT20nlo_as120",           value = "MSHT20nlo_as120", label = "MSHT 20 NLO 120" },
-  { tag = "MSHT20nlo_as118",           value = "MSHT20nlo_as118", label = "MSHT 20 NLO 118" },
-  { tag = "NNPDF40MClo_as01180qed",    value = "NNPDF40MC_lo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED LO" },
-  { tag = "NNPDF40lo_as01180",         value = "NNPDF40_lo_as_01180", label = "NNPDF 4.0 LO" },
- 
-]
+[cfgs.energies]
+title       = "Sherpa 3 at the eight beam settings"
+description = "The eight beam settings, Sherpa 3 with MSHT 20 LO"
+vary        = ["energies"]
+fixed       = { generator = "sh3", pdf = "MSHT20lo_as130" }
+
+[cfgs.pdf]
+title       = "Sherpa 3 across proton PDFs"
+description = "The proton's PDF, Sherpa 3 at 18x275"
+vary        = ["pdf"]
+
+[cfgs.pythia_pdfs_energies]
+title       = "Pythia 8: PDFs x beam settings"
+description = "Pythia 8: the proton's PDFs x the eight beam settings"
+vary        = ["pdf", "energies"]
+fixed       = { generator = "py8" }
+plot        = ["totality", "pdf_by_energies", "energies_by_pdf"]
+
+[cfgs.generator_energies]
+title       = "Generators x beam settings"
+description = "Generators x beam settings: a page per setting, a curve per generator"
+vary        = ["generator", "energies"]
+plot_points = ["energies"]
+plot        = ["totality", "energies_by_generator", "generator_by_energies"]
+
+[cfgs.polarisation_energies]
+title       = "Sherpa 3: polarisation x beam settings"
+description = "Sherpa 3: the electron's polarisation x the eight beam settings, MSHT 20 LO"
+vary        = ["polarisation", "energies"]
+fixed       = { pdf = "MSHT20lo_as130" }
+plot_points = ["polarisation"]
+plot        = ["totality", "polarisation_by_energies"]
+
+[cfgs.polarisation_energies_pdf]
+title       = "Sherpa 3: polarisation x beam settings x PDFs"
+description = "Sherpa 3: the electron's polarisation x the beam settings x the proton's PDFs"
+vary        = ["polarisation", "energies", "pdf"]
+plot_points = ["polarisation"]
+plot        = ["totality", "polarisation_by_energies"]
+
+[report]
+template = "photoproduction_report"
