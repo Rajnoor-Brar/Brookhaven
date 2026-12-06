@@ -14,3 +14,10 @@ expects = "864c0f498dee4f5cbcd3b0c1f9f44f15fc1f3cc1"
 # account   = "my-group"
 # partition = "standard"
 # setup     = ["module load gcc/13"]
+
+# Where this work dir's twin is on each site of machine.toml's [sites] (heimdall site init|send, run --on)
+[sites.hpc]
+work = "~/Github/Brookhaven"
+
+[sites.param]
+work = "~/Github/Brookhaven"
