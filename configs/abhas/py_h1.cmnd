@@ -1,0 +1,44 @@
+! h1_diffraction.cmnd — HERA diffractive dijet photoproduction with a leading proton, for comparison with
+! H1 2015 (H1_2015_I1343110, VFPS-tagged, Q^2 < 2 GeV^2, 0.2 < y < 0.7, 0.010 < x_IP < 0.024).
+!
+! Pythia 8's hard-diffraction framework (Rasmussen & Sjostrand), after examples/main342.cc. The runner appends
+! the beam, PDF, event-count and seed overrides; this card remains usable by hand at 27.5 GeV e+ on 920 GeV p.
+!
+! The side convention: Diffraction:hardDiffSide = N is the beam that is diffractively excited, the Pomeron coming
+! from the other one. main342 has the proton as beam A and uses side 2; here the positron is beam A (as zeus.cmnd,
+! and as Heimdall's beams quantity orders them), so side 1. Side 2 with this order takes the Pomeron from the photon.
+
+Beams:frameType = 2
+Beams:idA = -11
+Beams:eA = 27.5
+Beams:idB = 2212
+Beams:eB = 920.0
+
+! Quasi-real direct + resolved photoproduction, Q^2 < 2 GeV^2 (H1's cut, and Pythia's maximum).
+PDF:beamA2gamma = on
+Photon:ProcessType = 0
+Photon:Q2max = 2.0
+HardQCD:all = on
+PhotonParton:all = on
+PhaseSpace:pTHatMin = 4.0              ! H1: E_T > 5.5 and 4 GeV (HCM); 4 loses ~7% of the accepted
+
+! MPI: the ZEUS-tuned reference (zeus.cmnd); MPI also decides gap survival with sampleType 2 and 4.
+PartonLevel:MPI = on
+MultipartonInteractions:pT0Ref = 3.2
+PDF:pSet = 13
+
+! Hard diffraction: Pomeron from the proton, H1 Fit B LO flux and PDFs (consistent pair).
+Diffraction:doHard = on
+Diffraction:hardDiffSide = 1           ! the photon (beam A) side excited, Pomeron from the proton
+Diffraction:sampleType = 4             ! exclusive diffractive, MPI-checked (dynamical gap survival)
+SigmaDiffractive:PomFlux = 7           ! H1 2006 Fit B
+PDF:PomSet = 6                         ! H1 2006 Fit B LO
+
+TimeShower:QEDshowerByL = off
+PDF:lepton = on
+
+Init:showChangedSettings = on
+Init:showMultipartonInteractions = on
+Next:numberShowInfo = 1
+Next:numberShowProcess = 1
+Next:numberShowEvent = 0

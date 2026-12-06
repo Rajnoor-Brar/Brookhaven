@@ -1,0 +1,455 @@
+# h1_diffraction.toml — Pythia 8 alone at HERA against H1 2015 diffractive dijets in photoproduction
+# (H1_2015_I1343110, leading proton in the VFPS): the gap-survival treatment (sampleType), the Pomeron PDF,
+# MPI's pT0Ref and the minimal pT of the hard process.
+#
+#   heimdall run eic/h1_diffraction                     the configuration [errand].run names (pdf_ptmin)
+#   heimdall run eic/h1_diffraction sampletype_pomset   another
+#
+# The generator is common_both.toml's; the beams, H1's data, the three proton PDFs and the Pythia quantities are
+# here. The card is h1_diffraction.cmnd: Pomeron from the proton, H1 Fit B LO flux and PDF, sampleType 4,
+# pT0Ref 3.2, pT-hat min 3 GeV. Pythia only: Sherpa 3.0.5 has no hard-diffraction framework.
+
+[file]
+import = ["common_both"]
+
+[file.vars]
+pythia_card = "h1_diffraction.cmnd"
+sherpa_card = "zeus.yaml"              # unused (Pythia only); common_both.toml's Sherpa tool names it
+
+[errand]
+name        = "h1_diffraction"
+assignment  = "eic"
+configuration = "fig_repro"
+events      = 1_000_000                # ~1.3% pass H1's selection: ~26k events, ~75 min a point
+threads     = 1
+parallelism = 24
+# serial=1
+chain       = [["@generator", "rivet"], "yd2rt"]
+draw        = ["totality"]
+
+[tools.rivet]
+input       = "events.hepmc"
+analyses    = ["H1_2015_I1343110"]
+output      = "h1diff.yoda"
+stall_after = 5200
+
+[tools.yd2rt]
+input  = "rivet"
+output = "h1diff.root"
+
+# HERA II: e+ (beam A) on p. H1_2015_I1343110 reads DISKinematics, so the proton along -z is fine.
+[quantities.beams]
+fixed  = "ep"
+points = [{ tag = "ep", value = [-11, 2212], label = "$e^{+}p$" }]
+
+[quantities.energies]
+fixed  = "27x920"
+points = [{ tag = "27x920", value = [27.5, 920], label = "27.5x920 GeV ($\\sqrt{s}$ = 318 GeV)" }]
+
+# The proton's PDF: four of common_both.toml's (this file's quantity replaces it whole), same tags, values and
+# colours, so the points are the ones other errands make. NNPDF 4.0 MC NLO is a check against Pythia's LO MEs.
+# In diffractive events the proton's PDF enters only through the MPI (the gap survival) and the inclusive
+# normalisation; the Pomeron's PDF does the hard process.
+[quantities.pdf]
+to     = { sherpa = "PDF_SET[1]" }
+fixed  = "NNPDF40lo_as01180"
+points = [
+  { tag = "NNPDF40lo_as01180",      value = "NNPDF40_lo_as_01180",       label = "NNPDF 4.0 LO" },
+  { tag = "NNPDF40MClo_as01180qed", value = "NNPDF40MC_lo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED LO" },
+  { tag = "MSHT20lo_as130",         value = "MSHT20lo_as130",            label = "MSHT 20 LO 130" },
+  { tag = "NNPDF40MCnlo_as01180qed", value = "NNPDF40MC_nlo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED NLO" },
+  { tag = "NNPDF23lo",               value = "NNPDF23_lo_as_0130_qed",    label = "NNPDF 2.3 QCD+QED LO" },
+  { tag = "NNPDF23nlo",              value = "NNPDF23_nlo_as_0119_qed",   label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "PDF4LHC21",               value = "PDF4LHC21_40_pdfas",        label = "PDF4LHC21" },
+]
+
+# ── Pythia's quantities ────────────────────────────────────────────────────────────────────────────
+
+# How a hard event is called diffractive: 3 by the Pomeron PDF alone (no gap survival), 4 also requiring
+# no further MPI (dynamical gap survival). Both exclusive. Their ratio is Pythia's survival factor.
+[quantities.sampletype]
+description = "Pythia Diffraction:sampleType (3: PDF-level gap, 4: MPI-checked gap)"
+to     = { pythia = "Diffraction:sampleType" }
+fixed  = "st4"
+points = [
+  { tag = "st3", value = 3, label = "PDF gap (no survival)" },
+  { tag = "st4", value = 4, label = "MPI-checked gap" },
+]
+
+# The Pomeron's PDF; the flux stays H1 Fit B (PomFlux 7) except with Fit A's PDF, where it follows.
+[quantities.pomset]
+description = "Pythia Pomeron PDF (PDF:PomSet) and flux (SigmaDiffractive:PomFlux)"
+fixed  = "fitBlo"
+points = [
+  { tag = "fitBlo",  pomset = 6, pomflux = 7, label = "H1 Fit B LO" },
+  { tag = "fitBnlo", pomset = 4, pomflux = 7, label = "H1 Fit B NLO" },
+  { tag = "fitAnlo", pomset = 3, pomflux = 6, label = "H1 Fit A NLO" },
+  { tag = "jetsnlo", pomset = 5, pomflux = 7, label = "H1 2007 Jets NLO" },
+]
+
+[quantities.pomset.fields]
+pomset  = { pythia = "PDF:PomSet" }
+pomflux = { pythia = "SigmaDiffractive:PomFlux" }
+
+# MPI's reference scale: main342's 3.0 and our ZEUS value 3.2.
+[quantities.ptref]
+description = "Pythia MPI pT0Ref (GeV)"
+to     = { pythia = "MultipartonInteractions:pT0Ref" }
+fixed  = "pt32"
+points = [
+  { tag = "pt25", value = 2.5, label = '$p_{T0}^{\mathrm{ref}}$ = 2.5 GeV' },
+  { tag = "pt28", value = 2.8, label = '$p_{T0}^{\mathrm{ref}}$ = 2.8 GeV' },
+  { tag = "pt30", value = 3.0, label = '$p_{T0}^{\mathrm{ref}}$ = 3.0 GeV' },
+  { tag = "pt32", value = 3.2, label = '$p_{T0}^{\mathrm{ref}}$ = 3.2 GeV' },
+  { tag = "pt34", value = 3.4, label = '$p_{T0}^{\mathrm{ref}}$ = 3.4 GeV' },
+  { tag = "pt36", value = 3.6, label = '$p_{T0}^{\mathrm{ref}}$ = 3.6 GeV' },
+]
+
+# The photon's role (beam A): the mix, resolved only or direct only. H1 and Krauss-Meinzinger ask whether
+# the gap's suppression differs between them; d15 (x_gamma) shows the split.
+[quantities.processtype]
+description = "Pythia Photon:ProcessType: the photon (beam A) resolved, direct, or both"
+to     = { pythia = "Photon:ProcessType" }
+fixed  = "mix"
+points = [
+  { tag = "mix",      value = 0, label = "resolved + direct" },
+  { tag = "resolved", value = 1, label = "resolved" },
+  { tag = "direct",   value = 3, label = "direct" },
+]
+
+# The lepton's switches, as zeus_pythia.toml's (same tags and values, so the points are shared in kind): the QED
+# shower off the lepton and the lepton's PDF. h1_diffraction.cmnd says the shower off, the PDF on. With the PDF off
+# the direct processes get no photon (sigma_direct = 0 at ZEUS), so the mix is then the resolved part alone.
+[quantities.qedl]
+description = "Pythia's QED shower off leptons (TimeShower:QEDshowerByL)"
+to     = { pythia = "TimeShower:QEDshowerByL" }
+fixed  = "qedLoff"
+points = [
+  { tag = "qedLon",  value = "on",  label = "lepton QED shower on" },
+  { tag = "qedLoff", value = "off", label = "lepton QED shower off" },
+]
+
+[quantities.leptonpdf]
+description = "Pythia's lepton PDF (PDF:lepton)"
+to     = { pythia = "PDF:lepton" }
+fixed  = "lpdfon"
+points = [
+  { tag = "lpdfon",  value = "on",  label = "lepton PDF on" },
+  { tag = "lpdfoff", value = "off", label = "lepton PDF off" },
+]
+
+[quantities.ptmin]
+description = "Pythia PhaseSpace:pTHatMin (GeV)"
+to     = { pythia = "PhaseSpace:pTHatMin" }
+fixed  = "pth30"
+points = [
+  { tag = "pth10", value = 1.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 1 GeV' },
+  { tag = "pth20", value = 2.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 2 GeV' },
+  { tag = "pth30", value = 3.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3 GeV' },
+  { tag = "pth50", value = 5.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 5 GeV' },
+  { tag = "pth40", value = 4.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 4 GeV' },
+  { tag = "pth60",  value = 6.0,  label = '$\hat{p}_{T}^{\mathrm{min}}$ = 6 GeV' },
+  { tag = "pth80",  value = 8.0,  label = '$\hat{p}_{T}^{\mathrm{min}}$ = 8 GeV' },
+  { tag = "pth100", value = 10.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 10 GeV' },
+]
+
+# ── the look: H1's data ────────────────────────────────────────────────────────────────────────────
+# Every object H1_2015_I1343110 books (its y01; the reference's y02/y03 are NLO predictions and alternatives):
+#   d01 sigma vs sqrt(s) (PHO), d02 the same (DIS), d03 sigma_PHO/sigma_DIS;
+#   DIS: d04 dsigma/dz_IP, d05 dsigma/dx_IP, d06 dsigma/dy, d07 dsigma/dQ2, d08 dsigma/dE_T^jet1, d09 dsigma/dM_X,
+#        d10 dsigma/d|Delta eta|, d11 dsigma/d<eta>;
+#   PHO: d12 dsigma/dz_IP, d13 dsigma/dx_IP, d14 dsigma/dy, d15 dsigma/dx_gamma, d16 dsigma/dE_T^jet1,
+#        d17 dsigma/dM_X, d18 dsigma/d|Delta eta|, d19 dsigma/d<eta>;
+#   PHO/DIS: d20 vs |Delta eta|, d21 vs y, d22 vs z_IP, d23 vs E_T^jet1.
+# With Q2 < 2 GeV2 the DIS objects (d04-d11) and the ratios (d20-d23) stay empty here. d01-d03 are not drawn: they
+# are binned in integer sqrt(s) (BinnedEstimate<int>), which Heimdall's pages do not read; d01 is empty anyway,
+# its reference bin 319 where Rivet fills 318 (int(318.1)). The total is the integral of any of d12-d19 (about 230 pb).
+
+[plot]
+objects = [
+  "/H1_2015_I1343110/d04-x01-y01", "/H1_2015_I1343110/d05-x01-y01", "/H1_2015_I1343110/d06-x01-y01",
+  "/H1_2015_I1343110/d07-x01-y01", "/H1_2015_I1343110/d08-x01-y01", "/H1_2015_I1343110/d09-x01-y01",
+  "/H1_2015_I1343110/d10-x01-y01", "/H1_2015_I1343110/d11-x01-y01", "/H1_2015_I1343110/d12-x01-y01",
+  "/H1_2015_I1343110/d13-x01-y01", "/H1_2015_I1343110/d14-x01-y01", "/H1_2015_I1343110/d15-x01-y01",
+  "/H1_2015_I1343110/d16-x01-y01", "/H1_2015_I1343110/d17-x01-y01", "/H1_2015_I1343110/d18-x01-y01",
+  "/H1_2015_I1343110/d19-x01-y01", "/H1_2015_I1343110/d20-x01-y01", "/H1_2015_I1343110/d21-x01-y01",
+  "/H1_2015_I1343110/d22-x01-y01", "/H1_2015_I1343110/d23-x01-y01",
+]
+
+[plot.data]
+file   = "rivet:H1_2015_I1343110"
+legend = "H1 2015"
+
+[plot.data.map]
+"d04-x01-y01" = "/REF/H1_2015_I1343110/d04-x01-y01"
+"d05-x01-y01" = "/REF/H1_2015_I1343110/d05-x01-y01"
+"d06-x01-y01" = "/REF/H1_2015_I1343110/d06-x01-y01"
+"d07-x01-y01" = "/REF/H1_2015_I1343110/d07-x01-y01"
+"d08-x01-y01" = "/REF/H1_2015_I1343110/d08-x01-y01"
+"d09-x01-y01" = "/REF/H1_2015_I1343110/d09-x01-y01"
+"d10-x01-y01" = "/REF/H1_2015_I1343110/d10-x01-y01"
+"d11-x01-y01" = "/REF/H1_2015_I1343110/d11-x01-y01"
+"d12-x01-y01" = "/REF/H1_2015_I1343110/d12-x01-y01"
+"d13-x01-y01" = "/REF/H1_2015_I1343110/d13-x01-y01"
+"d14-x01-y01" = "/REF/H1_2015_I1343110/d14-x01-y01"
+"d15-x01-y01" = "/REF/H1_2015_I1343110/d15-x01-y01"
+"d16-x01-y01" = "/REF/H1_2015_I1343110/d16-x01-y01"
+"d17-x01-y01" = "/REF/H1_2015_I1343110/d17-x01-y01"
+"d18-x01-y01" = "/REF/H1_2015_I1343110/d18-x01-y01"
+"d19-x01-y01" = "/REF/H1_2015_I1343110/d19-x01-y01"
+"d20-x01-y01" = "/REF/H1_2015_I1343110/d20-x01-y01"
+"d21-x01-y01" = "/REF/H1_2015_I1343110/d21-x01-y01"
+"d22-x01-y01" = "/REF/H1_2015_I1343110/d22-x01-y01"
+"d23-x01-y01" = "/REF/H1_2015_I1343110/d23-x01-y01"
+
+[plot.figures]
+d04 = { objects = ["d04-x01-y01"] }
+d05 = { objects = ["d05-x01-y01"] }
+d06 = { objects = ["d06-x01-y01"] }
+d07 = { objects = ["d07-x01-y01"] }
+d08 = { objects = ["d08-x01-y01"] }
+d09 = { objects = ["d09-x01-y01"] }
+d10 = { objects = ["d10-x01-y01"] }
+d11 = { objects = ["d11-x01-y01"] }
+d12 = { objects = ["d12-x01-y01"] }
+d13 = { objects = ["d13-x01-y01"] }
+d14 = { objects = ["d14-x01-y01"] }
+d15 = { objects = ["d15-x01-y01"] }
+d16 = { objects = ["d16-x01-y01"], axes = { y = { range = [0.001, 100.0] } } }
+d17 = { objects = ["d17-x01-y01"] }
+d18 = { objects = ["d18-x01-y01"] }
+d19 = { objects = ["d19-x01-y01"] }
+d20 = { objects = ["d20-x01-y01"] }
+d21 = { objects = ["d21-x01-y01"] }
+d22 = { objects = ["d22-x01-y01"] }
+d23 = { objects = ["d23-x01-y01"] }
+
+# ── the look: a color per value ───────────────────────────────────────────────────────────────────
+[plot.looks.sampletype]
+st3 = { line = "dashed" }
+st4 = { line = "solid" }
+
+[plot.looks.pomset]
+fitBlo  = "#0347a1"
+fitBnlo = "#299158"
+fitAnlo = "#e07700"
+jetsnlo = "#b90279"
+
+[plot.looks.ptref]
+pt25 = "#0347a1"
+pt28 = "#9855ea"
+pt30 = "#299158"
+pt32 = "#5ac1ad"
+pt34 = "#e07700"
+pt36 = "#b90279"
+
+[plot.looks.processtype]
+mix      = "#000000"
+resolved = "#0347a1"
+direct   = "#f92121"
+
+[plot.looks.leptonpdf]
+lpdfon  = "#377fde"
+lpdfoff = "#ca3030"
+
+[plot.looks.qedl]
+qedLon  = { line = "solid" }
+qedLoff = { line = "dashed" }
+
+[plot.looks.ptmin]
+pth20  = "#0347a1"
+pth30  = "#f92121"
+pth40  = "#b90279"
+pth60  = "#299158"
+pth80  = "#e07700"
+pth100 = "#9855ea"
+
+[plot.sets.sampletype_curves]         # a page per Pomeron PDF: the two gap treatments on it
+curves = { sampletype = "all" }
+
+[plot.sets.pomset_curves]             # a page per gap treatment: the Pomeron PDFs on it
+curves = { pomset = "all" }
+
+[plot.sets.sampletype_pomset_together] # one page, every Pomeron PDF (color) x gap treatment (line)
+pages  = "none"
+curves = { pomset = "all", sampletype = "all" }
+look   = { colour = "pomset", line = "sampletype" }
+
+[plot.sets.ptref_curves]
+curves = { ptref = "all" }
+
+[plot.sets.processtype_curves]        # the mix against its resolved and direct parts
+curves = { processtype = "all" }
+
+[plot.sets.lepton_four]               # one page per object, four curves: the lepton PDF (colour) x the QED shower (line)
+pages  = "none"
+curves = { leptonpdf = "all", qedl = "all" }
+look   = { colour = "leptonpdf", line = "qedl" }
+
+[plot.sets.ptref_lpdf]                # the pT0Refs (colour) x the lepton PDF (line): a page per PDF and pT-hat min
+curves = { ptref = "all", leptonpdf = "all" }
+look   = { colour = "ptref" }
+
+[plot.sets.processtype_qedl]          # the mix, resolved and direct (colour) x the QED shower (line)
+pages  = "none"
+curves = { processtype = "all", qedl = "all" }
+look   = { colour = "processtype", line = "qedl" }
+
+# pdf_curves (a page per pT-hat min: the PDFs) and ptmin_curves (a page per PDF: the pT-hat mins) are
+# common_both.toml's.
+[plot.sets.pdf_ptmin_together]        # one page per object, every pT-hat min (colour) x PDF (line: four, as the styles)
+pages  = "none"
+curves = { ptmin = "all", pdf = { tags = ["NNPDF40lo_as01180", "NNPDF40MClo_as01180qed", "MSHT20lo_as130", "NNPDF40MCnlo_as01180qed"], lines = ["solid", "dashed", "dotted", "dashdot"] } }
+look   = { colour = "ptmin" }
+
+# ── configurations: Pythia 8 every one ─────────────────────────────────────────────────────────────
+
+[cfgs.sampletype_pomset]
+title       = "Pythia 8 diffraction: gap survival x Pomeron PDF"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: sampleType 3 (no gap survival) and 4 (MPI-checked) x the H1 Pomeron PDFs; proton PDF, pT0Ref and pT-hat min fixed"
+points      = { sampletype = "all", pomset = "all" }
+fixed       = { generator = "py8", pdf = "NNPDF40lo_as01180", ptref = "pt32", ptmin = "pth30" }
+draw        = ["totality", "sampletype_curves", "pomset_curves", "sampletype_pomset_together"]
+
+[cfgs.ptref_sampletype]
+title       = "Pythia 8 diffraction: pT0Ref x gap survival"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: pT0Ref 3.0 and 3.2 x sampleType 3 and 4 (pT0Ref moves only the MPI-checked survival); Pomeron PDF H1 Fit B LO"
+points      = { ptref = "all", sampletype = "all" }
+fixed       = { generator = "py8", pdf = "NNPDF40lo_as01180", pomset = "fitBlo", ptmin = "pth30" }
+draw        = ["totality", "ptref_curves", "sampletype_curves"]
+
+[cfgs.ptref_survival]
+title       = "Pythia 8 diffraction: pT0Ref and gap survival"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: pT0Ref 2.5 to 3.4 GeV with the MPI-checked sample (sampleType 4): a lower pT0Ref, more MPI, fewer gaps survive; Pomeron H1 Fit B LO, NNPDF 4.0 LO, pT-hat min 3 GeV"
+points      = "ptref"
+fixed       = { generator = "py8", pdf = "NNPDF40lo_as01180", pomset = "fitBlo", sampletype = "st4", ptmin = "pth30" }
+draw        = ["totality", "ptref_curves"]
+
+[cfgs.processtype]
+title       = "Pythia 8 diffraction: resolved and direct photons"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: Photon:ProcessType 0 (both), 1 (resolved), 3 (direct, the photon beam A) with the MPI-checked sample (sampleType 4); Pomeron H1 Fit B LO, NNPDF 4.0 LO, pT0Ref 3.2, pT-hat min 3 GeV"
+points      = "processtype"
+fixed       = { generator = "py8", pdf = "NNPDF40lo_as01180", pomset = "fitBlo", sampletype = "st4", ptref = "pt32", ptmin = "pth30" }
+draw        = ["totality", "processtype_curves"]
+
+[cfgs.pdf_ptmin]
+title       = "Pythia 8 diffraction: proton PDF x pT-hat min"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: the proton's PDF (NNPDF 4.0 LO, NNPDF 4.0 MC LO, MSHT 20 LO, NNPDF 4.0 MC NLO) x PhaseSpace:pTHatMin 2, 3, 4, 6, 8, 10 GeV, a curve per value of each in turn and one set with both together; Pomeron H1 Fit B LO, sampleType 4, pT0Ref 3.2"
+points      = { pdf = ["!NNPDF40MClo_as01180qed", "!MSHT20lo_as130", "!NNPDF40MCnlo_as01180qed", "!PDF4LHC21"], ptmin = "all" }
+fixed       = { generator = "py8", pomset = "fitBlo", sampletype = "st4", ptref = "pt32" }
+draw        = ["totality", "pdf_curves", "ptmin_curves", "pdf_ptmin_together"]
+
+# The preferred setting (Pomeron H1 Fit B LO, sampleType 4, pT0Ref 3.2) with the rest swept: proton PDF (4) x the
+# lepton (PDF on/off x QED shower on/off) x photon role (mix, resolved, direct) x pT-hat min 2, 3, 4 GeV. The lepton
+# and photon role are listed together, leaving out the lepton PDF off with direct photons only (no photon, no
+# events): 10 rows. pT-hat min 6-10 GeV are left out: above H1's E_T > 5.5 and 4 GeV they cut the measurement.
+# 4 x 10 x 3 = 120 points (14 already run by pdf_ptmin and processtype), ~27 h at parallelism 5.
+[cfgs.full_sweep]
+title       = "Pythia 8 diffraction: proton PDF x lepton x photon role x pT-hat min"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets at the preferred setting (Pomeron H1 Fit B LO, sampleType 4, pT0Ref 3.2): the proton's PDF x the lepton PDF and its QED shower x Photon:ProcessType x PhaseSpace:pTHatMin 2, 3, 4 GeV"
+points      = [
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "direct", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "direct", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "direct", ptmin = "pth40" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "direct", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "direct", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "direct", ptmin = "pth40" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF40lo_as01180", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "direct", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "direct", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "direct", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "direct", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "direct", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "direct", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF23lo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "direct", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "direct", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLoff", processtype = "direct", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "direct", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "direct", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfon", qedl = "qedLon", processtype = "direct", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLoff", processtype = "resolved", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "mix", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "mix", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "mix", ptmin = "pth40" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "resolved", ptmin = "pth20" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "resolved", ptmin = "pth30" },
+  { pdf = "NNPDF23nlo", leptonpdf = "lpdfoff", qedl = "qedLon", processtype = "resolved", ptmin = "pth40" },
+]
+fixed       = { generator = "py8", pomset = "fitBlo", sampletype = "st4", ptref = "pt32" }
+draw        = ["totality", "pdf_curves", "ptmin_curves", "processtype_curves", "lepton_four", "processtype_qedl"]
+
+# The reference figure (Pythia against H1 2015: proton PDF NNPDF 2.3 LO / NLO and PDF4LHC21, pT0Ref 3.2 and 3.4):
+# its setup appears to be the lepton PDF off, the QED shower off and pT-hat min 6 GeV. Swept around it: proton
+# PDF (its three and our NNPDF 4.0 LO) x pT-hat min 2, 4, 6 x pT0Ref 2.8, 3.2, 3.6 x the lepton PDF on/off, the
+# photon resolved + direct. With the lepton PDF off the direct part is gone (02_full_sweep), so lpdfoff is the
+# resolved prediction. 4 x 3 x 3 x 2 = 72 points at 1M events, ~18 h at parallelism 5.
+[cfgs.fig_repro]
+title       = "Pythia 8 diffraction: the reference figure's PDFs x pT-hat min x pT0Ref x lepton PDF"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: proton PDF (NNPDF 2.3 LO, NNPDF 2.3 NLO, PDF4LHC21, NNPDF 4.0 LO) x pT-hat min 2, 4, 6 GeV x pT0Ref 2.8, 3.2, 3.6 GeV x the lepton PDF on/off; resolved + direct, QED shower off, Pomeron H1 Fit B LO, sampleType 4"
+points      = { pdf = ["NNPDF23lo", "NNPDF23nlo", "PDF4LHC21", "NNPDF40lo_as01180"], ptmin = ["pth20", "pth40", "pth60", "pth10", "pth50"], ptref = ["pt28", "pt32", "pt36"], leptonpdf = "all" }
+fixed       = { generator = "py8", pomset = "fitBlo", sampletype = "st4", processtype = "mix", qedl = "qedLoff" }
+draw        = ["totality", "pdf_curves", "ptmin_curves", "ptref_curves", "lepton_four", "ptref_lpdf"]

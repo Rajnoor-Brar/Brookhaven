@@ -1,0 +1,115 @@
+# common_photo.toml — what the photoproduction errand of the final study shares: e- p at the EIC's eight beam
+# settings, through Rivet's photo_eic (jets with E_T > 6 GeV and the photon's kinematics, at any beam energies; no
+# data). The generators and the proton's PDFs are common_both.toml's; the beams, the energies, the minimal pT, the
+# electron's polarisation and the sets are here. Not a run (no [errand] name): photoproduction.toml imports it.
+#
+# Cards: photo.cmnd (Pythia, direct + resolved) and photo.sherpa.yaml (Sherpa, the resolved part; its DIFFERS
+# notes say why). Retain that difference when reading a generator comparison.
+
+[file]
+import = ["common_both"]
+
+[file.vars]
+pythia_card = "photo.cmnd"
+sherpa_card = "photo.sherpa.yaml"
+
+[tools.rivet]
+input    = "events.hepmc"
+analyses = ["photo_eic"]
+output   = "photo.yoda"
+
+[tools.yd2rt]
+input  = "rivet"
+output = "photo.root"
+
+# The electron first, then the proton: Sherpa takes the incoming particles of a process in beam order and wants
+# the lepton first ("Wrong ordering of initial-state particles"); Pythia is given the same, so the two stay in one
+# frame.
+[quantities.beams]                    # [beam A, beam B]: the electron along +z, then the proton
+fixed  = "em"
+points = [{ tag = "em", value = [11, 2212], label = "$e^{-}$p" }]
+
+[quantities.energies]                 # [E_e, E_p] in GeV, in beam order; the tag is the EIC's "E_e x E_p"
+fixed  = "18x275"
+points = [
+  { tag = "18x275", value = [18, 275], label = "18x275 GeV ($\\sqrt{s}$ = 140.7 GeV)" },
+  { tag = "10x275", value = [10, 275], label = "10x275 GeV ($\\sqrt{s}$ = 104.9 GeV)" },
+  { tag = "9x275", value = [9, 275], label = "9x275 GeV ($\\sqrt{s}$ = 99.5 GeV)" },
+  { tag = "5x275", value = [5, 275], label = "5x275 GeV ($\\sqrt{s}$ = 74.2 GeV)" },
+  { tag = "18x130", value = [18, 130], label = "18x130 GeV ($\\sqrt{s}$ = 96.7 GeV)" },
+  { tag = "10x130", value = [10, 130], label = "10x130 GeV ($\\sqrt{s}$ = 72.1 GeV)" },
+  { tag = "9x130", value = [9, 130], label = "9x130 GeV ($\\sqrt{s}$ = 68.4 GeV)" },
+  { tag = "5x130", value = [5, 130], label = "5x130 GeV ($\\sqrt{s}$ = 51.0 GeV)" },
+]
+
+# Minimal pT of the hard process, for both generators: Pythia's pT-hat (PhaseSpace:pTHatMin) and Sherpa's
+# FastjetFinder jet PTMin. The tag is the value x 10 (pth60 = 6.0 GeV). 6 GeV is photo_eic's own jet cut.
+[quantities.ptmin]
+description = "Minimal pT of the hard process: Pythia pTHatMin, Sherpa FastjetFinder PTMin (GeV)"
+to     = { pythia = "PhaseSpace:pTHatMin", sherpa = "SELECTORS[0]:FastjetFinder:PTMin" }
+fixed  = "pth60"
+points = [
+  # { tag = "pth20", value = 2.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 2 GeV' },
+  # { tag = "pth30", value = 3.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3 GeV' },
+  { tag = "pth40", value = 4.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 4 GeV' },
+  # { tag = "pth50", value = 5.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 5 GeV' },
+  { tag = "pth60", value = 6.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 6 GeV' },
+  { tag = "pth80", value = 8.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 8 GeV' },
+  { tag = "pth100", value = 10.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 10 GeV' },
+]
+
+# The electron's longitudinal polarisation, Sherpa's alone (Pythia reads no such key): a Pythia point is the
+# same at every value.
+[quantities.polarisation]
+to     = { sherpa = "POLARIZATION[0]" }   # the electron's: beam Ad
+fixed  = "unpol"
+points = [
+  { tag = "unpol", value = 0.0,  label = "unpolarised" },
+  { tag = "pol65", value = 0.65, label = "$P_{e}$ = 65%" },
+  # { tag = "pol70", value = 0.70, label = "$P_{e}$ = 70%" },
+  { tag = "pol75", value = 0.75, label = "$P_{e}$ = 75%" },
+]
+
+# ── the look ───────────────────────────────────────────────────────────────────────────────────────
+# photo_eic has no data: a page's numbers are against its first curve (the reference), so a set's curve order
+# decides what every other curve is compared with.
+
+[plot.ratio]
+show = false
+
+[plot.looks.energies]
+18x275 = "#0055be"
+18x130 = "#8fb7d7"
+10x275 = "#f7931a"
+10x130 = "#ffcd8e"
+9x275  = "#f73851"
+9x130  = "#ff8ca1"
+5x130  = "#bad812"
+5x275  = "#429705"
+
+[plot.sets.energies_curves]           # a page per generator and PDF: the beam settings on it
+curves = { energies = "all" }
+
+[plot.sets.polarisation_curves]       # a page per beam setting and PDF: the polarisations on it (Sherpa)
+curves = { polarisation = "all" }
+
+[plot.figures]
+d01 = { objects = ["d01-x01-y01"], axes = { x = { range = [5, 80] }, y = { range = ["default", "default"] } } }
+d02 = { objects = ["d02-x01-y01"], axes = { x = { range = [-3.5, 3.5] }, y = { range = ["default", "default"] } } }
+d03 = { objects = ["d03-x01-y01"], axes = { x = { range = [-3.5, 3.5] }, y = { range = ["default", "default"] } } }
+d04 = { objects = ["d04-x01-y01"], axes = { x = { range = [5, 30] }, y = { range = ["default", "default"] } } }
+d05 = { objects = ["d05-x01-y01"], axes = { x = { range = [5, 60] }, y = { range = ["default", "default"] } } }
+d06 = { objects = ["d06-x01-y01"], axes = { x = { range = [5, 60] }, y = { range = ["default", "default"] } } }
+d07 = { objects = ["d07-x01-y01"], axes = { x = { range = [5, 60] }, y = { range = ["default", "default"] } } }
+d08 = { objects = ["d08-x01-y01"], axes = { x = { range = [5, 30] }, y = { range = ["default", "default"] } } }
+d09 = { objects = ["d09-x01-y01"], axes = { x = { range = [5, 60] }, y = { range = ["default", "default"] } } }
+d10 = { objects = ["d10-x01-y01"], axes = { x = { range = [5, 60] }, y = { range = ["default", "default"] } } }
+d11 = { objects = ["d11-x01-y01"], axes = { x = { range = [-3.5, 3.5] }, y = { range = ["default", "default"] } } }
+d12 = { objects = ["d12-x01-y01"], axes = { x = { range = [-3.5, 3.5] }, y = { range = ["default", "default"] } } }
+d13 = { objects = ["d13-x01-y01"], axes = { x = { range = [5, 50] }, y = { range = ["default", "default"] } } }
+d14 = { objects = ["d14-x01-y01"], axes = { x = { range = [5, 50] }, y = { range = ["default", "default"] } } }
+d15 = { objects = ["d15-x01-y01"], axes = { x = { range = [0, 22] }, y = { range = ["default", "default"] } } }
+d16 = { objects = ["d16-x01-y01"], axes = { x = { range = [0, 80] }, y = { range = ["default", "default"] } } }
+d17 = { objects = ["d17-x01-y01"], axes = { x = { range = [-3.5, 3.5] }, y = { range = ["default", "default"] } } }
+d18 = { objects = ["d18-x01-y01"], axes = { x = { range = [0, 3.5] }, y = { range = ["default", "default"] } } }
+d19 = { objects = ["d19-x01-y01"], axes = { x = { range = [5, 60] }, y = { range = ["default", "default"] } } }

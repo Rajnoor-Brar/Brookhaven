@@ -1,0 +1,37 @@
+[file]
+
+# Abhas's H1 runs (pgp2): three proton PDFs x pT0Ref 3.0, 3.2, 3.4 GeV x MPI on and off = 18 points, one run, with his
+# setup (abhas_h1.cmnd: pT-hat min 4 GeV, lepton PDF off, sampleType 1). Four sets of curves:
+#   pdf_pt30_mpion, pdf_pt32_mpion     the PDFs at pT0Ref 3.0, then 3.2 GeV, MPI on
+#   ptref_nnpdf23nlo, ptref_pdf4lhc21  3.2 GeV w/ MPI, 3.2 GeV w/o MPI and 3.4 GeV, at one PDF each
+[cfgs.abhas]
+title       = "Pythia 8 / H1 2015: Abhas's PDFs and pT0Ref, his setup"
+description = "Abhas's three proton PDFs (NNPDF 2.3 LO and NLO, PDF4LHC21) x pT0Ref 3.0, 3.2, 3.4 GeV x MPI on and off, pT-hat min 4 GeV, the lepton PDF off, sampleType 1, p as beam A"
+points      = { pdf = "abhas", ptref = ["pt30", "pt30off", "pt32", "pt32off", "pt34", "pt34off"] }
+fixed       = { setup = "abhas", ptmin = "pth40", beams = "pe", energies = "920x27", photonbeam = "gamB", side = "s2" }
+draw        = ["totality", "pdf_pt30_mpion", "pdf_pt32_mpion", "ptref_nnpdf23nlo", "ptref_pdf4lhc21"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# Ours, at h1/pythia's plateau: pT-hat min 3.5 GeV, pT0Ref 3.7 GeV for the PDFs; the pT0Ref scan 3.2, 3.6, 3.7, 3.8
+# GeV at each PDF (a page per PDF). 4 PDFs x 4 pT0Refs = 16 points, one run. Lepton PDF on, sampleType 4, resolved.
+[cfgs.rajnoor]
+title       = "Pythia 8 / H1 2015: our PDFs and pT0Ref, our setup"
+description = "Our four proton PDFs (NNPDF 2.3 LO and NLO, PDF4LHC21, NNPDF 4.0 LO) x pT0Ref 3.2, 3.6, 3.7, 3.8 GeV, pT-hat min 3.5 GeV, the lepton PDF on, sampleType 4, resolved photons, p as beam A"
+points      = { pdf = "rajnoor", ptref = ["pt32", "pt36", "pt37", "pt38"] }
+fixed       = { setup = "rajnoor", ptmin = "pth35", beams = "pe", energies = "920x27", photonbeam = "gamB", side = "s2" }
+draw        = ["totality", "pdf_curves", "ptref_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# Versus: Abhas's and ours at NNPDF 2.3 LO and NLO, one page per object with both PDFs (colour) for both setups (line:
+# his dashed, ours solid). Ours at pT0Ref 3.7 GeV (pT-hat min 3.5); his twice, at 3.0 GeV (pT-hat min 4, MPI on) and at
+# 3.2 GeV: the sets vs_pt30 and vs_pt32. Six points, all in abhas and rajnoor (the library gives them back).
+[cfgs.vs]
+title       = "Pythia 8 / H1 2015: NNPDF 2.3 LO and NLO, Abhas's setup against ours"
+description = "NNPDF 2.3 LO and NLO with Abhas's setup (pT0Ref 3.0 and 3.2 GeV, MPI on, pT-hat min 4 GeV, lepton PDF off, sampleType 1) against ours (pT0Ref 3.7 GeV, pT-hat min 3.5 GeV, lepton PDF on, sampleType 4), p as beam A"
+points      = [
+  { setup = "abhas",   ptmin = "pth40", ptref = ["pt30", "pt32"], pdf = ["NNPDF23lo", "NNPDF23nlo"] },
+  { setup = "rajnoor", ptmin = "pth35", ptref = "pt37",           pdf = ["NNPDF23lo", "NNPDF23nlo"] },
+]
+fixed       = { beams = "pe", energies = "920x27", photonbeam = "gamB", side = "s2" }
+draw        = ["totality", "vs_pt30", "vs_pt32"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]

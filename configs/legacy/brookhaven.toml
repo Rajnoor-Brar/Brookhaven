@@ -28,7 +28,7 @@ shards   = 10
 name          = "brookhaven"
 serial        = 2
 assignment    = "PhotoProduction"
-run           = "single"
+configuration = "single"
 threads       = 12
 chain         = ["inproc", "yd2rt"]
 generate_cards = ["pythia", "rivet"]   # their cards in the context file
@@ -81,15 +81,20 @@ points = [
 ]
 
 [plot]
-backend = ["root", "yoda", "mpl"]
+
+[plot.output]
 formats = ["pdf", "png"]
 
-[plot.style]
-legend.position = "best"
-ratio.range     = [0, 2.5]
-ratio.limits    = [0, 2.5]
-text.legend     = 9
-text.header     = 8
+[plot.legend]
+position = "best"
+
+[plot.ratio]
+range = [0, 2.5]
+limits = [0, 2.5]
+
+[plot.text]
+legend = 9
+header = 8
 
 [quantities.pdf]                # the imported quantity, fixed here
 fixed = "NNPDF23lo"

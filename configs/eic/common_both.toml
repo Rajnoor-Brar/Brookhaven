@@ -1,0 +1,80 @@
+# common_both.toml — what every errand file of the final study shares, ZEUS and photoproduction alike: the two
+# generators (Pythia 8, Sherpa 3 into Rivet), the proton's PDFs, and the look every page has. Not a run
+# (no [errand] name): common_photo.toml and common_zeus.toml import it, and each errand file imports one of those.
+#
+# Each errand file names its cards through [file.vars]:
+#
+#   [file.vars]
+#   pythia_card = "zeus.cmnd"
+#   sherpa_card = "zeus.yaml"
+
+[file]
+
+[errand]
+library = true
+# ── the generators ─────────────────────────────────────────────────────────────────────────────────
+
+[tools.pythia]
+card   = "{var:pythia_card}"
+output = "events.hepmc"
+
+[tools.sherpa]
+card        = "{var:sherpa_card}"
+output      = "events.hepmc"
+stall_after = 5200                    # Sherpa may be quiet during long integration/generation phases
+
+[quantities.generator]
+fixed  = "sh3"
+points = [
+  { tag = "py8", value = "pythia", label = "Pythia 8.318" },
+  { tag = "sh3", value = "sherpa", label = "Sherpa 3.0.5" },
+]
+
+# ── the proton's PDF ───────────────────────────────────────────────────────────────────────────────
+# A set's name feeds both generators: Pythia gets LHAPDF6:<set>, Sherpa the proton's PDF_SET[1] (beam B).
+[quantities.pdf]
+to     = { sherpa = "PDF_SET[1]" }
+# fixed  = "MSHT20lo_as130"
+points = [
+  # { tag = "NNPDF40lo_as01180",       value = "NNPDF40_lo_as_01180",       label = "NNPDF 4.0 LO" },
+  # { tag = "MSTW08lo",                value = "MSTW2008lo68cl",            label = "MSTW 2008 LO 68" },
+  { tag = "MSHT20lo_as130",          value = "MSHT20lo_as130",            label = "MSHT 20 LO 130" },
+  { tag = "PDF4LHC21",               value = "PDF4LHC21_40_pdfas",        label = "PDF4LHC21" },
+  { tag = "NNPDF23lo",               value = "NNPDF23_lo_as_0130_qed",    label = "NNPDF 2.3 QCD+QED LO" },
+  # { tag = "NNPDF23nlo",              value = "NNPDF23_nlo_as_0119_qed",   label = "NNPDF 2.3 QCD+QED NLO" },
+  # { tag = "NNPDF40MClo_as01180qed",  value = "NNPDF40MC_lo_as_01180_qed",  label = "NNPDF 4.0 MC QCD+QED LO" },
+  # { tag = "NNPDF40MCnlo_as01180qed", value = "NNPDF40MC_nlo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED NLO" },
+]
+
+# ── the look ───────────────────────────────────────────────────────────────────────────────────────
+# Nothing here is in a point's identity: change it and redraw (`heimdall plot <Run>`), nothing reruns.
+
+[plot]
+
+[plot.output]
+formats = ["pdf", "svg"]
+
+[plot.ratio]
+show = true
+gap = 4.0  # points between the frame and the ratio's
+
+[plot.legend]
+position = "out-bottom"  # under the frames, as many columns as fit
+
+# Each PDF one color on every page and in every run.
+[plot.curves]
+palette = "print_distinct"
+
+# Each generator its own line on every page, the color left to the other axis.
+[plot.looks.generator]
+py8 = { line = "solid" }
+sh3 = { line = "dashed" }
+
+[plot.sets.generator_curves]          # a page per PDF: the generators on it
+curves = { generator = "all" }
+
+[plot.sets.pdf_curves]                # a page per generator (and whatever else varies): its PDFs on it
+curves = { pdf = "all" }
+
+[plot.sets.ptmin_curves]              # a page per PDF (x pT0Ref ...): the pT-hat min scan on it
+curves = { ptmin = "all" }

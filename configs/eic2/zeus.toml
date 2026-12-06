@@ -1,0 +1,221 @@
+# zeus.toml — what the ZEUS validation errands share: HERA photoproduction, e+ p at 27.5x920 GeV, against
+# Rivet's ZEUS 2012 inclusive jets (ZEUS_2012_I1116258). Not a run (no [errand]): each errand file imports it
+# with zeus_plot.toml, and says its own size and configurations. EVERY quantity of the study is defined here, every
+# value of it: a configuration picks the ones it varies (vary, as listed points) and fixes the ones it does not.
+# A quantity of both generators is one quantity (pdf, replica, and mpi: see below); one of a single generator (`to`/`fields`
+# naming only it) simply does nothing at a point of the other.
+# No quantity has a `fixed` below but the beams, energies and pdf: a generator's own quantity left out of a
+# configuration is the card's, so that the other generator's configurations do not take it.
+#
+#   zeus_validation.toml   generators x proton PDFs, MPI on and off
+#   zeus_pythia.toml       Pythia alone: MPI pT0Ref, the lepton's QED shower and PDF
+#   zeus_sherpa.toml       Sherpa alone: FastjetFinder's DR and algorithm
+#   zeus_test.toml         a 10k-event Pythia test
+#
+# The cards: zeus.cmnd (Pythia, direct + resolved) and zeus.yaml (Sherpa, resolved photoproduction at LO,
+# no Amisic by default). Retain that difference when reading a generator comparison.
+
+[file]
+import = ["common"]
+
+[errand]
+library = true
+
+[file.vars]
+pythia_card = "zeus.cmnd"
+sherpa_card = "zeus.yaml"
+
+[tools.sherpa]
+stall_after = 5200
+
+[tools.rivet]
+input       = "events.hepmc"
+analyses    = ["ZEUS_2012_I1116258"]
+output      = "zeus.yoda"
+stall_after = 5200
+
+[tools.yd2rt]
+input  = "rivet"
+output = "zeus.root"
+
+# HERA ran a positron beam. The positron first, then the proton, as Sherpa wants the lepton first
+# (common.toml); ZEUS_2012_I1116258 reads DISKinematics::orientation(), so the proton along -z is fine.
+[quantities.beams]
+fixed  = "ep"
+points = [{ tag = "ep", value = [-11, 2212], label = "$e^{+}p$" }]
+
+[quantities.energies]
+fixed  = "27x920"
+points = [{ tag = "27x920", value = [27.5, 920], label = "27.5x920 GeV ($\\sqrt{s}$ = 318 GeV)" }]
+
+# ── both generators ────────────────────────────────────────────────────────────────────────────────
+
+# Every proton PDF the ZEUS errands have used. Sherpa's goes to the proton's PDF_SET[1], as in common.toml;
+# Pythia's is the default mapping (LHAPDF6:<set>).
+[quantities.pdf]
+fixed  = "MSHT20lo_as130"
+to     = { sherpa = "PDF_SET[1]" }
+points = [
+  { tag = "NNPDF23lo",                 value = "NNPDF23_lo_as_0130_qed", label = "NNPDF 2.3 QCD+QED LO" },
+  { tag = "MSHT20lo_as130",            value = "MSHT20lo_as130", label = "MSHT 20 LO 130" },
+  { tag = "MSHT20qed_lo",              value = "MSHT20qed_lo", label = "MSHT 20 QCD+QED LO" },
+  { tag = "MSTW08lo",                  value = "MSTW2008lo68cl", label = "MSTW 2008 LO 68" },
+  { tag = "MSTW08lo90cl",              value = "MSTW2008lo90cl", label = "MSTW 2008 LO 90" },
+  { tag = "NNPDF23nlo",                value = "NNPDF23_nlo_as_0119_qed", label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "PDF4LHC21",                 value = "PDF4LHC21_40_pdfas", label = "PDF4LHC21" },
+  { tag = "NNPDF40nnlo_hessian_pdfas", value = "NNPDF40_nnlo_hessian_pdfas", label = "NNPDF 4.0 NNLO Hessian pdfas" },
+  { tag = "MSHT20nlo_as120",           value = "MSHT20nlo_as120", label = "MSHT 20 NLO 120" },
+  { tag = "MSHT20nlo_as118",           value = "MSHT20nlo_as118", label = "MSHT 20 NLO 118" },
+  { tag = "NNPDF40MClo_as01180qed",    value = "NNPDF40MC_lo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED LO" },
+  { tag = "NNPDF40MCnlo_as01180qed",   value = "NNPDF40MC_nlo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED NLO" },
+  { tag = "NNPDF40MClo_as01180",       value = "NNPDF40MC_lo_as_01180", label = "NNPDF 4.0 MC LO" },
+  { tag = "HERAPDF20JetsNLOEig",       value = "HERAPDF20_Jets_NLO_EIG", label = "HERAPDF 2.0 Jets NLO" },
+  { tag = "HERAPDF20loEig",            value = "HERAPDF20_LO_EIG", label = "HERAPDF 2.0 LO" },
+  { tag = "HERAPDF20nloEig",           value = "HERAPDF20_NLO_EIG", label = "HERAPDF 2.0 NLO" },
+  { tag = "HERAPDF20nloVar",           value = "HERAPDF20_NLO_VAR", label = "HERAPDF 2.0 NLO (VFNS)" },
+  { tag = "NNPDF40lo_as01180",         value = "NNPDF40_lo_as_01180", label = "NNPDF 4.0 LO" },
+  { tag = "NNPDF40lopch_as01180",      value = "NNPDF40_lo_pch_as_01180", label = "NNPDF 4.0 LO (Positive-Definite Parametrisation)" },
+]
+# (mpi, the generators' multiple-interaction switch, and electron_pdf are compound quantities: Heimdall expands a
+# compound's name only in the file that defines it, so each is in the errand files that vary it: zeus_validation.toml,
+# zeus_sherpa.toml.)
+
+# The seed: the same setup, a different random stream. One quantity for both generators, each its own seed.
+[quantities.replica]
+description = "The generator's seed: the same setup, a different random stream"
+to     = { "pythia/seed" = true, "sherpa/seed" = true }
+points = [
+  { tag = "s1", value = 1001, label = "seed 1001" },
+  { tag = "s2", value = 2001, label = "seed 2001" },
+  { tag = "s3", value = 3001, label = "seed 3001" },
+  { tag = "s4", value = 4001, label = "seed 4001" },
+  { tag = "s5", value = 5001, label = "seed 5001" },
+]
+
+# ── Pythia 8 (and pthatmin, for both) ───────────────────────────────────────────────────────────────────────────────────────
+
+# Pythia's MPI reference scale at HERA; zeus.cmnd's nominal value is 3.2 GeV.
+[quantities.ptref]
+description = "Pythia MPI pT0Ref at HERA"
+to     = { pythia = "MultipartonInteractions:pT0Ref" }
+points = [
+  { tag = "pt24",  value = 2.4, label = '$p_{T0}^{\mathrm{ref}}$ = 2.4 GeV' },
+  { tag = "pt26",  value = 2.6, label = '$p_{T0}^{\mathrm{ref}}$ = 2.6 GeV' },
+  { tag = "pt28",  value = 2.8, label = '$p_{T0}^{\mathrm{ref}}$ = 2.8 GeV' },
+  { tag = "pt30",  value = 3.0, label = '$p_{T0}^{\mathrm{ref}}$ = 3.0 GeV' },
+  { tag = "pt32",  value = 3.2, label = '$p_{T0}^{\mathrm{ref}}$ = 3.2 GeV' },
+  { tag = "pt34",  value = 3.4, label = '$p_{T0}^{\mathrm{ref}}$ = 3.4 GeV' },
+  { tag = "pt36",  value = 3.6, label = '$p_{T0}^{\mathrm{ref}}$ = 3.6 GeV' },
+  { tag = "pt38",  value = 3.8, label = '$p_{T0}^{\mathrm{ref}}$ = 3.8 GeV' },
+  { tag = "pt40",  value = 4.0, label = '$p_{T0}^{\mathrm{ref}}$ = 4.0 GeV' },
+  { tag = "pt42",  value = 4.2, label = '$p_{T0}^{\mathrm{ref}}$ = 4.2 GeV' },
+  { tag = "pt44",  value = 4.4, label = '$p_{T0}^{\mathrm{ref}}$ = 4.4 GeV' },
+  { tag = "pt46",  value = 4.6, label = '$p_{T0}^{\mathrm{ref}}$ = 4.6 GeV' },
+  { tag = "pt48",  value = 4.8, label = '$p_{T0}^{\mathrm{ref}}$ = 4.8 GeV' },
+  { tag = "pt50",  value = 5.0, label = '$p_{T0}^{\mathrm{ref}}$ = 5.0 GeV' },
+  { tag = "pt55",  value = 5.5, label = '$p_{T0}^{\mathrm{ref}}$ = 5.5 GeV' },
+  { tag = "pt60",  value = 6.0, label = '$p_{T0}^{\mathrm{ref}}$ = 6.0 GeV' },
+  { tag = "pt65",  value = 6.5, label = '$p_{T0}^{\mathrm{ref}}$ = 6.5 GeV' },
+  { tag = "pt70",  value = 7.0, label = '$p_{T0}^{\mathrm{ref}}$ = 7.0 GeV' },
+  { tag = "pt75",  value = 7.5, label = '$p_{T0}^{\mathrm{ref}}$ = 7.5 GeV' },
+  { tag = "pt80",  value = 8.0, label = '$p_{T0}^{\mathrm{ref}}$ = 8.0 GeV' },
+  { tag = "pt100", value = 10.0, label = '$p_{T0}^{\mathrm{ref}}$ = 10.0 GeV' },
+]
+
+# Pythia's lepton switches, each on and off: the QED shower off the lepton, and the lepton's PDF (with
+# PDF:lepton2gamma, `off` leaves the direct processes no photon: sigma_direct = 0). zeus.cmnd says the shower
+# off, the PDF on.
+[quantities.qedl]
+description = "Pythia's QED shower off leptons (TimeShower:QEDshowerByL)"
+to     = { pythia = "TimeShower:QEDshowerByL" }
+points = [
+  { tag = "qedLon",  value = "on",  label = "lepton QED shower on" },
+  { tag = "qedLoff", value = "off", label = "lepton QED shower off" },
+]
+
+[quantities.leptonpdf]
+description = "Pythia's lepton PDF (PDF:lepton)"
+to     = { pythia = "PDF:lepton" }
+points = [
+  { tag = "lpdfon",  value = "on",  label = "lepton PDF on" },
+  { tag = "lpdfoff", value = "off", label = "lepton PDF off" },
+]
+
+# The minimal pT of the hard process, for both generators: Pythia's pT-hat (PhaseSpace:pTHatMin; zeus.cmnd's is
+# 6.0 GeV) and Sherpa's FastjetFinder jet PTMin (zeus.yaml's is 6 GeV), the nearest cut Sherpa has.
+[quantities.pthatmin]
+description = "Minimal pT of the hard process: Pythia pTHatMin, Sherpa FastjetFinder PTMin"
+to     = { pythia = "PhaseSpace:pTHatMin", sherpa = "SELECTORS[0]:FastjetFinder:PTMin" }
+points = [
+  { tag = "pth45",  value = 4.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 4.5 GeV' },
+  { tag = "pth50",  value = 5.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 5.0 GeV' },
+  { tag = "pth55",  value = 5.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 5.5 GeV' },
+  { tag = "pth60",  value = 6.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 6.0 GeV' },
+  { tag = "pth65",  value = 6.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 6.5 GeV' },
+  { tag = "pth70",  value = 7.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 7.0 GeV' },
+  { tag = "pth75",  value = 7.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 7.5 GeV' },
+  { tag = "pth80",  value = 8.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 8.0 GeV' },
+  { tag = "pth85",  value = 8.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 8.5 GeV' },
+  { tag = "pth90",  value = 9.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 9.0 GeV' },
+  { tag = "pth95",  value = 9.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 9.5 GeV' },
+  { tag = "pth100", value = 10.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 10.0 GeV' },
+  { tag = "pth110", value = 11.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 11.0 GeV' },
+  { tag = "pth120", value = 12.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 12.0 GeV' },
+  { tag = "pth130", value = 13.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 13.0 GeV' },
+  { tag = "pth140", value = 14.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 14.0 GeV' },
+  { tag = "pth150", value = 15.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 15.0 GeV' },
+  { tag = "pth160", value = 16.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 16.0 GeV' },
+  { tag = "pth170", value = 17.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 17.0 GeV' },
+  { tag = "pth180", value = 18.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 18.0 GeV' },
+  { tag = "pth190", value = 19.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 19.0 GeV' },
+  { tag = "pth200", value = 20.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 20.0 GeV' },
+]
+
+# ── Sherpa 3 ───────────────────────────────────────────────────────────────────────────────────────
+
+[quantities.jet_dr]
+description = "Sherpa FastjetFinder jet distance parameter"
+to = { sherpa = "SELECTORS[0]:FastjetFinder:DR" }
+points = [
+  { tag = "dr01", value = 0.1, label = "DR = 0.1" },
+  { tag = "dr02", value = 0.2, label = "DR = 0.2" },
+  { tag = "dr04", value = 0.4, label = "DR = 0.4" },
+  { tag = "dr08", value = 0.8, label = "DR = 0.8" },
+  { tag = "dr16", value = 1.6, label = "DR = 1.6" },
+  { tag = "dr32", value = 3.2, label = "DR = 3.2" },
+  { tag = "dr64", value = 6.4, label = "DR = 6.4" },
+]
+
+[quantities.jet_algorithm]
+description = "Sherpa FastjetFinder jet algorithm"
+to = { sherpa = "SELECTORS[0]:FastjetFinder:Algorithm" }
+points = [
+  { tag = "antikt", value = "antikt", label = "anti-$k_{T}$" },
+  { tag = "kt",     value = "kt",     label = "$k_{T}$" },
+]
+
+# FastjetFinder's minimum jet pT; zeus.yaml's is 6 GeV. (The tags pt10 and pt24 are the Runs' old names for
+# 13 and 17 GeV: kept, for their identities.)
+[quantities.jet_ptmin]
+description = "Sherpa FastjetFinder minimum jet pT (GeV)"
+to     = { sherpa = "SELECTORS[0]:FastjetFinder:PTMin" }
+points = [
+  { tag = "pt04", value = 4.0, label = "$p_{T}^{min}$ = 4 GeV" },
+  { tag = "pt05", value = 5.0, label = "$p_{T}^{min}$ = 5 GeV" },
+  { tag = "pt06", value = 6.0, label = "$p_{T}^{min}$ = 6 GeV" },
+  { tag = "pt10", value = 13.0, label = "$p_{T}^{min}$ = 13 GeV" },
+  { tag = "pt14", value = 14.0, label = "$p_{T}^{min}$ = 14 GeV" },
+  { tag = "pt16", value = 16.0, label = "$p_{T}^{min}$ = 16 GeV" },
+  { tag = "pt24", value = 17.0, label = "$p_{T}^{min}$ = 17 GeV" },
+]
+
+# Sherpa's weight above which an event is treated as overweight; zeus.yaml's nominal value is 10.
+[quantities.overweight]
+description = "Sherpa OVERWEIGHT_THRESHOLD"
+to     = { sherpa = "OVERWEIGHT_THRESHOLD" }
+points = [
+  { tag = "ow07", value = 7, label = "overweight threshold = 7" },
+  { tag = "ow10", value = 10, label = "overweight threshold = 10" },
+  { tag = "ow15", value = 15, label = "overweight threshold = 15" },
+  { tag = "ow20", value = 20, label = "overweight threshold = 20" },
+]

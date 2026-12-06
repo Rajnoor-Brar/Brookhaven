@@ -31,7 +31,7 @@ shards   = 6
 serial        = 2
 name          = "zeus"
 assignment    = "PhotoProduction"
-run           = "single"
+configuration = "single"
 sweep_runs    = ["default3", "default4"]
 seed = "random"
 parallelism   = 2
@@ -109,7 +109,6 @@ points = [
 ]
 
 [plot]                               # over common.toml's
-backend = ["mpl", "yoda"]
 
 # v1 drew Rivet's own reference data (rivet_refs = true): `rivet:` names that file, which every
 # Rivet installation ships (datasets/ is not in git). The map is the identity: explicit, never matched
@@ -118,10 +117,12 @@ backend = ["mpl", "yoda"]
 file   = "rivet:ZEUS_2012_I1116258"     # Rivet's own ZEUS 2012 tables (the same numbers as datasets/zeus_eic.yoda)
 legend = "Data"
 
-[plot.style]
-legend.position = "best"
-ratio.range     = [0.5, 1.5]
-ratio.limits    = [0.5, 1.5]
+[plot.legend]
+position = "best"
+
+[plot.ratio]
+range = [0.5, 1.5]
+limits = [0.5, 1.5]
 
 [plot.data.map]
 "d01-x01-y01" = "/REF/ZEUS_2012_I1116258/d01-x01-y01"   # ET, kT, all eta

@@ -7,7 +7,7 @@ template = "zeus_report"
 
 [[report.section]]
 title    = "Sherpa's jet finder: DR"
-set      = "dr_by_pdf_algorithm"
+set      = "jet_dr_curves"
 pages    = ["d01-*", "d02-*"]
 columns  = 3
 optional = true
@@ -15,7 +15,7 @@ note     = "A page per PDF and algorithm: FastjetFinder's DR from 0.1 to 3.2."
 
 [[report.section]]
 title    = "Sherpa's jet finder: DR, PDF by PDF"
-set      = "dr_by_pdf"
+set      = "jet_dr_curves"
 pages    = ["d01-*", "d02-*"]
 columns  = 3
 optional = true
@@ -23,7 +23,7 @@ note     = "A page per PDF: FastjetFinder's DR from 0.1 to 3.2 (sherpa_pdf_dr)."
 
 [[report.section]]
 title    = "Sherpa's jet finder: $k_T$ against anti-$k_T$"
-set      = "algorithm_by_pdf_dr"
+set      = "jet_algorithm_curves"
 pages    = ["d01-*"]
 columns  = 3
 optional = true

@@ -1,0 +1,19 @@
+[file]
+import = [
+  { from = "cm_quantities", only = ["errand", "tools.rivet", "tools.yd2rt", "quantities.beams", "quantities.energies"] },
+  "sh_quantities",
+  "sh_cfgs",
+  { from = "plot", only = ["plot.figures", "plot.output", "plot.ratio", "plot.legend", "plot.data"] },
+]
+
+[file.vars]
+sherpa_card = "sh_zeus.yaml"
+
+[errand]
+name = "sherpa"
+assignment = "zeus"
+configuration = "seed_pdf_1M"
+threads = 1
+parallelism = 20
+library = true
+chain = [["sherpa", "rivet"], "yd2rt"]

@@ -1,0 +1,117 @@
+# zeus_test.toml — a small Pythia-only run of the ZEUS validation, to test with: 10k events, four proton PDFs.
+#
+#   heimdall run eic/zeus_test test
+#   heimdall run eic/zeus_test example_grid     the example_* configurations: ways to combine quantities
+#
+# Everything else is zeus.toml's (its cards, the ZEUS 2012 analysis, the beams) and zeus_plot.toml's.
+
+[file]
+import = ["zeus", "zeus_plot"]
+
+[errand]
+name        = "zeus_test"
+assignment  = "eic"
+configuration = "test"
+events      = 1_000_000
+threads     = 1
+parallelism = 4                       # four PDFs at once, one thread each: light on the machine
+chain       = [["@generator", "rivet"], "yd2rt"]
+draw        = ["totality"]
+
+# The four PDFs Pythia's `pythia_all` set draws.
+[cfgs.test]
+description = "Pythia 8 at HERA, four proton PDFs at 10k events, against ZEUS 2012 (a test of the run)"
+points      = { pdf = ["NNPDF23lo", "NNPDF23nlo", "PDF4LHC21", "NNPDF40nnlo_hessian_pdfas"] }
+fixed       = { generator = "py8" }
+draw        = ["totality", "pythia_all"]
+
+# ── examples: ways to combine quantities (each 10k events; every other quantity the card's) ───────────
+
+# A grid: every PDF with every pT0Ref, 2 x 3 = 6 points.
+[cfgs.example_grid]
+description = "Example: a grid, 2 PDFs x 3 pT0Ref values"
+
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130"], ptref = ["pt32", "pt40", "pt60"] }
+fixed       = { generator = "py8", pthatmin = "pth60" }
+draw        = ["totality", "ptref_curves"]
+
+# Quantities that move together: one row a point, so pT0Ref and pT-hat min are zipped, not crossed (3 points).
+[cfgs.example_zip]
+description = "Example: pT0Ref and pT-hat min zipped, three points"
+
+points      = [
+  { ptref = "pt32", pthatmin = "pth60" },
+  { ptref = "pt40", pthatmin = "pth120" },
+  { ptref = "pt60", pthatmin = "pth180" },
+]
+fixed       = { generator = "py8", pdf = "MSHT20lo_as130" }
+
+# A zip crossed with a grid axis: 3 pairs x 2 PDFs = 6 points.
+[cfgs.example_zip_x_pdf]
+description = "Example: the zipped pT0Ref/pT-hat pairs crossed with two PDFs"
+
+points      = [
+  { ptref = "pt32", pthatmin = "pth60", pdf = "NNPDF23lo" },
+  { ptref = "pt32", pthatmin = "pth60", pdf = "MSHT20lo_as130" },
+  { ptref = "pt40", pthatmin = "pth120", pdf = "NNPDF23lo" },
+  { ptref = "pt40", pthatmin = "pth120", pdf = "MSHT20lo_as130" },
+  { ptref = "pt60", pthatmin = "pth180", pdf = "NNPDF23lo" },
+  { ptref = "pt60", pthatmin = "pth180", pdf = "MSHT20lo_as130" },
+]
+fixed       = { generator = "py8" }
+draw        = ["totality", "ptref_curves"]
+
+# On/off switches: the four pairs of the lepton's QED shower and PDF (4 points).
+[cfgs.example_switches]
+description = "Example: the lepton's QED shower x the lepton PDF, on and off"
+
+points      = { qedl = ["qedLon", "qedLoff"], leptonpdf = ["lpdfon", "lpdfoff"] }
+fixed       = { generator = "py8", pdf = "MSHT20lo_as130", ptref = "pt40", pthatmin = "pth60" }
+draw        = ["totality", "qed_lepton_by_pdf"]
+
+# Only some combinations: a row leaves a quantity out where it does not apply. Here the lepton PDF is switched
+# off only with the shower on (3 of the 4 pairs).
+[cfgs.example_listed]
+description = "Example: three of the four lepton switch pairs, listed by hand"
+
+points      = [
+  { qedl = "qedLon", leptonpdf = "lpdfon" },
+  { qedl = "qedLoff", leptonpdf = "lpdfon" },
+  { qedl = "qedLon", leptonpdf = "lpdfoff" },
+]
+fixed       = { generator = "py8", pdf = "MSHT20lo_as130" }
+
+# Both generators: a Pythia-only quantity (pT0Ref) is varied only in Pythia's rows; Sherpa's row leaves it out
+# and runs at its own card (a varied quantity every point's tools must read, or the plan is refused).
+[cfgs.example_generators]
+description = "Example: Pythia 8 at two pT0Ref values beside Sherpa 3 at its card"
+
+points      = [
+  { generator = "py8", ptref = "pt32", pdf = "NNPDF23lo" },
+  { generator = "py8", ptref = "pt32", pdf = "MSHT20lo_as130" },
+  { generator = "py8", ptref = "pt40", pdf = "NNPDF23lo" },
+  { generator = "py8", ptref = "pt40", pdf = "MSHT20lo_as130" },
+  { generator = "sh3", pdf = "NNPDF23lo" },
+  { generator = "sh3", pdf = "MSHT20lo_as130" },
+]
+
+# Seeds: the same setup under three random streams, each its own curve.
+[cfgs.example_seeds]
+description = "Example: one setup under three seeds"
+
+points      = { replica = ["s1", "s2", "s3"] }
+fixed       = { generator = "py8", pdf = "MSHT20lo_as130", ptref = "pt40", pthatmin = "pth60" }
+draw        = ["replica_curves"]
+
+[plot.sets.replica_curves]            # a page per histogram, a curve per seed
+curves = { replica = "all" }
+
+# One point: nothing varied, everything fixed.
+[cfgs.example_single]
+description = "Example: a single point"
+
+points      = []
+fixed       = { generator = "py8", pdf = "MSHT20lo_as130", ptref = "pt40", pthatmin = "pth60" }
+
+[report]
+template = "eic/reports/zeus_report"

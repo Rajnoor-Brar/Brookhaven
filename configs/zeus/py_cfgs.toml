@@ -1,0 +1,62 @@
+[file]
+
+[cfgs.pdf]
+title = "Pythia 8: proton PDFs"
+description = "Proton PDF scan for HERA photoproduction against ZEUS 2012"
+points = "pdf"
+fixed = { ptref = "pt32", pthatmin = "pth13", lepton_process = "lpdfon_mix" }
+events = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.ptref]
+title = "Pythia 8: MPI pT0Ref"
+description = "Pythia MPI pT0Ref scan against ZEUS 2012"
+points = "ptref"
+fixed = { pdf = "NNPDF23lo", pthatmin = "pth13", lepton_process = "lpdfon_mix" }
+events = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.pthatmin]
+title = "Pythia 8: pT-hat minimum"
+description = "Pythia PhaseSpace:pTHatMin scan against ZEUS 2012"
+points = "pthatmin"
+fixed = { pdf = "NNPDF23lo", ptref = "pt32", lepton_process = "lpdfon_mix" }
+events = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.lepton_process]
+title = "Pythia 8: lepton PDF and photon process"
+description = "Allowed lepton-PDF and Photon:ProcessType combinations"
+points = "lepton_process"
+fixed = { pdf = "NNPDF23lo", ptref = "pt32", pthatmin = "pth13" }
+events = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.all_sweep]
+title = "Pythia 8: all quantities"
+description = "Full Pythia grid over proton PDF, lepton PDF and photon process combinations, pT0Ref, and pT-hat minimum"
+points = { pdf = "all", lepton_process = "all", ptref = "all", pthatmin = "all" }
+events = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.focus]
+title = "Pythia 8: focused PDF x pT0Ref x pT-hat minimum"
+description = "Seven proton PDFs, pT0Ref 2.6-3.4 GeV, pT-hat minimum 12-14 GeV; lepton PDF on, resolved + direct"
+points = { pdf = "focus", ptref = "focus", pthatmin = "focus" }
+fixed = { lepton_process = "lpdfon_mix" }
+events = [10_000, 100_000, 1_000_000, 10_000_000]
+draw = ["totality", "focus_pdf", "focus_ptref", "focus_pthatmin"]
+
+# The focus sets colour their curves from the palette, over [plot.looks] in plot.toml.
+[plot.curves]
+palette = "distinct"
+
+[plot.sets.focus_pdf]
+pages = { ptref = "all", pthatmin = "all" }
+curves = { pdf = "all" }
+look = { colour = "pdf" }
+
+[plot.sets.focus_ptref]
+pages = { pdf = "all", pthatmin = "all" }
+curves = { ptref = "all" }
+look = { colour = "ptref" }
+
+[plot.sets.focus_pthatmin]
+pages = { pdf = "all", ptref = "all" }
+curves = { pthatmin = "all" }
+look = { colour = "pthatmin" }

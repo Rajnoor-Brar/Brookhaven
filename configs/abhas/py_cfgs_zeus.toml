@@ -1,0 +1,84 @@
+[file]
+
+# pdf: four proton PDFs at pT0Ref 3.2, Abhas's own. ptref: his pT0Ref values.  Each with his setup and ours.
+
+[cfgs.rajnoor]
+title       = "Pythia 8 / H1 2015: our PDFs and pT0Ref, our setup"
+description = "Our four proton PDFs (NNPDF 2.3 LO and NLO, PDF4LHC21, NNPDF 4.0 LO) x pT0Ref 3.2, 3.6, 3.7, 3.8 GeV, pT-hat min 3.5 GeV, the lepton PDF on, sampleType 4, resolved photons, p as beam A"
+points      = {pdf = "rajnoor" }
+fixed       = { setup = "rajnoor"}
+draw        = ["totality", "pdf_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.abhas]
+title       = "Pythia 8 / H1 2015: our PDFs and pT0Ref, our setup"
+description = "Our four proton PDFs (NNPDF 2.3 LO and NLO, PDF4LHC21, NNPDF 4.0 LO) x pT0Ref 3.2, 3.6, 3.7, 3.8 GeV, pT-hat min 3.5 GeV, the lepton PDF on, sampleType 4, resolved photons, p as beam A"
+points      = { pdf = "abhas", ptref = "all"}
+fixed       = { setup = "abhas"}
+draw        = ["totality", "pdf_curves", "ptref_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.vs]
+title       = "Pythia 8 / H1 2015: NNPDF 2.3 LO and NLO, Abhas's setup against ours"
+description = "NNPDF 2.3 LO and NLO with Abhas's setup (pT0Ref 3.0 and 3.2 GeV, MPI on, pT-hat min 4 GeV, lepton PDF off, sampleType 1) against ours (pT0Ref 3.7 GeV, pT-hat min 3.5 GeV, lepton PDF on, sampleType 4), p as beam A"
+points      = [
+  { setup = "abhas", pdf = ["NNPDF23lo", "NNPDF23nlo"] },
+  { setup = "rajnoor", pdf = ["NNPDF23lo", "NNPDF23nlo"] },
+]
+draw        = ["totality", "pdf_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# [cfgs.abhas_pdf]
+# title       = "Pythia 8 / ZEUS 2012: Abhas's PDFs, his setup"
+# description = "Abhas's four proton PDFs (PDF4LHC21, MSTW 2008 LO, NNPDF 2.3 LO and NLO) at pT0Ref 3.2, pT-hat min 6 GeV, the lepton PDF off"
+# points      = { pdf = "abhas" }
+# fixed       = { setup = "abhas", ptref = "pt32" }
+# draw        = ["totality", "pdf_curves"]
+# events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# [cfgs.rajnoor_pdf]
+# title       = "Pythia 8 / ZEUS 2012: our best PDFs, our setup"
+# description = "Our four best proton PDFs (NNPDF 4.0 LO, NNPDF 4.0 NNLO QED, NNPDF 4.0 MC NLO QED, MSHT 20 LO) at Abhas's pT0Ref 3.2, pT-hat min 12.5 GeV, the lepton PDF on"
+# points      = { pdf = "rajnoor" }
+# fixed       = { setup = "rajnoor", ptref = "pt32" }
+# draw        = ["totality", "pdf_curves"]
+# events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# [cfgs.abhas_ptref]
+# title       = "Pythia 8 / ZEUS 2012: Abhas's pT0Ref, his setup"
+# description = "pT0Ref 2.8, 3.0, 3.2, 3.4 GeV and MPI off, NNPDF 2.3 LO, pT-hat min 6 GeV, the lepton PDF off"
+# points      = "ptref"
+# fixed       = { setup = "abhas", pdf = "NNPDF23lo" }
+# draw        = ["totality", "ptref_curves"]
+# events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# [cfgs.rajnoor_ptref]
+# title       = "Pythia 8 / ZEUS 2012: Abhas's pT0Ref, our setup"
+# description = "pT0Ref 2.8, 3.0, 3.2, 3.4 GeV and MPI off (Abhas's), NNPDF 4.0 LO, pT-hat min 12.5 GeV, the lepton PDF on"
+# points      = "ptref"
+# fixed       = { setup = "rajnoor", pdf = "NNPDF40_lo" }
+# draw        = ["totality", "ptref_curves"]
+# events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# # Versus: the best two curves of each. Abhas's from his report (NNPDF 2.3 NLO best, PDF4LHC21 next; pT0Ref 3.4,
+# # then 3.2); ours from zeus/01_focus_100k (NNPDF 4.0 LO, NNPDF 4.0 NNLO QED; pT0Ref 3.4, then 3.2).
+# [cfgs.vs_pdf]
+# title       = "Pythia 8 / ZEUS 2012: the best two PDFs, Abhas's setup against ours"
+# description = "Abhas's best two PDFs (NNPDF 2.3 NLO, PDF4LHC21; his setup) against our best two (NNPDF 4.0 LO, NNPDF 4.0 NNLO QED; ours), pT0Ref 3.2"
+# points      = [
+#   { setup = "abhas",   pdf = ["NNPDF23nlo", "PDF4LHC21"] },
+#   { setup = "rajnoor", pdf = ["NNPDF40_lo", "NNPDF40_nnlo_qed"] },
+# ]
+# fixed       = { ptref = "pt32" }
+# draw        = ["totality", "vs_pdf"]
+# events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# [cfgs.vs_ptref]
+# title       = "Pythia 8 / ZEUS 2012: the best two pT0Ref, Abhas's setup against ours"
+# description = "pT0Ref 3.4 and 3.2 GeV with Abhas's setup (NNPDF 2.3 LO) against ours (NNPDF 4.0 LO)"
+# points      = [
+#   { setup = "abhas",   pdf = "NNPDF23lo",  ptref = ["pt34", "pt32"] },
+#   { setup = "rajnoor", pdf = "NNPDF40_lo", ptref = ["pt34", "pt32"] },
+# ]
+# draw        = ["totality", "vs_ptref"]
+# events      = [10_000, 100_000, 1_000_000, 10_000_000]

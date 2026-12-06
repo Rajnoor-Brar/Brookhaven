@@ -1,0 +1,30 @@
+# sh3_single.toml — THROWAWAY: one point of the ZEUS validation, Sherpa 3 NLO / SaS 2M / no MPI / MSHT20lo_as130 /
+# pT-hat min 12 GeV, as records/eic/zeus/02_validation/config/sh3_SAS2M_nompi_MSHT20lo_as130_pth120
+# (point.toml, sherpa.yaml). Everything but the seed is zeus_validation.toml's; the seed is the quantity below.
+#
+#   heimdall run eic/single/sh3_single --plan
+
+[file]
+import = ["eic/zeus_validation"]
+
+[errand]
+name        = "zeus_single"
+assignment  = "eic"
+configuration = "single"
+events      = 1_000_000               # as the point
+threads     = 1
+parallelism = 1
+chain       = [["@generator", "rivet"], "yd2rt"]
+draw        = ["totality"]
+library     = "fill_only"            # makes the library entry and nothing else: no manifest, combine, post or plot
+
+# The seed: the point's was 889972607; this one is another stream of the same physics.
+[quantities.replica]
+description = "The generator's seed"
+to     = { "sherpa/seed" = true }
+points = [{ tag = "seed1", value = 10270301, label = "seed 1001" }]
+
+[cfgs.single]
+description = "Throwaway: Sherpa 3 NLO, SaS 2M, no MPI, MSHT20lo_as130, pT-hat min 12 GeV, one seed"
+points      = []
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth120", replica = "seed1" }

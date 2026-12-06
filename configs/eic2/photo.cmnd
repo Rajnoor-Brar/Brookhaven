@@ -1,0 +1,39 @@
+! photo.cmnd — inclusive photoproduction, e- p at EIC energies (photoproduction.toml, jets.toml).
+!
+! The lepton emits a quasi-real photon (Q^2 < 1 GeV^2), which interacts directly or through its
+! partons (resolved) with a parton of the proton. legacy/photo_eic.cmnd's physics, for a free proton
+! (no nuclear PDF) and an electron beam. The run TOML sets per point, over these lines:
+!   [quantities.energies] → Beams:eA (electron), Beams:eB (proton)
+!   [quantities.beams]    → Beams:idA, Beams:idB
+!   [quantities.pdf]      → PDF:pSet (Heimdall writes LHAPDF6:<set>)
+! Defaults below: 18 GeV electrons on 275 GeV protons.
+
+! Beams: electron A along +z, proton B (the lepton first, as Sherpa wants: common.toml)
+Beams:frameType = 2                 ! beams of different energies
+Beams:idA = 11                      ! e-
+Beams:eA = 18.
+Beams:idB = 2212                    ! p+
+Beams:eB = 275.
+
+
+! Quasi-real direct + resolved photoproduction, Q^2 < 1 GeV^2.
+PDF:lepton2gamma = on
+Photon:ProcessType = 0
+Photon:Q2max = 1.0
+HardQCD:all = on
+PhotonParton:all = on
+PhaseSpace:pTHatMin = 13.0
+
+! The ZEUS reference setting; its model is Pythia-specific.
+PartonLevel:MPI = on
+MultipartonInteractions:pT0Ref = 3.2
+PDF:pSet = 13
+
+TimeShower:QEDshowerByL = off 
+PDF:lepton = on
+
+Init:showChangedSettings = on
+Init:showMultipartonInteractions = on
+Next:numberShowInfo = 1
+Next:numberShowProcess = 1
+Next:numberShowEvent = 0

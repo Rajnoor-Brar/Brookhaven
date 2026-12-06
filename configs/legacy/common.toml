@@ -70,9 +70,15 @@ labels = ["MPI on", "MPI off"]
 
 # ── plot ───────────────────────────────────────────────────────────────────────────────────────────
 
-[plot]
-ratio       = true
-y_gutter    = "default"
-auto_range  = false
-void_empty  = false
+[plot.axes]
+auto_range = false
+
+[plot.axes.y]
+gutter = "default"
+
+[plot.curves]
+void_empty = false
 min_entries = 0
+
+[plot.ratio]
+show = true

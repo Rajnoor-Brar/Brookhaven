@@ -1,0 +1,53 @@
+[file]
+
+[quantities.ptref]
+description = "Pythia MPI pT0Ref (GeV)"
+to = { pythia = "MultipartonInteractions:pT0Ref" }
+fixed = "pt32"
+points = [
+  # { tag = "pt05", value = 0.5, label = "$p_{T0}^{\\mathrm{ref}}$ = 0.5 GeV" },
+  # { tag = "pt10", value = 1.0, label = "$p_{T0}^{\\mathrm{ref}}$ = 1.0 GeV" },
+  # { tag = "pt15", value = 1.5, label = "$p_{T0}^{\\mathrm{ref}}$ = 1.5 GeV" },
+  { tag = "pt26", value = 2.6, label = "$p_{T0}^{\\mathrm{ref}}$ = 2.6 GeV" },
+  { tag = "pt28", value = 2.8, label = "$p_{T0}^{\\mathrm{ref}}$ = 2.8 GeV" },
+  { tag = "pt30", value = 3.0, label = "$p_{T0}^{\\mathrm{ref}}$ = 3.0 GeV" },
+  { tag = "pt32", value = 3.2, label = "$p_{T0}^{\\mathrm{ref}}$ = 3.2 GeV" },
+  { tag = "pt34", value = 3.4, label = "$p_{T0}^{\\mathrm{ref}}$ = 3.4 GeV" },
+]
+
+[quantities.ptref.bundles]
+focus = ["pt26", "pt28", "pt30", "pt32", "pt34"]
+
+[quantities.pthatmin]
+description = "Pythia PhaseSpace:pTHatMin (GeV)"
+to = { pythia = "PhaseSpace:pTHatMin" }
+fixed = "pth13"
+points = [
+  # { tag = "pth1", value = 1.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 1 GeV" },
+  # { tag = "pth4", value = 4.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 4 GeV" },
+  # { tag = "pth6", value = 6.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 6 GeV" },
+  # { tag = "pth10", value = 10.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 10 GeV" },
+  { tag = "pth12", value = 12.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 12 GeV" },
+  { tag = "pth12p5", value = 12.5, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 12.5 GeV" },
+  { tag = "pth13", value = 13.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 13 GeV" },
+  { tag = "pth13p5", value = 13.5, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 13.5 GeV" },
+  { tag = "pth14", value = 14.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 14 GeV" },
+  { tag = "pth16", value = 16.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 16 GeV" },
+  { tag = "pth17", value = 17.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 17 GeV" },
+  # { tag = "pth21", value = 21.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 21 GeV" },
+]
+
+[quantities.pthatmin.bundles]
+focus = ["pth12", "pth12p5", "pth13", "pth13p5", "pth14"]
+
+[quantities.lepton_process]
+description = "Pythia lepton PDF and Photon:ProcessType combination"
+fields = { lpdf = { pythia = "PDF:lepton" }, processtype = { pythia = "Photon:ProcessType" } }
+fixed = "lpdfon_mix"
+points = [
+  { tag = "lpdfon_mix", lpdf = "on", processtype = 0, label = "lepton PDF on: resolved + direct" },
+  { tag = "lpdfon_direct", lpdf = "on", processtype = 3, label = "lepton PDF on: direct" },
+  { tag = "lpdfon_resolved", lpdf = "on", processtype = 1, label = "lepton PDF on: resolved" },
+  # { tag = "lpdfoff_resolved", lpdf = "off", processtype = 1, label = "lepton PDF off: resolved" },
+  # { tag = "lpdfoff_mix", lpdf = "off", processtype = 0, label = "lepton PDF off: mix" },
+]

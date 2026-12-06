@@ -1,0 +1,62 @@
+# Sherpa 3, LO, direct photoproduction at HERA: e p -> e + jets, the photon in the matrix element (no EPA),
+# after the DIS-at-HERA example (manual 8.8.1), with photoproduction's Q2 < 1 GeV2 and a fixed merging cut.
+# zeus_LO.yaml is the resolved part (EPA + photon PDF); the two add (rivet-merge without -e).
+# SELECTORS[0] stays the FastjetFinder: jet_ptmin and jet_dr write into it.
+
+BEAM_POLARIZATIONS: [0.0, 0.0]
+
+TAGS:
+  LGEN: BlackHat
+
+MI_HANDLER: None                       # a point-like photon: no multiple interactions
+
+PDF_LIBRARY: [None, LHAPDFSherpa]      # the positron enters the hard process itself
+PDF_SET: [None, NNPDF23_lo_as_0130_qed]
+
+MPI_PDF_LIBRARY: [None, LHAPDFSherpa]
+MPI_PDF_SET: [None, NNPDF23_lo_as_0130_qed]
+
+# The electron's mass sets the lowest Q2 (m_e^2 y^2/(1-y), about 1e-7 GeV2): massless, Q2 -> 0 diverges.
+PARTICLE_DATA:
+  11: {Massive: true}
+RESPECT_MASSIVE_FLAG: true
+
+SHOWER:
+  KIN_SCHEME: 1
+
+MEPS:
+  CORE_SCALE: VAR{0.25*H_T2}
+
+SCALE_VARIATIONS:
+- [0.25, 0.25]
+- [1.0,  0.25]
+- [0.25, 1.0]
+- [1.0,  1.0]
+- [4.0,  1.0]
+- [1.0,  4.0]
+- [4.0,  4.0]
+
+PROCESSES:
+  - -11 93 -> -11 93 93:               # gamma* q -> q g, gamma* g -> q qbar, with the positron line
+      Order: {QCD: 1, EW: 2}           # photon (and a negligible Z) exchange, one strong coupling
+      CKKW: 5.0                        # fixed, as zeus_LO.yaml: the DIS example's Q2-dependent cut goes to 0 at Q2 -> 0
+      # merging one more jet: "-11 93 -> -11 93 93 93{1}" (and 93{1} in zeus_LO.yaml, to match)
+
+BEAM_SPECTRA: [Monochromatic, Monochromatic]
+
+NLO_Model: None
+ME_GENERATORS:
+  - Comix
+  - Amegic
+  - $(LGEN)
+
+SELECTORS:
+  - FastjetFinder:
+      Algorithm: antikt
+      N: 1
+      PTMin: 6.0
+      DR:    0.4
+  - [Q2, -11, -11, 0.0, 1.0]           # photoproduction, as ZEUS: Q2 < 1 GeV2
+
+EVENT_GENERATION_MODE: Weighted
+OVERWEIGHT_THRESHOLD: 10

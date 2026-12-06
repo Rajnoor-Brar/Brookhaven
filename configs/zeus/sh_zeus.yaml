@@ -1,0 +1,69 @@
+POLARIZATION:
+  BEAM_1: 0
+  BEAM_2: 0
+
+TAGS:
+  QCUT: 5
+  SDIS: 1.0
+  LGEN: OpenLoops
+
+MI_HANDLER: Amisic
+
+# AMISIC:
+#   PT_0(ref): 6
+
+PDF_LIBRARY: [SASGSherpa, LHAPDFSherpa]
+PDF_SET: [SAS2M, NNPDF23_lo_as_0130_qed]
+
+MPI_PDF_LIBRARY:  [SASGSherpa, LHAPDFSherpa]
+MPI_PDF_SET: [SAS2M, NNPDF23_lo_as_0130_qed]
+
+# HARD_DECAYS:
+#   Enabled: true
+
+SHOWER:
+  KIN_SCHEME: 1
+
+MEPS: 
+  CORE_SCALE: VAR{0.25*H_T2} # µF = µR = HT/2
+
+SCALE_VARIATIONS: 4.0*
+
+PROCESSES:
+  - 93 93 -> 93 93:
+      Order: {QCD: 2, EW: 0}
+      NLO_Order: {QCD: 1, EW: 0}
+      NLO_Mode: MC@NLO
+      ME_Generator: Amegic
+      Loop_Generator: $(LGEN)
+      RS_ME_Generator: Comix
+      # Selectors:
+      #   - FastjetFinder:
+      #       Algorithm: kt
+      #       N: 1
+      #       PTMin: 13
+      #       DR:    0.4
+
+
+
+BEAM_SPECTRA: [EPA, Monochromatic]
+EPA:
+  Q2Max: 1.0
+  
+NLO_Model: MC@NLO
+# SCALES: METS{H_T2/4}{H_T2/4}{H_T2/4}
+ME_GENERATORS:
+  - Comix
+  - Amegic
+  - $(LGEN)
+
+SELECTORS:
+  # - FastjetFinder:
+  #     Algorithm: kt
+  #     N: 1
+  #     PTMin: 13
+  #     DR:    0.4
+  - [Q2, -11, -11, 0, 1]
+
+EVENT_GENERATION_MODE: Weighted
+OVERWEIGHT_THRESHOLD: 10

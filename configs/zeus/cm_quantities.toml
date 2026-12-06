@@ -1,0 +1,53 @@
+[file]
+
+[errand]
+library = true
+
+[tools.pythia]
+card   = "{var:pythia_card}"
+output = "events.hepmc"
+
+[tools.rivet]
+input    = "events.hepmc"
+analyses = ["ZEUS_2012_I1116258"]
+output  = "zeus.yoda"
+
+[tools.yd2rt]
+input  = "rivet"
+output = "zeus.root"
+
+[quantities.beams]
+fixed = "ep"
+points = [{ tag = "ep", value = [-11, 2212], label = "$e^{+}p$" }]
+
+[quantities.energies]
+fixed = "27x920"
+points = [{ tag = "27x920", value = [27.5, 920], label = "27.5x920 GeV ($\\sqrt{s}$ = 318 GeV)" }]
+
+[quantities.pdf]
+description = "Proton LHAPDF set"
+fixed = "NNPDF23lo"
+points = [
+  { tag = "NNPDF23lo", value = "NNPDF23_lo_as_0130_qed", label = "NNPDF 2.3 QCD+QED LO" },
+  { tag = "NNPDF23nlo", value = "NNPDF23_nlo_as_0118_qed", label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "PDF4LHC21", value = "PDF4LHC21_40_pdfas", label = "PDF4LHC21" },
+  { tag = "PDF4LHC21mc", value = "PDF4LHC21_mc_pdfas", label = "PDF4LHC21 MC" },
+  { tag = "NNPDF40_lo", value = "NNPDF40_lo_as_01180", label = "NNPDF 4.0 LO" },
+  { tag = "NNPDF40_nlo", value = "NNPDF40_nlo_as_01180", label = "NNPDF 4.0 NLO" },
+  { tag = "NNPDF40_nlo_qed", value = "NNPDF40_nlo_as_01180_qed", label = "NNPDF 4.0 QCD+QED NLO" },
+  { tag = "NNPDF40_nnlo_mhou", value = "NNPDF40_nnlo_as_01180_mhou", label = "NNPDF 4.0 NNLO MHOU" },
+  { tag = "NNPDF40_nnlo_qed", value = "NNPDF40_nnlo_as_01180_qed", label = "NNPDF 4.0 QCD+QED NNLO" },
+  { tag = "MSHT20lo_as130", value = "MSHT20lo_as130", label = "MSHT 20 LO 130" },
+  { tag = "NNPDF40MC_lo_qed", value = "NNPDF40MC_lo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED LO" },
+  { tag = "NNPDF40MC_nlo_qed", value = "NNPDF40MC_nlo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED NLO" },
+]
+
+[quantities.pdf.bundles]
+focus = [ "NNPDF23lo",
+          "NNPDF23nlo", 
+          "NNPDF40_lo", 
+          "NNPDF40MC_nlo_qed",
+          "NNPDF40_nnlo_qed",
+          "PDF4LHC21", 
+          "MSHT20lo_as130"
+   ]

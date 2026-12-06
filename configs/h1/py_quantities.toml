@@ -1,0 +1,158 @@
+# The card is py_h1.cmnd. Pythia only: Sherpa 3.0.5 has no hard-diffraction framework.
+[file]
+
+# How a hard event is called diffractive: 3 by the Pomeron PDF alone (no gap survival), 4 also requiring
+# no further MPI (dynamical gap survival). Both exclusive. Their ratio is Pythia's survival factor.
+[quantities.sampletype]
+description = "Pythia Diffraction:sampleType (3: PDF-level gap, 4: MPI-checked gap)"
+to     = { pythia = "Diffraction:sampleType" }
+fixed  = "st4"
+points = [
+  { tag = "st3", value = 3, label = "PDF gap (no survival)" },
+  { tag = "st4", value = 4, label = "MPI-checked gap" },
+]
+
+# The Pomeron's PDF; the flux stays H1 Fit B (PomFlux 7) except with Fit A's PDF, where it follows.
+[quantities.pomset]
+description = "Pythia Pomeron PDF (PDF:PomSet) and flux (SigmaDiffractive:PomFlux)"
+fixed  = "fitBlo"
+points = [
+  { tag = "fitBlo",  pomset = 6, pomflux = 7, label = "H1 Fit B LO" },
+  { tag = "fitBnlo", pomset = 4, pomflux = 7, label = "H1 Fit B NLO" },
+  { tag = "fitAnlo", pomset = 3, pomflux = 6, label = "H1 Fit A NLO" },
+  { tag = "jetsnlo", pomset = 5, pomflux = 7, label = "H1 2007 Jets NLO" },
+]
+
+[quantities.pomset.fields]
+pomset  = { pythia = "PDF:PomSet" }
+pomflux = { pythia = "SigmaDiffractive:PomFlux" }
+
+# MPI's reference scale: main342's 3.0 and our ZEUS value 3.2.
+[quantities.ptref]
+description = "Pythia MPI pT0Ref (GeV)"
+to     = { pythia = "MultipartonInteractions:pT0Ref" }
+fixed  = "pt32"
+points = [
+  # { tag = "pt25", value = 2.5, label = '$p_{T0}^{\mathrm{ref}}$ = 2.5 GeV' },
+  # { tag = "pt28", value = 2.8, label = '$p_{T0}^{\mathrm{ref}}$ = 2.8 GeV' },
+  { tag = "pt30", value = 3.0, label = '$p_{T0}^{\mathrm{ref}}$ = 3.0 GeV' },
+  { tag = "pt32", value = 3.2, label = '$p_{T0}^{\mathrm{ref}}$ = 3.2 GeV' },
+  { tag = "pt33", value = 3.3, label = '$p_{T0}^{\mathrm{ref}}$ = 3.3 GeV' },
+  { tag = "pt33p5", value = 3.35, label = '$p_{T0}^{\mathrm{ref}}$ = 3.35 GeV' },
+  { tag = "pt34", value = 3.4, label = '$p_{T0}^{\mathrm{ref}}$ = 3.4 GeV' },
+  { tag = "pt34p5", value = 3.45, label = '$p_{T0}^{\mathrm{ref}}$ = 3.45 GeV' },
+  { tag = "pt35", value = 3.5, label = '$p_{T0}^{\mathrm{ref}}$ = 3.5 GeV' },
+  { tag = "pt35p5", value = 3.55, label = '$p_{T0}^{\mathrm{ref}}$ = 3.55 GeV' },
+  { tag = "pt36", value = 3.6, label = '$p_{T0}^{\mathrm{ref}}$ = 3.6 GeV' },
+  { tag = "pt36p5", value = 3.65, label = '$p_{T0}^{\mathrm{ref}}$ = 3.65 GeV' },
+  { tag = "pt37", value = 3.7, label = '$p_{T0}^{\mathrm{ref}}$ = 3.7 GeV' },
+  { tag = "pt37p5", value = 3.75, label = '$p_{T0}^{\mathrm{ref}}$ = 3.75 GeV' },
+  { tag = "pt38", value = 3.8, label = '$p_{T0}^{\mathrm{ref}}$ = 3.8 GeV' },
+  { tag = "pt38p5", value = 3.85, label = '$p_{T0}^{\mathrm{ref}}$ = 3.85 GeV' },
+  { tag = "pt39", value = 3.9, label = '$p_{T0}^{\mathrm{ref}}$ = 3.9 GeV' },
+  { tag = "pt40", value = 4.0, label = '$p_{T0}^{\mathrm{ref}}$ = 4.0 GeV' },
+  { tag = "pt41", value = 4.1, label = '$p_{T0}^{\mathrm{ref}}$ = 4.1 GeV' },
+  { tag = "pt42", value = 4.2, label = '$p_{T0}^{\mathrm{ref}}$ = 4.2 GeV' },
+  { tag = "pt44", value = 4.4, label = '$p_{T0}^{\mathrm{ref}}$ = 4.4 GeV' },
+]
+
+# The photon's role (beam A): the mix, resolved only or direct only. H1 and Krauss-Meinzinger ask whether
+# the gap's suppression differs between them; d15 (x_gamma) shows the split.
+[quantities.processtype]
+description = "Pythia Photon:ProcessType: the photon (beam A) resolved, direct, or both"
+to     = { pythia = "Photon:ProcessType" }
+# fixed  = "mix"
+points = [
+  # { tag = "mix",      value = 0, label = "resolved + direct" },
+  { tag = "resolved", value = 1, label = "resolved" },
+  { tag = "direct",   value = 3, label = "direct" },
+]
+
+# The lepton's switches, the QED
+# shower off the lepton and the lepton's PDF. py_h1.cmnd says the shower off, the PDF on. With the PDF off
+# the direct processes get no photon (sigma_direct = 0 at ZEUS), so the mix is then the resolved part alone.
+[quantities.qedl]
+description = "Pythia's QED shower off leptons (TimeShower:QEDshowerByL)"
+to     = { pythia = "TimeShower:QEDshowerByL" }
+fixed  = "qedLoff"
+points = [
+  { tag = "qedLon",  value = "on",  label = "lepton QED shower on" },
+  { tag = "qedLoff", value = "off", label = "lepton QED shower off" },
+]
+
+[quantities.leptonpdf]
+description = "Pythia's lepton PDF (PDF:lepton)"
+to     = { pythia = "PDF:lepton" }
+fixed  = "lpdfon"
+points = [
+  { tag = "lpdfon",  value = "on",  label = "lepton PDF on" },
+  { tag = "lpdfoff", value = "off", label = "lepton PDF off" },
+]
+
+[quantities.ptmin]
+description = "Pythia PhaseSpace:pTHatMin (GeV)"
+to     = { pythia = "PhaseSpace:pTHatMin" }
+fixed  = "pth40"
+points = [
+  # { tag = "pth20", value = 2.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 2 GeV' },
+  # { tag = "pth25", value = 2.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 2.5 GeV' },
+  # { tag = "pth26", value = 2.6, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 2.6 GeV' },
+  # { tag = "pth27", value = 2.7, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 2.7 GeV' },
+  # { tag = "pth28", value = 2.8, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 2.8 GeV' },
+  # { tag = "pth29", value = 2.9, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 2.9 GeV' },
+  { tag = "pth30", value = 3.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3 GeV' },
+  { tag = "pth31", value = 3.1, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.1 GeV' },
+  { tag = "pth31p5", value = 3.15, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.15 GeV' },
+  { tag = "pth32", value = 3.2, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.2 GeV' },
+  { tag = "pth32p5", value = 3.25, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.25 GeV' },
+  { tag = "pth33", value = 3.3, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.3 GeV' },
+  { tag = "pth33p5", value = 3.35, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.35 GeV' },
+  { tag = "pth34", value = 3.4, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.4 GeV' },
+  { tag = "pth34p5", value = 3.45, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.45 GeV' },
+  { tag = "pth35", value = 3.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.5 GeV' },
+  { tag = "pth35p5", value = 3.55, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.55 GeV' },
+  { tag = "pth36", value = 3.6, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.6 GeV' },
+  { tag = "pth36p5", value = 3.65, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.65 GeV' },
+  { tag = "pth37", value = 3.7, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.7 GeV' },
+  { tag = "pth37p5", value = 3.75, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.75 GeV' },
+  { tag = "pth38", value = 3.8, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.8 GeV' },
+  { tag = "pth38p5", value = 3.85, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.85 GeV' },
+  { tag = "pth39", value = 3.9, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.9 GeV' },
+  # { tag = "pth39p5", value = 3.95, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.95 GeV' },
+  { tag = "pth40", value = 4.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 4 GeV' },
+  # { tag = "pth45", value = 4.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 4.5 GeV' },
+  # { tag = "pth50", value = 5.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 5 GeV' },
+  # { tag = "pth60",  value = 6.0,  label = '$\hat{p}_{T}^{\mathrm{min}}$ = 6 GeV' },
+  # { tag = "pth80",  value = 8.0,  label = '$\hat{p}_{T}^{\mathrm{min}}$ = 8 GeV' },
+  # { tag = "pth100", value = 10.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 10 GeV' },
+]
+
+# [quantities.ptmin.bundles]
+# low = ["pth35", "pth30", "pth40"]
+
+# Diffraction:hardDiffSide: which beam is diffractively excited, the Pomeron coming from the other: 0 both, 1 beam A
+# excited (the Pomeron from beam B), 2 beam B excited. With e+ as beam A the Pomeron from the proton is side 1; with
+# p as beam A it is side 2 (see py_h1.cmnd).
+[quantities.side]
+description = "Pythia Diffraction:hardDiffSide (0: both, 1: beam A excited, 2: beam B excited)"
+to     = { pythia = "Diffraction:hardDiffSide" }
+fixed  = "s1"
+points = [
+  { tag = "s0", value = 0, label = "both beams excited" },
+  { tag = "s1", value = 1, label = "beam A excited" },
+  { tag = "s2", value = 2, label = "beam B excited" },
+]
+
+# The photon flux follows the lepton: PDF:beamA2gamma with e+ as beam A, PDF:beamB2gamma with it as beam B. Pair it
+# with the beams quantity in a configuration's points.
+[quantities.photonbeam]
+description = "Pythia's photon beam: the lepton that carries the photon flux (PDF:beamA2gamma, PDF:beamB2gamma)"
+fixed  = "gamA"
+points = [
+  { tag = "gamA", gammaA = "on",  gammaB = "off", label = "photon from beam A" },
+  { tag = "gamB", gammaA = "off", gammaB = "on",  label = "photon from beam B" },
+]
+
+[quantities.photonbeam.fields]
+gammaA = { pythia = "PDF:beamA2gamma" }
+gammaB = { pythia = "PDF:beamB2gamma" }

@@ -1,0 +1,39 @@
+Name: h1diff_eic
+Year: 2026
+Summary: Diffractive dijet photoproduction with a leading proton (H1 2015 selection) at any ep beam energies
+Experiment: EIC (prediction)
+Collider: EIC
+Status: UNVALIDATED NOHEPDATA SINGLEWEIGHT
+Reentrant: true
+Authors:
+ - Rajnoor S. Brar
+References:
+ - 'Based on H1_2015_I1343110 (C. O. Rasmussen, I. Helenius), H1, JHEP 05 (2015) 056, arXiv:1502.01683'
+RunInfo: 'ep diffractive photoproduction with the leading proton in the event record. Any beam energies.'
+Beams:
+ - [p+, e-]
+ - [p+, e+]
+ - [e-, p+]
+ - [e+, p+]
+Options:
+ - XPMIN=#       # x_IP lower edge (default 0.010)
+ - XPMAX=#       # x_IP upper edge (default 0.024); d13 takes 8 equal bins when the window is not H1's
+ - TMAX=#        # |t| upper edge in GeV^2 (default 0.6)
+ - Q2MAX=#       # photon virtuality upper edge in GeV^2 (default 2.0)
+ - YMIN=#        # inelasticity lower edge (default 0.2)
+ - YMAX=#        # inelasticity upper edge (default 0.7)
+ - ETJ1=#        # leading jet E_T in the gamma p frame, GeV (default 5.5)
+ - ETJ2=#        # second jet E_T in the gamma p frame, GeV (default 4.0)
+ - ETAMIN=#      # jet lab pseudorapidity lower edge, +z = proton (default -1.0)
+ - ETAMAX=#      # jet lab pseudorapidity upper edge (default 2.5)
+ - ZPMAX=#       # z_IP upper edge (default 0.8)
+Description:
+  'The photoproduction part of H1_2015_I1343110 (d12-d19, same object names and bins) with its cuts as
+   options and no beam-energy restriction, for predictions at the EIC. The DIS and sqrt(s) objects are left out.
+   With the defaults the selection is H1''s: Q2 < 2 GeV2, 0.2 < y < 0.7, 0.010 < x_IP < 0.024, |t| < 0.6 GeV2,
+   kT jets (R = 1) in the gamma p frame with E_T > 5.5 and 4 GeV, -1 < eta_lab < 2.5, z_IP < 0.8.'
+ValidationInfo:
+  'At 27.5 x 920 GeV with the default options it should give the same d12-d19 as H1_2015_I1343110.'
+Keywords: [diffraction, photoproduction, jets, EIC]
+BibKey: Andreev:2015cwa
+BibTeX: ''

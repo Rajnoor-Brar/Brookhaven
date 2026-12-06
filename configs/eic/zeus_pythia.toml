@@ -1,49 +1,57 @@
-# zeus_pythia.toml — Pythia 8 alone at HERA against ZEUS 2012: its MPI reference scale, and the lepton's QED
-# shower and PDF, across proton PDFs.
+# zeus_pythia.toml — Pythia 8 alone at HERA against ZEUS 2012: the lepton's PDF and QED shower, the MPI reference
+# scale pT0Ref, the minimal pT of the hard process and the proton's PDF, swept two at a time.
 #
-#   heimdall run eic/zeus_pythia                         the pT0Ref scan, 2.4 to 4.0 GeV, x PDFs
-#   heimdall run eic/zeus_pythia pythia_qed_lepton       the lepton switches x PDFs
-#   heimdall report eic/reports/zeus_report.toml <Run>           its report (zeus_report.toml)
+#   heimdall run final/zeus_pythia                 every configuration below, one Run each, in order (sweep_runs)
+#   heimdall run final/zeus_pythia ptref_pdf       one of them
 #
-# The beams, PDFs, Rivet and cards are zeus.toml's; the look and sets zeus_plot.toml's.
+# The generators and the proton's PDFs are common_both.toml's; the beams, ZEUS's data and the minimal-pT quantity
+# common_zeus.toml's. The Pythia quantities are defined here. A configuration lists the quantities it varies and
+# fixes the rest, to the card's own where it has one: MSHT 20 LO 130, pT0Ref 3.2 GeV, pT-hat min 6 GeV, the
+# lepton PDF on and its QED shower off.
 
 [file]
-schema = 3
-import = ["zeus", "zeus_plot"]
+import = ["common_zeus"]
+
+[file.vars]
+pythia_card = "zeus.cmnd"
 
 [errand]
 name        = "zeus_pythia"
 assignment  = "eic"
-run         = "pdf_ptref"
-events      = 1_000_000               # as Runs 01
+configuration = "pdf_ptmin"
+serial      = 1
+# sweep_runs  = true                    # every configuration below, in file order
+events      = 1_000_000
 threads     = 1
-parallelism = 16
+parallelism = 9
 chain       = [["@generator", "rivet"], "yd2rt"]
-plot        = ["totality"]
+draw        = ["totality"]            # the sets each configuration draws, unless it names its own
+
+# ── Pythia's quantities ────────────────────────────────────────────────────────────────────────────
 
 # Pythia's MPI reference scale at HERA; zeus.cmnd's nominal value is 3.2 GeV.
 [quantities.ptref]
-description = "Pythia MPI pT0Ref at HERA"
+description = "Pythia MPI pT0Ref (GeV)"
 to     = { pythia = "MultipartonInteractions:pT0Ref" }
 fixed  = "pt32"
 points = [
-  { tag = "pt24", value = 2.4, label = '$p_{T0}^{\mathrm{ref}}$ = 2.4 GeV' },
-  { tag = "pt26", value = 2.6, label = '$p_{T0}^{\mathrm{ref}}$ = 2.6 GeV' },
-  { tag = "pt28", value = 2.8, label = '$p_{T0}^{\mathrm{ref}}$ = 2.8 GeV' },
-  { tag = "pt30", value = 3.0, label = '$p_{T0}^{\mathrm{ref}}$ = 3.0 GeV' },
-  { tag = "pt32", value = 3.2, label = '$p_{T0}^{\mathrm{ref}}$ = 3.2 GeV' },
-  { tag = "pt34", value = 3.4, label = '$p_{T0}^{\mathrm{ref}}$ = 3.4 GeV' },
-  { tag = "pt36", value = 3.6, label = '$p_{T0}^{\mathrm{ref}}$ = 3.6 GeV' },
-  { tag = "pt38", value = 3.8, label = '$p_{T0}^{\mathrm{ref}}$ = 3.8 GeV' },
-  { tag = "pt40", value = 4.0, label = '$p_{T0}^{\mathrm{ref}}$ = 4.0 GeV' },
+  { tag = "pt30",  value = 3.0,  label = '$p_{T0}^{\mathrm{ref}}$ = 3.0 GeV' },
+  { tag = "pt32",  value = 3.2,  label = '$p_{T0}^{\mathrm{ref}}$ = 3.2 GeV' },
+  { tag = "pt34",  value = 3.4,  label = '$p_{T0}^{\mathrm{ref}}$ = 3.4 GeV' },
+  { tag = "pt40",  value = 4.0,  label = '$p_{T0}^{\mathrm{ref}}$ = 4.0 GeV' },
+  { tag = "pt50",  value = 5.0,  label = '$p_{T0}^{\mathrm{ref}}$ = 5.0 GeV' },
+  { tag = "pt60",  value = 6.0,  label = '$p_{T0}^{\mathrm{ref}}$ = 6.0 GeV' },
+  { tag = "pt80",  value = 8.0,  label = '$p_{T0}^{\mathrm{ref}}$ = 8.0 GeV' },
+  { tag = "pt100", value = 10.0, label = '$p_{T0}^{\mathrm{ref}}$ = 10.0 GeV' },
 ]
 
-# Pythia's lepton switches, each on and off: the QED shower off the lepton, and the lepton's PDF (with
-# PDF:lepton2gamma, `off` leaves the direct processes no photon: σ_direct = 0). zeus.cmnd says the shower off,
-# the PDF on.
+# The lepton's switches, each on and off: the QED shower off the lepton, and the lepton's PDF (with
+# PDF:lepton2gamma, `off` leaves the direct processes no photon: sigma_direct = 0). zeus.cmnd says the shower
+# off, the PDF on.
 [quantities.qedl]
 description = "Pythia's QED shower off leptons (TimeShower:QEDshowerByL)"
 to     = { pythia = "TimeShower:QEDshowerByL" }
+fixed  = "qedLoff"
 points = [
   { tag = "qedLon",  value = "on",  label = "lepton QED shower on" },
   { tag = "qedLoff", value = "off", label = "lepton QED shower off" },
@@ -52,33 +60,75 @@ points = [
 [quantities.leptonpdf]
 description = "Pythia's lepton PDF (PDF:lepton)"
 to     = { pythia = "PDF:lepton" }
+fixed  = "lpdfon"
 points = [
   { tag = "lpdfon",  value = "on",  label = "lepton PDF on" },
   { tag = "lpdfoff", value = "off", label = "lepton PDF off" },
 ]
 
+# ── the look ───────────────────────────────────────────────────────────────────────────────────────
+[plot.looks.ptref]
+pt30  = "#299158"
+pt32  = "#5ac1ad"
+pt34  = "#0347a1"
+pt40  = "#b90279"
+pt50  = "#9855ea"
+pt60  = "#e07700"
+pt80  = "#15da1c"
+pt100 = "#f92121"
+
+[plot.looks.leptonpdf]
+lpdfon  = "#377fde"
+lpdfoff = "#ca3030"
+
+[plot.looks.qedl]
+qedLon  = { line = "solid" }
+qedLoff = { line = "dashed" }
+
+# One quantity the curves, every other a page (pdf's is pdf_curves, common_both.toml's; ptmin's is
+# ptmin_curves, common_zeus.toml's).
+[plot.sets.ptref_curves]              # a page per PDF (x pT-hat min): the pT0Ref scan on it
+curves = { ptref = "all" }
+
+[plot.sets.lepton_four]               # one page, four curves: the lepton PDF (color) x the QED shower (line)
+pages  = "none"
+curves = { leptonpdf = "all", qedl = "all" }
+look   = { colour = "leptonpdf", line = "qedl" }
+
+[plot.sets.ptref_pdf_together]        # a page per object, every pT0Ref x PDF on it (color the PDF's)
+pages  = "none"
+curves = { pdf = "all", ptref = "all" }
+look   = { colour = "pdf" }
+
 # ── configurations: Pythia 8 every one ─────────────────────────────────────────────────────────────
 
-[cfgs.pdf_ptref]
-title       = "Pythia 8: the MPI pT0Ref scan across PDFs"
-description = "Pythia 8: the MPI pT0Ref scan from 2.4 to 4.0 GeV x proton PDFs at HERA, against ZEUS 2012"
-vary        = ["pdf", "ptref"]
-fixed       = { generator = "py8" }
-plot        = ["totality", "ptref_by_pdf", "pdf_by_ptref"]
+[cfgs.lpdf_qed]
+title       = "Pythia 8: the lepton PDF x its QED shower"
+description = "Pythia 8 at HERA: the lepton PDF on/off x the lepton QED shower on/off, the four combinations on one page; PDF, pT0Ref and pT-hat min fixed"
+points      = { leptonpdf = "all", qedl = "all" }
+fixed       = { generator = "py8", pdf = "MSHT20lo_as130", ptref = "pt32", ptmin = "pth60" }
+draw        = ["totality", "lepton_four"]
 
-[cfgs.pythia_qed_lepton]
-title       = "Pythia 8: the lepton's QED shower and PDF"
-description = "Pythia 8 at HERA: proton PDFs x the lepton's QED shower x the lepton PDF, on and off, against ZEUS 2012"
-vary        = ["pdf", "qedl", "leptonpdf"]
-fixed       = { generator = "py8" }
-plot        = ["totality", "qed_lepton_by_pdf"]
+[cfgs.ptref_ptmin]
+title       = "Pythia 8: pT0Ref x pT-hat min"
+description = "Pythia 8 at HERA: pT0Ref x PhaseSpace:pTHatMin, a curve per value of each in turn; PDF and the lepton switches fixed"
+points      = { ptref = "all", ptmin = "all" }
+fixed       = { generator = "py8", pdf = "MSHT20lo_as130", leptonpdf = "lpdfon", qedl = "qedLoff" }
+draw        = ["totality", "ptref_curves", "ptmin_curves"]
 
-[cfgs.pdf_ptref_qed_lepton]
-title       = "Pythia 8: pT0Ref x the lepton's switches across PDFs"
-description = "Pythia 8 at HERA: proton PDFs x pT0Ref x the lepton's QED shower and PDF, against ZEUS 2012"
-vary        = ["pdf", "ptref", "qedl", "leptonpdf"]
-fixed       = { generator = "py8" }
-plot        = ["totality", "ptref_by_pdf_lepton"]
+[cfgs.pdf_ptmin]
+title       = "Pythia 8: proton PDF x pT-hat min"
+description = "Pythia 8 at HERA: the proton's PDF x PhaseSpace:pTHatMin, a curve per value of each in turn; pT0Ref and the lepton switches fixed"
+points      = { pdf = "all", ptmin = "all" }
+fixed       = { generator = "py8", ptref = "pt32", leptonpdf = "lpdfon", qedl = "qedLoff" }
+draw        = ["totality", "pdf_curves", "ptmin_curves"]
+
+[cfgs.ptref_pdf]
+title       = "Pythia 8: pT0Ref x proton PDF"
+description = "Pythia 8 at HERA: pT0Ref x the proton's PDF, a curve per value of each in turn and one set with both together; pT-hat min and the lepton switches fixed"
+points      = { ptref = "all", pdf = "all" }
+fixed       = { generator = "py8", ptmin = "pth60", leptonpdf = "lpdfon", qedl = "qedLoff" }
+draw        = ["totality", "ptref_curves", "pdf_curves", "ptref_pdf_together"]
 
 [report]
 template = "eic/reports/zeus_report"

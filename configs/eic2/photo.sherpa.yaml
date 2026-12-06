@@ -1,0 +1,63 @@
+BEAM_POLARIZATIONS: [0.0, 0.0]
+
+TAGS:
+  QCUT: 5
+  SDIS: 1.0
+  LGEN: BlackHat
+
+MI_HANDLER: None
+
+PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
+PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed,]
+
+MPI_PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
+MPI_PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed]
+
+SHOWER:
+  KIN_SCHEME: 1
+
+MEPS: 
+  CORE_SCALE: VAR{0.25*H_T2}
+
+SCALE_VARIATIONS:
+- [0.25, 0.25]
+- [1.0,  0.25]
+- [0.25, 1.0]
+- [1.0,  1.0]
+- [4.0,  1.0]
+- [1.0,  4.0]
+- [4.0,  4.0]
+
+PROCESSES:
+  - 93 93 -> 93 93:
+      Order: {QCD: 2, EW: 0}
+      NLO_Order: {QCD: 1, EW: 0}
+      NLO_Mode: MC@NLO
+      ME_Generator: Amegic
+      Loop_Generator: $(LGEN)
+      RS_ME_Generator: Comix
+
+BEAM_SPECTRA: [EPA, Monochromatic]
+EPA:
+  Q2Max: 1.0
+  
+NLO_Model: MC@NLO
+# SCALES: METS{H_T2/4}{H_T2/4}{H_T2/4}
+ME_GENERATORS:
+  - Comix
+  - Amegic
+  - $(LGEN)
+
+SELECTORS:
+  - FastjetFinder:
+      Algorithm: kt
+      N: 2
+      PTMin: 6.0
+      DR:    0.8
+  # - [Q2, -11, -11, 4, 1e12]
+
+EVENT_GENERATION_MODE: Weighted
+
+# DIFFERS: weighted events (Pythia's are unweighted); Rivet takes either. legacy's choice, kept.
+# EVENT_GENERATION_MODE: Weighted
+

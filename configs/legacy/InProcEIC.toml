@@ -39,7 +39,7 @@ import = [{ from = "eic", only = ["static", "quantities", "plot",
 serial        = 1
 name          = "inproc_eic"
 assignment    = "PhotoProduction"
-run           = "pdf"
+configuration = "pdf"
 events        = 1_000_000
 threads       = 12            # Pythia's; as eic.toml, so the same seeds (10 + 14 Rivets is 7% faster)
 chain         = ["inproc", "yd2rt"]   # every configuration's: the integrated program, then eic's yd2rt

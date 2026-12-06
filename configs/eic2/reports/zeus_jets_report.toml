@@ -1,0 +1,30 @@
+# zeus_jets_report.toml — zeus_report.toml, then Sherpa's FastjetFinder selector: for a Run of zeus_sherpa.
+#
+#   heimdall report eic/reports/zeus_jets_report.toml eic/zeus_sherpa/01_sherpa_pdf_dr_alg
+
+[report]
+template = "zeus_report"
+
+[[report.section]]
+title    = "Sherpa's jet finder: DR"
+set      = "jet_dr_curves"
+pages    = ["d01-*", "d02-*"]
+columns  = 3
+optional = true
+note     = "A page per PDF and algorithm: FastjetFinder's DR from 0.1 to 3.2."
+
+[[report.section]]
+title    = "Sherpa's jet finder: DR, PDF by PDF"
+set      = "jet_dr_curves"
+pages    = ["d01-*", "d02-*"]
+columns  = 3
+optional = true
+note     = "A page per PDF: FastjetFinder's DR from 0.1 to 3.2 (sherpa_pdf_dr)."
+
+[[report.section]]
+title    = "Sherpa's jet finder: $k_T$ against anti-$k_T$"
+set      = "jet_algorithm_curves"
+pages    = ["d01-*"]
+columns  = 3
+optional = true
+note     = "A page per PDF and DR: the selector's algorithm (the analysis's own jets stay $k_T$ on d01)."

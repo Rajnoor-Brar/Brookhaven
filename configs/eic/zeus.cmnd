@@ -16,7 +16,7 @@ Photon:ProcessType = 0
 Photon:Q2max = 1.0
 HardQCD:all = on
 PhotonParton:all = on
-PhaseSpace:pTHatMin = 6.0
+PhaseSpace:pTHatMin = 13.0
 
 ! The ZEUS reference setting; its model is Pythia-specific.
 PartonLevel:MPI = on

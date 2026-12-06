@@ -1,0 +1,110 @@
+[file]
+
+# ── the look: H1's data ────────────────────────────────────────────────────────────────────────────
+# Every object H1_2015_I1343110 books (its y01; the reference's y02/y03 are NLO predictions and alternatives):
+#   d01 sigma vs sqrt(s) (PHO), d02 the same (DIS), d03 sigma_PHO/sigma_DIS;
+#   DIS: d04 dsigma/dz_IP, d05 dsigma/dx_IP, d06 dsigma/dy, d07 dsigma/dQ2, d08 dsigma/dE_T^jet1, d09 dsigma/dM_X,
+#        d10 dsigma/d|Delta eta|, d11 dsigma/d<eta>;
+#   PHO: d12 dsigma/dz_IP, d13 dsigma/dx_IP, d14 dsigma/dy, d15 dsigma/dx_gamma, d16 dsigma/dE_T^jet1,
+#        d17 dsigma/dM_X, d18 dsigma/d|Delta eta|, d19 dsigma/d<eta>;
+#   PHO/DIS: d20 vs |Delta eta|, d21 vs y, d22 vs z_IP, d23 vs E_T^jet1.
+# With Q2 < 2 GeV2 the DIS objects (d04-d11) and the ratios (d20-d23) stay empty here. d01-d03 are not drawn: they
+# are binned in integer sqrt(s) (BinnedEstimate<int>), which Heimdall's pages do not read; d01 is empty anyway,
+# its reference bin 319 where Rivet fills 318 (int(318.1)). The total is the integral of any of d12-d19 (about 230 pb).
+
+[plot]
+objects = [ "/H1_2015_I1343110/d12-x01-y01",
+  "/H1_2015_I1343110/d13-x01-y01", "/H1_2015_I1343110/d14-x01-y01", "/H1_2015_I1343110/d15-x01-y01",
+  "/H1_2015_I1343110/d16-x01-y01", "/H1_2015_I1343110/d17-x01-y01", "/H1_2015_I1343110/d18-x01-y01",
+  "/H1_2015_I1343110/d19-x01-y01"
+]
+
+[plot.output]
+formats = ["pdf", "svg"]
+
+[plot.ratio]
+show = true
+gap = 4.0 
+ticks = "auto"
+
+[plot.legend]
+position = "out-bottom"  # under the frames, as many columns as fit
+
+[plot.data]
+file   = "rivet:H1_2015_I1343110"
+legend = "H1 2015"
+
+[plot.data.map]
+"d12-x01-y01" = "/REF/H1_2015_I1343110/d12-x01-y01"
+"d13-x01-y01" = "/REF/H1_2015_I1343110/d13-x01-y01"
+"d14-x01-y01" = "/REF/H1_2015_I1343110/d14-x01-y01"
+"d15-x01-y01" = "/REF/H1_2015_I1343110/d15-x01-y01"
+"d16-x01-y01" = "/REF/H1_2015_I1343110/d16-x01-y01"
+"d17-x01-y01" = "/REF/H1_2015_I1343110/d17-x01-y01"
+"d18-x01-y01" = "/REF/H1_2015_I1343110/d18-x01-y01"
+"d19-x01-y01" = "/REF/H1_2015_I1343110/d19-x01-y01"
+
+[plot.figures]
+d12 = { objects = ["d12-x01-y01"] }
+d13 = { objects = ["d13-x01-y01"] }
+d14 = { objects = ["d14-x01-y01"] }
+d15 = { objects = ["d15-x01-y01"] }
+d16 = { objects = ["d16-x01-y01"] }
+d17 = { objects = ["d17-x01-y01"] }
+d18 = { objects = ["d18-x01-y01"] }
+d19 = { objects = ["d19-x01-y01"] }
+
+# ── the look: a color per value ───────────────────────────────────────────────────────────────────
+
+
+
+[plot.looks.sampletype]
+st3 = { line = "dashed" }
+st4 = { line = "solid" }
+
+[plot.looks.qedl]
+qedLon  = { line = "solid" }
+qedLoff = { line = "dashed" }
+
+
+[plot.sets.pdf_curves]                # a page per pT-hat min (x ...): the PDFs on it
+curves = { pdf = "all" }
+
+[plot.sets.ptmin_curves]              # a page per PDF (x ...): the pT-hat min scan on it
+curves = { ptmin = "all" }
+
+[plot.sets.sampletype_curves]         # a page per Pomeron PDF: the two gap treatments on it
+curves = { sampletype = "all" }
+
+[plot.sets.pomset_curves]             # a page per gap treatment: the Pomeron PDFs on it
+curves = { pomset = "all" }
+
+[plot.sets.sampletype_pomset_together] # one page, every Pomeron PDF (color) x gap treatment (line)
+pages  = "none"
+curves = { pomset = "all", sampletype = "all" }
+look   = { colour = "pomset", line = "sampletype" }
+
+[plot.sets.ptref_curves]
+curves = { ptref = "all" }
+
+[plot.sets.processtype_curves]        # the mix against its resolved and direct parts
+curves = { processtype = "all" }
+
+[plot.sets.lepton_four]               # one page per object, four curves: the lepton PDF (colour) x the QED shower (line)
+pages  = "none"
+curves = { leptonpdf = "all", qedl = "all" }
+look   = { colour = "leptonpdf", line = "qedl" }
+
+[plot.sets.ptref_lpdf]                # the pT0Refs (colour) x the lepton PDF (line): a page per PDF and pT-hat min
+curves = { ptref = "all", leptonpdf = "all" }
+look   = { colour = "ptref" }
+
+[plot.sets.processtype_qedl]          # the mix, resolved and direct (colour) x the QED shower (line)
+pages  = "none"
+curves = { processtype = "all", qedl = "all" }
+look   = { colour = "processtype", line = "qedl" }
+
+[plot.sets.pdf_ptmin_together]        # one page per object, every pT-hat min (colour) x PDF (line)
+pages  = "none"
+curves = { ptmin = "all", pdf = { tags = ["NNPDF40lo_as01180", "NNPDF23lo", "NNPDF23nlo"], lines = ["solid", "dashed", "dotted"] } }
+look   = { colour = "ptmin" }

@@ -1,0 +1,26 @@
+[file]
+
+# Abhas's pT0Ref scan (daebrns/zeus_2012/zeus_ptref): 2.8, 3.0, 3.2, 3.4 and MPI off.
+[quantities.ptref]
+description = "Pythia MPI pT0Ref (GeV), and MPI off"
+fields = { ptref = { pythia = "MultipartonInteractions:pT0Ref" }, mpi = { pythia = "PartonLevel:MPI" } }
+fixed = "pt32"
+points = [
+  # { tag = "pt28",  ptref = 2.8, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 2.8 GeV" },
+  { tag = "pt30",  ptref = 3.0, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 3.0 GeV" },
+  { tag = "nompi", ptref = 3.2, mpi = "off", label = "$p_{T0}^{\\mathrm{ref}}$ = 3.2 GeV, No MPI" },
+  { tag = "pt32",  ptref = 3.2, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 3.2 GeV" },
+  { tag = "pt34",  ptref = 3.4, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 3.4 GeV" },
+]
+
+# The two setups. abhas: his cards (pT-hat min 6 GeV, the lepton PDF off, resolved + direct). rajnoor: the best of
+# zeus/01_focus_100k (mean chi2/ndf over the twelve objects: pT-hat min 12.5 GeV 6.5, the next 13 GeV 6.6; the
+# lepton PDF on, which halves chi2/ndf and doubles the yield against off; resolved + direct).
+[quantities.setup]
+description = "Whose settings: pT-hat min, the lepton PDF and the photon process"
+fields = { pthatmin = { pythia = "PhaseSpace:pTHatMin" }, lpdf = { pythia = "PDF:lepton" }}
+fixed = "rajnoor"
+points = [
+  { tag = "abhas",   pthatmin = 6.0,  lpdf = "off", label = "Abhas   : " },
+  { tag = "rajnoor", pthatmin = 12.5, lpdf = "on",  label = "Rajnoor :" },
+]

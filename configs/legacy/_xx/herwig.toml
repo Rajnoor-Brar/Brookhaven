@@ -10,7 +10,7 @@
 serial        = 5
 name          = "herwig"
 assignment    = "PhotoProduction"
-run           = "single"
+configuration = "single"
 events        = 2_000
 threads       = 1
 
@@ -48,5 +48,5 @@ points = [
   { tag = "27x920", value = [920, 27.5], label = "27x920 GeV" },
 ]
 
-[plot]
+[plot.output]
 formats = ["png"]

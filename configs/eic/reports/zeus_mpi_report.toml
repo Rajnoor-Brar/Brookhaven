@@ -7,7 +7,7 @@ template = "zeus_validation_report"
 
 [[report.section]]
 title    = "Multiple interactions on and off"
-set      = "mpi_by_pdf"
+set      = "mpi_curves"
 pages    = ["d01-*", "d02-*"]
 columns  = 3
 optional = true

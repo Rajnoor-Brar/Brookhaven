@@ -1,0 +1,121 @@
+# plot.toml — the look every errand file of this assignment shares: backends, formats, each PDF's and
+# energy's colour, each generator's line, the legend, and the sets any generator × PDF study draws. Not a run: the
+# <study>_plot.toml files import it, and each errand file imports its study's plot file.
+# Nothing here is in a point's identity: change it and redraw (`heimdall plot <Run>`), nothing reruns.
+
+[file]
+
+[plot]
+
+[plot.output]
+formats = ["pdf", "svg"]
+
+[plot.ratio]
+show = true
+gap = 4.0  # points between the frame and the ratio's
+
+[plot.legend]
+position = "out-bottom"  # under the frames, as many columns as fit
+
+# Each PDF one colour on every page and in every run (heimdall plot … --style-sync takes it into a run's
+# plot.toml). Warm for MSTW/MSHT, purples for NNPDF 4.0, greens for HERAPDF.
+[plot.looks.pdf]
+MSTW08lo                  = "#f71b1b"
+MSHT20lo_as130            = "#02b033"
+PDF4LHC21                 = "#dcaf0e"
+NNPDF23lo                 = "#3816cd"
+MSTW08lo90cl              = "#cf1fa3"
+NNPDF23nlo                = "#af46c9"
+
+MSHT20qed_lo              = "#A65628"
+MSHT20nlo_as120           = "#f3be00"
+MSHT20nlo_as118           = "#F6A600"
+NNPDF40MClo_as01180qed    = "#875692"
+NNPDF40MCnlo_as01180qed   = "#E68FAC"
+NNPDF40MClo_as01180       = "#604E97"
+NNPDF40nnlo_hessian_pdfas = "#B3446C"
+HERAPDF20JetsNLOEig       = "#008856"
+HERAPDF20loEig            = "#8DB600"
+HERAPDF20nloEig           = "#2B3D26"
+HERAPDF20nloVar           = "#654522"
+NNPDF40lo_as01180         = "#C2B280"
+NNPDF40lopch_as01180      = "#F3C300"
+
+[plot.looks.pthatmin]                 # a colour per pT-hat min, light to dark across the scan
+pth45 = "#299158"
+pth50 = "#6aaa2b"
+pth55 = "#0347a1"
+pth60 = "#b90279"
+pth65 = "#5ac1ad"
+pth70 = "#9855ea"
+pth75 = "#39dad7"
+pth80 = "#e07700"
+pth85 = "#ea01ea"
+pth90 = "#0125c7"
+pth95 = "#15da1c"
+pth100 = "#f92121"
+pth110 = "#299158"
+pth120 = "#6aaa2b"
+pth130 = "#0347a1"
+pth140 = "#b90279"
+pth150 = "#5ac1ad"
+pth160 = "#9855ea"
+pth170 = "#39dad7"
+pth180 = "#e07700"
+pth190 = "#ea01ea"
+pth200 = "#0125c7"
+
+[plot.looks.ptref]                 # a colour per pT-hat min, light to dark across the scan
+pt24 = "#299158"
+pt26 = "#6aaa2b"
+pt28 = "#0347a1"
+pt30 = "#b90279"
+pt32 = "#5ac1ad"
+pt34 = "#9855ea"
+pt36 = "#39dad7"
+pt38 = "#e07700"
+pt40 = "#ea01ea"
+pt42 = "#0125c7"
+pt44 = "#15da1c"
+pt46 = "#f92121"
+pt48 = "#299158"
+pt50 = "#6aaa2b"
+pt55 = "#0347a1"
+pt60 = "#b90279"
+pt65 = "#5ac1ad"
+pt70 = "#9855ea"
+pt75 = "#39dad7"
+pt80 = "#e07700"
+pt85 = "#ea01ea"
+pt90 = "#0125c7"
+pt95 = "#15da1c"
+pt100 = "#f92121"
+
+[plot.looks.energies]
+18x275 = "#f813ce"
+18x130 = "#952cdb"
+10x275 = "#136de2"
+10x130 = "#02a0c7"
+9x275 = "#f82840"
+9x130 = "#e69a28"
+5x130 = "#bad812"
+5x275 = "#58c20c"
+
+# Each generator its own line on every page, the colour left to the other axis (the PDF's, the energy's).
+[plot.looks.generator]
+py8 = { line = "solid" }
+sh3 = { line = "dashed" }
+
+# ── sets: one axis on a page, the others fixed by the page ───────────────────────────────────────
+# A configuration draws those its [cfgs.<name>] plot names; a report can draw any of them for itself.
+# Every run's plot.toml also holds `totality`: the whole run, a page grid that reads well.
+
+[plot.sets.generator_curves]         # a page per PDF: the generators on it
+curves = { generator = "all" }
+
+[plot.sets.pdf_curves]               # a page per generator: its PDFs on it
+curves = { pdf = "all" }
+
+[plot.sets.together]                 # every generator's PDFs on one page: the colour the PDF's, the line the generator's
+curves = { generator = "all", pdf = "all" }
+look   = { line = "generator" }

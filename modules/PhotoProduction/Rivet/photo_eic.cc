@@ -154,7 +154,7 @@ namespace Rivet {
       _h_12->fill(charged.size());
       for (const Particle& p : charged.particles()) {
         _h_11->fill(p.pT());
-        _h_13->fill(p.eta());
+        _h_13->fill(orientation*p.eta());
       }
 
       // E_T histograms are filled with the jet's E_T, as cut. The E_T recombination scheme makes

@@ -1,0 +1,31 @@
+# zeus_validation_report.toml — zeus_report.toml, then Pythia 8 against Sherpa 3: for a Run of zeus_validation
+# (its errand file's [report] template names it). zeus_mpi_report.toml lays MPI on and off over it.
+#
+#   heimdall report eic/reports/zeus_validation_report.toml eic/zeus_validation/14_generator_pdf
+
+[report]
+template = "zeus_report"
+
+[[report.section]]
+title    = "Both generators in one pool"
+set      = "together"
+stats    = ["leaderboard", "marginals"]
+optional = true
+note     = """The totality pages each generator apart, so its numbers rank a generator's PDFs among themselves. Here \
+every point is on one page an object: the leaderboard across generators, and the marginals of the generator and \
+of the PDF, each averaged over the other."""
+
+[[report.section]]
+title    = "Pythia 8 against Sherpa 3, PDF by PDF"
+set      = "generator_curves"
+pages    = ["d01-*"]
+columns  = 3
+optional = true
+note     = "A page per PDF, both generators on it: $d\\sigma/dE_T$, $-1 < \\eta < 2.5$."
+
+[[report.section]]
+title    = "Each generator at its best PDFs"
+set      = "best_v_best"
+pages    = ["d0[1-3]-*", "d09-*"]
+optional = true
+note     = "Pythia at its best three PDFs beside Sherpa at its own: the validation's headline."

@@ -7,11 +7,9 @@
 # d04-d08 dσ/dE_T in five η ranges, all k_T jets; d09-d12 the same with anti-k_T and SISCone.
 
 [file]
-schema = 3
 import = ["plot"]
 
 [plot]
-backend = ["mpl"]
 
 [plot.data]
 file   = "rivet:ZEUS_2012_I1116258"
@@ -32,30 +30,21 @@ legend = "ZEUS 2012"
 "d12-x01-y01" = "/REF/ZEUS_2012_I1116258/d12-x01-y01"
 
 [plot.figures]
-d01 = { objects = ["d01-x01-y01"], y_range = [1e-3, 1e3] }
-d02 = { objects = ["d02-x01-y01"], y_range = [0, 1000] }
-d03 = { objects = ["d03-x01-y01"], y_range = [0, 400] }
-d04 = { objects = ["d04-x01-y01"], y_range = [1e-3, 1e3] }
-d05 = { objects = ["d05-x01-y01"], y_range = [1e-4, 1e3] }
-d06 = { objects = ["d06-x01-y01"], y_range = [1e-3, 1e3] }
-d07 = { objects = ["d07-x01-y01"], y_range = [1e-3, 1e3] }
-d08 = { objects = ["d08-x01-y01"], y_range = [1e-3, 1e3] }
-d09 = { objects = ["d09-x01-y01"], y_range = [1e-3, 1e3] }
-d10 = { objects = ["d10-x01-y01"], y_range = [1e-3, 1e3] }
-d11 = { objects = ["d11-x01-y01"], y_range = [0, 1000] }
-d12 = { objects = ["d12-x01-y01"], y_range = [0, 1000] }
+d01 = { objects = ["d01-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d02 = { objects = ["d02-x01-y01"], axes = { y = { range = [0, 1000] } } }
+d03 = { objects = ["d03-x01-y01"], axes = { y = { range = [0, 400] } } }
+d04 = { objects = ["d04-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d05 = { objects = ["d05-x01-y01"], axes = { y = { range = [0.0001, 1000.0] } } }
+d06 = { objects = ["d06-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d07 = { objects = ["d07-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d08 = { objects = ["d08-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d09 = { objects = ["d09-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d10 = { objects = ["d10-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d11 = { objects = ["d11-x01-y01"], axes = { y = { range = [0, 1000] } } }
+d12 = { objects = ["d12-x01-y01"], axes = { y = { range = [0, 1000] } } }
 
 # Over plot.toml's colours: the eight PDFs told apart on every page they share, colour-blind readers included
 # (checked with OKLab ΔE). The line is the generator's (plot.toml: Pythia solid, Sherpa dashed).
-[plot.looks.pdf]
-NNPDF23nlo                = "#E41A1C"
-PDF4LHC21                 = "#009988"
-NNPDF40nnlo_hessian_pdfas = "#FF7F00"
-NNPDF23lo                 = "#5254A3"
-MSTW08lo90cl              = "#CE6DBD"
-MSTW08lo                  = "#882255"
-MSHT20lo_as130            = "#66A61E"
-MSHT20qed_lo              = "#A65628"
 
 # ── zeus_validation: the chosen PDFs ──────────────────────────────────────────────────────────────
 # Each generator's best three PDFs (from the generator_pdf Runs' rankings), and each against the other's.
@@ -95,6 +84,49 @@ curves = { pdf = ["MSHT20qed_lo", "MSTW08lo90cl", "MSHT20lo_as130"] }
 pages  = {}
 curves = { generator = "all", pdf = ["MSHT20qed_lo", "MSTW08lo90cl", "MSHT20lo_as130"] }
 
+# ── zeus_validation: the pT-min study (cfgs.validation): generators py8, sh3 (Sherpa NLO), sh3lo (Sherpa LO) ───
+
+[plot.sets.pthatmin_py8_sh3lo]        # the pT-min scan, Pythia beside Sherpa LO
+curves = { pthatmin = "all", generator = ["py8", "sh3lo"] }
+look   = { colour = "pthatmin", line = "generator" }
+
+[plot.sets.pthatmin_py8_sh3]          # Pythia beside Sherpa NLO
+curves = { pthatmin = "all", generator = ["py8", "sh3"] }
+look   = { colour = "pthatmin", line = "generator" }
+
+[plot.sets.pthatmin_sh3lo_sh3]        # Sherpa LO beside Sherpa NLO
+curves = { pthatmin = "all", generator = ["sh3lo", "sh3"] }
+look   = { colour = "pthatmin", line = "generator" }
+
+[plot.sets.pthatmin_generators]       # all three
+curves = { pthatmin = "all", generator = "all" }
+look   = { colour = "pthatmin", line = "generator" }
+
+[plot.sets.py8_lpdf]                  # Pythia: the lepton PDF on and off
+pages  = { generator = "py8" }
+curves = { leptonpdf = "all" }
+
+[plot.sets.py8_lpdf_pthatmin]         # Pythia: the lepton PDF x pT-min
+pages  = { generator = "py8" }
+curves = { leptonpdf = "all", pthatmin = "all" }
+look   = { colour = "pthatmin", line = "leptonpdf" }
+
+[plot.sets.py8_lpdf_pdf]              # Pythia: the lepton PDF x the proton PDFs
+pages  = { generator = "py8" }
+curves = { leptonpdf = "all", pdf = "all" }
+look   = { colour = "pdf", line = "leptonpdf" }
+
+[plot.sets.sherpa_mpi_epdf]           # Sherpa LO and NLO, a page each: the allowed (electron PDF, MPI) pairs
+pages  = { generator = ["sh3lo", "sh3"] }
+curves = { electron_pdf = "all", mpi = "all" }
+look   = { colour = "electron_pdf", line = "mpi" }
+
+[plot.sets.mpi_epdf_lpdf]             # Sherpa's (electron PDF, MPI) pairs beside Pythia's lepton PDF, on one page
+curves = [
+  { generator = ["sh3lo", "sh3"], electron_pdf = "all", mpi = "all" },
+  { generator = "py8", leptonpdf = "all" },
+]
+
 # ── zeus_validation: MPI on (solid) beside off (dotted), each PDF its colour ───────────────────────
 
 [plot.looks.mpi]
@@ -109,41 +141,35 @@ curves = { pdf = ["NNPDF23nlo", "PDF4LHC21", "NNPDF40nnlo_hessian_pdfas", "NNPDF
 pages  = { generator = "sh3" }
 curves = { pdf = ["MSTW08lo90cl", "MSTW08lo", "MSHT20lo_as130", "MSHT20qed_lo"], mpi = "all" }
 
-[plot.sets.mpi_by_pdf]                # a page per generator and PDF: MPI on against off
-pages  = { generator = "all", pdf = "all" }
+[plot.sets.mpi_curves]                # a page per generator and PDF: MPI on against off
 curves = { mpi = "all" }
 
-# ── zeus_pythia: one axis a page ──────────────────────────────────────────────────────────────────
+# ── zeus_pythia: one quantity the curves, every other a page ─────────────────────────────────────
+# (the PDF's is `totality`)
 
-[plot.sets.ptref_by_pdf]              # a page per PDF: the pT0Ref scan on it
-pages  = { pdf = "all" }
+[plot.sets.ptref_curves]              # a page per PDF (x shower x lepton PDF x pT-hat min): the pT0Ref scan
 curves = { ptref = "all" }
 
-[plot.sets.ptref_by_pdf_lepton]       # a page per PDF and lepton switch pair: the pT0Ref scan on it
-pages  = { pdf = "all", qedl = "all", leptonpdf = "all" }
-curves = { ptref = "all" }
+[plot.sets.qedl_curves]               # a page per PDF x pT0Ref x lepton PDF x pT-hat min: shower on and off
+curves = { qedl = "all" }
 
-[plot.sets.pdf_by_ptref]              # a page per pT0Ref: the PDFs on it
-pages  = { ptref = "all" }
-curves = { pdf = "all" }
+[plot.sets.leptonpdf_curves]          # a page per PDF x pT0Ref x shower x pT-hat min: lepton PDF on and off
+curves = { leptonpdf = "all" }
+
+[plot.sets.pthatmin_curves]           # a page per PDF x pT0Ref x shower x lepton PDF: the pT-hat min scan
+curves = { pthatmin = "all" }
 
 [plot.sets.qed_lepton_by_pdf]         # a page per PDF: the four switch pairs (colour the lepton PDF's, line the shower's)
 pages  = { pdf = "all" }
 curves = { qedl = "all", leptonpdf = "all" }
 look   = { colour = "leptonpdf", line = "qedl" }
 
-# ── zeus_sherpa: one axis a page ──────────────────────────────────────────────────────────────────
+# ── zeus_sherpa: one quantity the curves, every other a page ─────────────────────────────────────
 
-[plot.sets.dr_by_pdf]                 # a page per PDF: the DR scan on it
-pages  = { pdf = "all" }
+[plot.sets.jet_dr_curves]             # a page per PDF (x algorithm): the DR scan on it
 curves = { jet_dr = "all" }
 
-[plot.sets.dr_by_pdf_algorithm]       # a page per PDF and algorithm: the DR scan on it
-pages  = { pdf = "all", jet_algorithm = "all" }
-curves = { jet_dr = "all" }
-
-[plot.sets.algorithm_by_pdf_dr]       # a page per PDF and DR: k_T against anti-k_T
-pages  = { pdf = "all", jet_dr = "all" }
+[plot.sets.jet_algorithm_curves]      # a page per PDF and DR: k_T against anti-k_T
 curves = { jet_algorithm = "all" }
 
 # ── the Runs of an errand together (heimdall plot eic/<errand> --across) ─────────────────────────

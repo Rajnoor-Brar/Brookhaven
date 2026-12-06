@@ -11,8 +11,9 @@
 #   sherpa_card = "photo.sherpa.yaml"
 
 [file]
-schema = 3
 
+[errand]
+library = true
 # ── the generators ─────────────────────────────────────────────────────────────────────────────────
 
 [tools.pythia]
@@ -63,15 +64,15 @@ points = [
 to     = { sherpa = "PDF_SET[1]" }
 fixed  = "MSHT20lo_as130"
 points = [
-  { tag = "NNPDF23lo",                 value = "NNPDF23_lo_as_0130_qed",     label = "NNPDF 2.3 QCD+QED LO" },
+  # { tag = "NNPDF23lo",                 value = "NNPDF23_lo_as_0130_qed",     label = "NNPDF 2.3 QCD+QED LO" },
   { tag = "MSHT20lo_as130",            value = "MSHT20lo_as130",             label = "MSHT 20 LO 130" },
   { tag = "MSTW08lo",                  value = "MSTW2008lo68cl",             label = "MSTW 2008 LO 68" },
-  { tag = "NNPDF23nlo",                value = "NNPDF23_nlo_as_0119_qed",    label = "NNPDF 2.3 QCD+QED NLO" },
-  { tag = "PDF4LHC21",                 value = "PDF4LHC21_40_pdfas",         label = "PDF4LHC21" },
-  { tag = "NNPDF40nnlo_hessian_pdfas", value = "NNPDF40_nnlo_hessian_pdfas", label = "NNPDF 4.0 NNLO Hessian pdfas" },
-  { tag = "MSTW08lo90cl",              value = "MSTW2008lo90cl",             label = "MSTW 2008 LO 90" },
-  { tag = "MSHT20nlo_as120",           value = "MSHT20nlo_as120",            label = "MSHT 20 NLO 120" },
-  { tag = "MSHT20nlo_as118",           value = "MSHT20nlo_as118",            label = "MSHT 20 NLO 118" },
+  # { tag = "NNPDF23nlo",                value = "NNPDF23_nlo_as_0119_qed",    label = "NNPDF 2.3 QCD+QED NLO" },
+  # { tag = "PDF4LHC21",                 value = "PDF4LHC21_40_pdfas",         label = "PDF4LHC21" },
+  # { tag = "NNPDF40nnlo_hessian_pdfas", value = "NNPDF40_nnlo_hessian_pdfas", label = "NNPDF 4.0 NNLO Hessian pdfas" },
+  # { tag = "MSTW08lo90cl",              value = "MSTW2008lo90cl",             label = "MSTW 2008 LO 90" },
+  # { tag = "MSHT20nlo_as120",           value = "MSHT20nlo_as120",            label = "MSHT 20 NLO 120" },
+  # { tag = "MSHT20nlo_as118",           value = "MSHT20nlo_as118",            label = "MSHT 20 NLO 118" },
   { tag = "NNPDF40MClo_as01180qed",    value = "NNPDF40MC_lo_as_01180_qed",  label = "NNPDF 4.0 MC QCD+QED LO" },
-  { tag = "NNPDF40lo_as01180",         value = "NNPDF40_lo_as_01180",        label = "NNPDF 4.0 LO" },
+  # { tag = "NNPDF40lo_as01180",         value = "NNPDF40_lo_as_01180",        label = "NNPDF 4.0 LO" },
 ]

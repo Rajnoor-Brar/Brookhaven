@@ -1,0 +1,195 @@
+# zeus_sherpa.toml — Sherpa 3 alone at HERA against ZEUS 2012: its FastjetFinder selector's DR and algorithm,
+# across proton PDFs.
+#
+#   heimdall run eic/zeus_sherpa                         DR x algorithm x PDFs
+#   heimdall report eic/reports/zeus_report.toml <Run>           its report (zeus_report.toml)
+#
+# The beams, every quantity, Rivet and cards are zeus.toml's; the look and sets zeus_plot.toml's.
+
+[file]
+import = ["zeus", "zeus_plot"]
+
+[file.vars]
+pythia_card = "zeus.cmnd"
+sherpa_card = "zeus.yaml"
+
+[errand]
+name        = "zeus_sherpa"
+assignment  = "eic"
+configuration = "sherpa_narrow"
+events      = 1_000_000              # as Run 01
+serial      = 2
+threads     = 1
+parallelism = 3
+chain       = [["@generator", "rivet"], "yd2rt"]
+draw        = ["totality"]
+
+[tools.sherpa_lo]
+uses        = "sherpa"
+card        = "zeus_LO.yaml"
+output      = "events.hepmc"
+stall_after = 5200
+
+# The quantities are zeus.toml's: pdf, replica, jet_dr, jet_algorithm, jet_ptmin, overweight; mpi and electron_pdf are
+# compounds, defined below.
+# A configuration lists the points it varies and fixes the Sherpa quantities it does not, to zeus.yaml's own
+# (SaS 2M, no MPI, anti-k_T, overweight 10, PTMin 6 GeV).
+
+# ── compound quantities (zeus.toml: Heimdall expands a compound only in the file that defines it) ───
+
+# Multiple interactions on or off (as zeus_validation.toml's), each generator by its own switch: Pythia's PartonLevel:MPI, Sherpa's
+# multiple-interaction handler (Amisic, or None). A point has one generator and reads its field alone, so
+# on/off is one axis. Not fixed: left out of a configuration, the card's own stands (Pythia on, Sherpa None).
+[quantities.mpi]
+fields = { py8 = { pythia = "PartonLevel:MPI" }, sherpa = { sherpa = "MI_HANDLER" } }
+points = [
+  { tag = "nompi", py8 = "off", sherpa = "None",   label = "no MPI" },
+  { tag = "mpi",   py8 = "on",  sherpa = "Amisic", label = "MPI" },
+]
+
+[quantities.electron_pdf]
+description = "Sherpa's electron (resolved photon) PDF: its library and set, for the hard process and MPI"
+points = [
+  { tag = "SAS2M",  library = "SASGSherpa", set = "SAS2M",  mpi_library = "SASGSherpa", mpi_set = "SAS2M",  label = "SaS 2M" },
+  { tag = "CJKLLO", library = "CJKSherpa",  set = "CJKLLO", mpi_library = "CJKSherpa",  mpi_set = "CJKLLO", label = "CJK LO" },
+]
+[quantities.electron_pdf.fields]
+library     = { sherpa = "PDF_LIBRARY[0]" }
+set         = { sherpa = "PDF_SET[0]" }
+mpi_library = { sherpa = "MPI_PDF_LIBRARY[0]" }
+mpi_set     = { sherpa = "MPI_PDF_SET[0]" }
+
+[plot.sets.mpi_epdf_curves]
+curves = { electron_pdf = "all", mpi = "all" }
+
+[plot.sets.jet_ptmin_curves]
+curves = { jet_ptmin = "all" }
+
+
+# ── configurations: Sherpa 3 every one ─────────────────────────────────────────────────────────────
+[cfgs.sherpa_narrow]
+  # { points = [{ mpi = "nompi" }, { mpi = "mpi" }] },{ pdf = "NNPDF23lo" },
+  # { points = [{ electron_pdf = "SAS2M" }, { electron_pdf = "CJKLLO" }] },
+points      = { pdf = ["MSHT20lo_as130", "MSTW08lo"], jet_ptmin = ["pt06", "pt10", "pt14"] }
+fixed = { generator = "sh3", jet_algorithm = "antikt", overweight = "ow10", pdf = "MSHT20lo_as130", jet_dr = "dr04",  electron_pdf = "SAS2M", mpi = "mpi" }
+draw = ["totality", "mpi_epdf_curves", "pdf_curves", "jet_ptmin_curves"]
+
+[cfgs.sherpa_lo_narrow]
+name        = "sherpa_LO"
+  # { points = [{ mpi = "nompi" }, { mpi = "mpi" }] }, { pdf = "NNPDF23lo" },
+points      = { pdf = ["MSHT20lo_as130", "MSTW08lo"], electron_pdf = ["SAS2M", "CJKLLO"], jet_ptmin = ["pt06", "pt05", "pt04"] }
+fixed = { generator = "sh3", jet_algorithm = "antikt", overweight = "ow10", jet_dr = "dr04", mpi = "mpi" }
+draw = ["totality", "mpi_epdf_curves", "pdf_curves", "jet_ptmin_curves"]
+
+[cfgs.sherpa_pdfs_dr_mpi]
+title       = "Sherpa 3: electron and proton PDFs x DR x MPI (unpaired)"
+description = "Sherpa 3: electron PDFs x proton PDFs x FastjetFinder DR x MPI on and off at HERA, against ZEUS 2012; the full grid, CJK LO with MPI included"
+points      = { electron_pdf = ["SAS2M", "CJKLLO"], pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], jet_dr = ["dr04", "dr08", "dr02", "dr16"], mpi = ["nompi", "mpi"] }
+fixed       = { generator = "sh3", jet_algorithm = "antikt", overweight = "ow10", jet_ptmin = "pt06" }
+
+[cfgs.sherpa_pdf_dr_empi]
+title       = "Sherpa 3: electron and proton PDFs x DR x MPI"
+description = "Sherpa 3: electron PDFs x proton PDFs x FastjetFinder DR x MPI at HERA, against ZEUS 2012; CJK LO is not run with MPI: the electron PDF and the MPI handler move as listed pairs (CJK LO, no MPI), (SaS 2M, no MPI), (SaS 2M, MPI)"
+points      = [
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", jet_dr = "dr04" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", jet_dr = "dr08" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", jet_dr = "dr02" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", jet_dr = "dr16" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", jet_dr = "dr04" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", jet_dr = "dr08" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", jet_dr = "dr02" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", jet_dr = "dr16" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", jet_dr = "dr04" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", jet_dr = "dr08" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", jet_dr = "dr02" },
+  { electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", jet_dr = "dr16" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", jet_dr = "dr04" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", jet_dr = "dr08" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", jet_dr = "dr02" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", jet_dr = "dr16" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", jet_dr = "dr04" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", jet_dr = "dr08" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", jet_dr = "dr02" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", jet_dr = "dr16" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", jet_dr = "dr04" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", jet_dr = "dr08" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", jet_dr = "dr02" },
+  { electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", jet_dr = "dr16" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", jet_dr = "dr04" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", jet_dr = "dr08" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", jet_dr = "dr02" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", jet_dr = "dr16" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", jet_dr = "dr04" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", jet_dr = "dr08" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", jet_dr = "dr02" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", jet_dr = "dr16" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", jet_dr = "dr04" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", jet_dr = "dr08" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", jet_dr = "dr02" },
+  { electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", jet_dr = "dr16" },
+]
+fixed       = { generator = "sh3", jet_algorithm = "antikt", overweight = "ow10", jet_ptmin = "pt06" }
+
+[cfgs.sherpa_pdf_dr]
+title       = "Sherpa 3: FastjetFinder DR across PDFs"
+description = "Sherpa 3: proton PDFs x FastjetFinder DR at HERA, against ZEUS 2012 : Partially Weighted Events"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], jet_dr = ["dr04", "dr08", "dr02", "dr16"] }
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", jet_algorithm = "antikt", overweight = "ow10", jet_ptmin = "pt06" }
+draw        = ["totality", "jet_dr_curves"]
+
+[cfgs.sherpa_pdf_dr_alg]
+title       = "Sherpa 3: FastjetFinder DR and algorithm across PDFs"
+description = "Sherpa 3: proton PDFs x FastjetFinder DR x its algorithm at HERA, against ZEUS 2012"
+points      = { jet_dr = ["dr04", "dr08", "dr02", "dr16"], jet_algorithm = ["antikt", "kt"], pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"] }
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", overweight = "ow10", jet_ptmin = "pt06" }
+draw        = ["totality", "jet_dr_curves", "jet_algorithm_curves"]
+
+[cfgs.sherpa_jet_algorithm]
+title       = "Sherpa 3: k_T against anti-k_T"
+description = "Sherpa 3: FastjetFinder's k_T and anti-k_T at HERA, against ZEUS 2012"
+points      = { jet_algorithm = ["antikt", "kt"] }
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", overweight = "ow10", jet_ptmin = "pt06" }
+
+[cfgs.sherpa_electron_pdf]
+title       = "Sherpa 3: CJK against SaS electron PDFs"
+description = "Sherpa 3: the electron's photon PDF, CJK LO and SaS 2M, at HERA, against ZEUS 2012"
+points      = { electron_pdf = ["SAS2M", "CJKLLO"] }
+fixed       = { generator = "sh3", mpi = "nompi", jet_algorithm = "antikt", overweight = "ow10", jet_ptmin = "pt06" }
+
+[cfgs.sherpa_pdf_dr_overweight_mpi]
+title       = "Sherpa 3: OVERWEIGHT_THRESHOLD x DR x MPI across PDFs"
+description = "Sherpa 3: proton PDFs x FastjetFinder DR x OVERWEIGHT_THRESHOLD (7, 10, 15, 20) x MPI at HERA, against ZEUS 2012"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], jet_dr = ["dr04", "dr08", "dr02", "dr16"], overweight = ["ow07", "ow10", "ow15", "ow20"], mpi = ["nompi", "mpi"] }
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", jet_algorithm = "antikt", jet_ptmin = "pt06" }
+
+[cfgs.sherpa_pdf_dr_ptmin_epdf_mpi]
+title       = "Sherpa 3: proton PDFs x DR x PTMin x electron PDF x MPI"
+description = "Sherpa 3: proton PDFs x FastjetFinder DR x PTMin x electron PDF x MPI"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], jet_dr = ["dr04", "dr08", "dr02", "dr16"], jet_ptmin = ["pt06", "pt10", "pt14", "pt16", "pt24"], electron_pdf = ["SAS2M", "CJKLLO"], mpi = ["nompi", "mpi"] }
+fixed       = { generator = "sh3", jet_algorithm = "antikt", overweight = "ow10" }
+
+[cfgs.sherpa_electron_epdf_mpi_ptmin]
+title       = "Sherpa 3: PTMin x electron PDFs x MPI"
+description = "Sherpa 3: FastjetFinder PTMin x the electron's photon PDF (CJK LO, SaS 2M) x MPI, at HERA, against ZEUS 2012"
+points      = { jet_ptmin = ["pt06", "pt10", "pt14", "pt16", "pt24"], electron_pdf = ["SAS2M", "CJKLLO"], mpi = ["nompi", "mpi"] }
+fixed       = { generator = "sh3", jet_algorithm = "antikt", overweight = "ow10", pdf = "MSTW08lo", jet_dr = "dr04" }
+
+[cfgs.sherpa_single]
+title       = "Sherpa 3: MSHT20 LO, DR 0.4, no MPI, PTMin 6 GeV"
+description = "Sherpa 3 at one point: MSHT20 LO, FastjetFinder DR 0.4, PTMin 6 GeV, no MPI, at HERA, against ZEUS 2012"
+points      = []
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", jet_algorithm = "antikt", overweight = "ow10", jet_ptmin = "pt06", pdf = "MSHT20lo_as130", jet_dr = "dr04" }
+
+[cfgs.sherpa_pdfs_replica]
+library = false
+title       = "Sherpa 3: proton PDFs, one curve per seed"
+description = "Sherpa 3 at HERA across proton PDFs, each under five seeds, drawn separately (no combine); every other quantity fixed"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], replica = ["s1", "s2", "s3", "s4", "s5"] }
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", jet_algorithm = "antikt", overweight = "ow10", jet_ptmin = "pt06", jet_dr = "dr04" }
+draw        = ["replica_curves"]
+
+[plot.sets.replica_curves]            # a page per PDF, a curve per seed
+curves = { replica = "all" }
+
+[report]
+template = "eic/reports/zeus_report"

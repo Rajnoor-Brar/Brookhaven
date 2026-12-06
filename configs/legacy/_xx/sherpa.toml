@@ -12,7 +12,7 @@
 serial        = 4
 name          = "sherpa"
 assignment    = "PhotoProduction"
-run           = "single"
+configuration = "single"
 events        = 5_000
 threads       = 1                   # Sherpa runs one process per point
 chain         = [["sherpa", "rivet"], "yd2rt"]   # every configuration's, unless it says its own
@@ -23,7 +23,7 @@ description = "One point at 18x275 e+p, LO, no MPI (the card's Amisic note)"
 [cfgs.pdf]
 serial      = 1
 description = "Proton-PDF comparison at 18x275"
-vary        = ["pdf"]
+points      = "pdf"
 
 [tools.sherpa]
 card        = "photo_ep.sherpa.yaml"
@@ -59,6 +59,8 @@ points = [
   { tag = "MSTW08lo", value = "MSTW2008lo68cl", label = "MSTW 2008 LO" },
 ]
 
-[plot]
+[plot.output]
 formats = ["png"]
-ratio   = true
+
+[plot.ratio]
+show = true

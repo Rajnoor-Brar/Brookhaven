@@ -1,0 +1,16 @@
+[file]
+import = ["cm_quantities", "py_quantities", "py_cfgs", "plot"]
+
+[file.vars]
+pythia_card = "py_zeus.cmnd"
+
+[errand]
+name = "pythia"
+assignment = "zeus"
+configuration = "focus_100k"
+# events = 1_000_000
+threads = 1
+parallelism=24
+serial = 1
+library = true
+chain = [["pythia", "rivet"], "yd2rt"]

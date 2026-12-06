@@ -5,13 +5,19 @@ TAGS:
   SDIS: 1.0
   LGEN: BlackHat
 
-MI_HANDLER: None
+MI_HANDLER: Amisic
 
-PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
-PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed,]
+PDF_LIBRARY: [SASGSherpa, LHAPDFSherpa]
+PDF_SET: [SAS2M, NNPDF23_lo_as_0130_qed]
 
-MPI_PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
-MPI_PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed]
+MPI_PDF_LIBRARY:  [SASGSherpa, LHAPDFSherpa]
+MPI_PDF_SET: [SAS2M, NNPDF23_lo_as_0130_qed]
+
+# PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
+# PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed]
+
+# MPI_PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
+# MPI_PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed]
 
 SHOWER:
   KIN_SCHEME: 1
@@ -29,18 +35,6 @@ SCALE_VARIATIONS:
 - [4.0,  4.0]
 
 PROCESSES:
-  # - -11 93 -> -11 93 93{4}:
-  #     Order: {QCD: 0, EW: 2}
-  #     Max_N_Quarks: 6
-  #     Loop_Generator: $(LGEN)
-  #     2->2-3:
-  #       NLO_Mode: MC@NLO
-  #       NLO_Order: {QCD: 1, EW: 0}
-  #       ME_Generator: Amegic
-  #       RS_ME_Generator: Comix
-  #     2->3:
-  #       PSI_ItMin: 25000
-  #       Integration_Error: 0.03
   - 93 93 -> 93 93:
       Order: {QCD: 2, EW: 0}
       NLO_Order: {QCD: 1, EW: 0}
@@ -62,12 +56,11 @@ ME_GENERATORS:
 
 SELECTORS:
   - FastjetFinder:
-      Algorithm: antiktd
-      N: 2
+      Algorithm: antikt
+      N: 1
       PTMin: 6.0
-      # R: 1.0
-      # Exp: 1
-      DR:    0.8
+      DR:    0.4
   # - [Q2, -11, -11, 4, 1e12]
 
 EVENT_GENERATION_MODE: Weighted
+OVERWEIGHT_THRESHOLD: 10

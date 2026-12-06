@@ -1,0 +1,57 @@
+[file]
+
+[cfgs.test_pdf]
+title = "Sherpa 3: proton PDFs"
+description = "Proton PDF scan for HERA photoproduction against ZEUS 2012"
+points = "pdf"
+events = [10_000, 100_000, 1_000_000]
+
+[plot.curves]
+palette = "distinct"
+
+# Proton PDF × electron PDF, each curve four seed replicas merged (combine): 4 × 250k = 1M events a curve.
+# A replica changes only Sherpa's seed; the seeds follow from the setup (seed = "identity"), so a replica made
+# before comes from the library, and adding s5, s6, … runs only the new ones.
+[cfgs.seed_pdf]
+title       = "Sherpa 3: proton × electron PDFs, seeds merged"
+description = "Proton and electron (resolved photon) PDFs for HERA photoproduction against ZEUS 2012, each curve four seeds merged"
+points      = { pdf = "all", epdf = "all", replica = "all" }
+combine     = ["replica"]
+events      = [100_000, 1_000_000]                 # per replica
+
+[quantities.replica]
+description = "Seed replicas: the same physics, each its own seed"
+to = { "sherpa/seed" = true }
+points = [
+  { tag = "s1", value = 8468604, label = "seed 1" },
+  { tag = "s2", value = 1231661, label = "seed 2" },
+  { tag = "s3", value = 4907466, label = "seed 3" },
+  { tag = "s4", value = 4268521, label = "seed 4" },
+  { tag = "s5", value = 6600850, label = "seed 5" },
+  { tag = "s6", value = 9770532, label = "seed 6" },
+  { tag = "s7", value = 2996563, label = "seed 7" },
+  { tag = "s8", value = 9381941, label = "seed 8" },
+  { tag = "s9", value = 8569080, label = "seed 9" },
+  { tag = "s10", value = 3772649, label = "seed 10" },
+  # { tag = "s11", value = 1595007, label = "seed 11" },
+  # { tag = "s12", value = 85656601, label = "seed 12" },
+  # { tag = "s13", value = 6122972, label = "seed 13" },
+  # { tag = "s14", value = 99683613, label = "seed 14" },
+  # { tag = "s15", value = 60414129, label = "seed 15" },
+  # { tag = "s16", value = 2786751, label = "seed 16" },
+]
+
+# The electron's (resolved photon's) PDF, beam A: PDF_SET[0], for the hard process and MPI (the card's MI_HANDLER is
+# Amisic). CJK LO was not run with MPI in configs/eic2/zeus_sherpa.toml; if its points fail, pair it with MI_HANDLER: None.
+[quantities.epdf]
+description = "Sherpa's electron (resolved photon) PDF: its library and set, for the hard process and MPI"
+points = [
+  { tag = "None"  , library = "None", set = "None", mpi_library = "None", mpi_set = "None", label = "No ePDF"},
+  { tag = "SAS2M",  library = "SASGSherpa", set = "SAS2M",  mpi_library = "SASGSherpa", mpi_set = "SAS2M",  label = "SaS 2M" },
+  # { tag = "CJKLLO", library = "CJKSherpa",  set = "CJKLLO", mpi_library = "CJKSherpa",  mpi_set = "CJKLLO", label = "CJK LO" },
+]
+[quantities.epdf.fields]
+library     = { sherpa = "PDF_LIBRARY[0]" }
+set         = { sherpa = "PDF_SET[0]" }
+mpi_library = { sherpa = "MPI_PDF_LIBRARY[0]" }
+mpi_set     = { sherpa = "MPI_PDF_SET[0]" }

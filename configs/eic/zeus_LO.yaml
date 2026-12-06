@@ -1,0 +1,69 @@
+BEAM_POLARIZATIONS: [0.0, 0.0]
+
+TAGS:
+#   QCUT: 5
+#   SDIS: 1.0
+  LGEN: BlackHat
+
+MI_HANDLER: None
+
+PDF_LIBRARY: [SASGSherpa, LHAPDFSherpa]
+PDF_SET: [SAS2M, NNPDF23_lo_as_0130_qed]
+
+MPI_PDF_LIBRARY:  [SASGSherpa, LHAPDFSherpa]
+MPI_PDF_SET: [SAS2M, NNPDF23_lo_as_0130_qed]
+
+# PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
+# PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed]
+
+# MPI_PDF_LIBRARY: [CJKSherpa, LHAPDFSherpa]
+# MPI_PDF_SET: [CJKLLO, NNPDF23_lo_as_0130_qed]
+
+SHOWER:
+  KIN_SCHEME: 1
+
+HARD_DECAYS:
+  Enabled: true
+
+AMISIC:
+  PT_0(ref): 3.2
+
+MEPS: 
+  CORE_SCALE: VAR{0.25*H_T2}
+
+SCALE_VARIATIONS: 4.0*
+
+PROCESSES:
+  - 93 93 -> 93 93:
+      Order: {QCD: 2, EW: 0}
+      ME_Generator: Amegic
+      CKKW: 5.0
+      # Loop_Generator: $(LGEN)
+      # RS_ME_Generator: Comix
+  - 22 93 -> 93 93{2}:
+      Order: {QCD: 0, EW: 0}
+      CKKW: 20
+      2->2-3:
+        ME_Generator: Comix
+
+BEAM_SPECTRA: [EPA, Monochromatic]
+EPA:
+  Q2Max: 1.0
+  
+NLO_Model: None
+
+ME_GENERATORS:
+  - Comix
+  - Amegic
+  - $(LGEN)
+
+SELECTORS:
+  # - FastjetFinder:
+  #     Algorithm: kt
+  #     N: 1
+  #     PTMin: 13.0
+  #     DR:    0.4
+  # - [Q2, -11, -11, 0, 1]
+
+EVENT_GENERATION_MODE: Weighted
+OVERWEIGHT_THRESHOLD: 10

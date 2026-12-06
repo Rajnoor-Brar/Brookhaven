@@ -1,4 +1,4 @@
-BEAM_POLARIZATIONS: [0.0, 0.0]
+POLARIZATION: [0.0, 0.0]
 
 TAGS:
   QCUT: 5
@@ -51,12 +51,13 @@ ME_GENERATORS:
 SELECTORS:
   - FastjetFinder:
       Algorithm: kt
-      N: 2
+      N: 1
       PTMin: 6.0
-      DR:    0.8
+      DR:    0.4
   # - [Q2, -11, -11, 4, 1e12]
 
 EVENT_GENERATION_MODE: Weighted
+OVERWEIGHT_THRESHOLD: 10
 
 # DIFFERS: weighted events (Pythia's are unweighted); Rivet takes either. legacy's choice, kept.
 # EVENT_GENERATION_MODE: Weighted

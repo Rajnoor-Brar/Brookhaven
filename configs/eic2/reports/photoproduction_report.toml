@@ -1,0 +1,66 @@
+# photoproduction_report.toml — the EIC photoproduction study's report: one recipe for every Run of
+# photoproduction.toml (its [report] template names it, so a job writes it beside the Run's plot.toml).
+# A section whose set a Run cannot draw (an axis it does not vary) is left out, and said.
+# Every key: Heimdall's docs/reference/settings/report.md.
+#
+#   heimdall report eic/reports/photoproduction_report.toml eic/photoproduction/01_energies
+#   heimdall report eic/reports/photoproduction_report.toml <Run> --list     what it would hold; nothing written
+#
+# It shows only what every Run of the errand has (the beam settings); an axis only some configurations vary has a
+# recipe of its own that lays its sections over this one:
+#
+#   photoproduction_pdf_report.toml            the proton's PDF   (pythia_pdfs_energies, pdf, polarisation_energies_pdf)
+#   photoproduction_polarisation_report.toml   the polarisation   (polarisation_energies, polarisation_energies_pdf)
+#   photoproduction_generators_report.toml     Pythia vs Sherpa   (generators, generator_energies)
+#
+# photo_eic has no data: every number is against a page's first curve, so the numbers say how far the
+# curves are apart, not which is right. The marginals still say which axis moves the spectra most.
+
+[report]
+title    = "EIC photoproduction: {title}"
+subtitle = "$e^{-}p$ at the EIC's beam settings, inclusive jets ($E_T$ > 6 GeV) · {errand}, {configuration}"
+columns  = 2
+contents = true
+
+[[report.section]]
+title = "What was run"
+tools = ["*"]
+hide  = ["Random:seed", "RANDOM_SEED", "*SEED*"]
+note  = """Each tool's card as every point read it, then what varied from point to point. Sherpa runs the \
+resolved part alone, with no multiple interactions (photo.sherpa.yaml's DIFFERS notes)."""
+
+# ── the numbers: against each page's first curve ──────────────────────────────────────────────────
+
+[[report.section]]
+title = "Leaderboard"
+stats = ["leaderboard"]
+note  = """With no data, each point against its page's first curve: a spread, not an accuracy. Read it for which \
+points sit apart from the rest."""
+
+[[report.section]]
+title = "One axis at a time"
+stats = ["marginals"]
+note  = """For each quantity the Run varies, the distance of the points having each value, the other axes averaged \
+over: which axis moves the spectra most (the beam settings by construction, the PDFs and polarisation far less)."""
+
+[[report.section]]
+title    = "Shape and normalisation"
+stats    = ["category:normalisation", "category:accuracy"]
+optional = true
+note     = "Whether two curves differ by a factor (the cross section) or in shape."
+
+# ── one axis at a time ────────────────────────────────────────────────────────────────────────────
+
+[[report.section]]
+title    = "The beam settings, generator by generator"
+set      = "energies_curves"
+pages    = ["*"]
+optional = true
+note     = "A page per generator, the eight beam settings on it."
+
+# ── everything ────────────────────────────────────────────────────────────────────────────────────
+
+[[report.section]]
+title = "Every point"
+pages = ["*"]
+note  = "The whole Run on each object (the totality set)."

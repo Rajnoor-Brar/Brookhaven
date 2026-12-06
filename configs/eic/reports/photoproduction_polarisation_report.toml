@@ -7,7 +7,7 @@ template = "photoproduction_report"
 
 [[report.section]]
 title    = "The electron's polarisation"
-set      = "polarisation_by_energies"
+set      = "polarisation_curves"
 pages    = ["*"]
 optional = true
 note     = "Sherpa's alone: a page per beam setting (and PDF), unpolarised and 65, 70, 75 % on it."

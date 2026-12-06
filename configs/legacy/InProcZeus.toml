@@ -32,7 +32,7 @@ import = [{ from = "zeus_validation", only = ["static", "quantities", "tools", "
 serial        = 3             # zeus_validation's is 2: the same run folder, these beside its own
 name          = "zeus"
 assignment    = "PhotoProduction"
-run           = "default"
+configuration = "default"
 sweep_runs    = ["default3", "default4"]
 seed = "random"
 events        = 1_000_000

@@ -1,0 +1,34 @@
+Main:numberOfEvents = 1000000
+Main:timesAllowErrors = 40
+Random:setSeed = on
+Random:seed = 0
+
+Beams:frametype = 2
+Beams:idA = 2212
+Beams:eA = 920.0
+Beams:idB = -11
+Beams:eB = 27.5
+PDF:lepton2gamma = on
+Photon:ProcessType = 0
+Photon:Q2max = 2.0
+HardQCD:all = on
+PhotonParton:all = on
+PhaseSpace:pThatMin = 4.
+MultipartonInteractions:pT0Ref = 3.0
+
+Diffraction:doHard = on
+Diffraction:sampleType = 1
+Diffraction:hardDiffSide = 2
+SigmaDiffractive:PomFlux = 7
+PDF:PomSet = 6
+
+Init:showChangedSettings = on
+Init:showChangedParticleData = on
+Init:showMultipartonInteractions = on
+Next:numberShowInfo = 1
+Next:numberShowProcess = 1
+Next:numberShowEvent = 1
+Next:showScaleAndVertex = off
+
+TimeShower:QEDshowerByL = off
+PDF:lepton = off

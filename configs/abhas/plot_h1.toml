@@ -1,0 +1,124 @@
+[file]
+
+# Q^2 < 2 GeV^2: the DIS objects (d04-d11) and the PHO/DIS ratios (d20-d23) stay empty, so only the photoproduction
+# objects d12-d19 are drawn (as the EIC diffraction run).
+
+[plot]
+objects = [
+  "/H1_2015_I1343110/d12-x01-y01", "/H1_2015_I1343110/d13-x01-y01", "/H1_2015_I1343110/d14-x01-y01",
+  "/H1_2015_I1343110/d15-x01-y01", "/H1_2015_I1343110/d16-x01-y01", "/H1_2015_I1343110/d17-x01-y01",
+  "/H1_2015_I1343110/d18-x01-y01", "/H1_2015_I1343110/d19-x01-y01",
+]
+
+[plot.output]
+formats = ["pdf", "svg"]
+
+[plot.ratio]
+show   = true
+gap    = 4.0
+range  = [0.0, 2.2]
+limits = [0.0, 2.2]                    # the pad is 0 to 2.2, not widened to the ratios drawn
+
+[plot.legend]
+position = "out-bottom"
+
+[plot.data]
+file   = "rivet:H1_2015_I1343110"
+legend = "H1 2015"
+
+[plot.data.map]
+"d12-x01-y01" = "/REF/H1_2015_I1343110/d12-x01-y01"
+"d13-x01-y01" = "/REF/H1_2015_I1343110/d13-x01-y01"
+"d14-x01-y01" = "/REF/H1_2015_I1343110/d14-x01-y01"
+"d15-x01-y01" = "/REF/H1_2015_I1343110/d15-x01-y01"
+"d16-x01-y01" = "/REF/H1_2015_I1343110/d16-x01-y01"
+"d17-x01-y01" = "/REF/H1_2015_I1343110/d17-x01-y01"
+"d18-x01-y01" = "/REF/H1_2015_I1343110/d18-x01-y01"
+"d19-x01-y01" = "/REF/H1_2015_I1343110/d19-x01-y01"
+
+[plot.figures]
+d12 = { objects = ["d12-x01-y01"] }
+d13 = { objects = ["d13-x01-y01"] }
+d14 = { objects = ["d14-x01-y01"] }
+d15 = { objects = ["d15-x01-y01"] }
+d16 = { objects = ["d16-x01-y01"], axes = { y = { range = [0.001, 100.0] } } }
+d17 = { objects = ["d17-x01-y01"] }
+d18 = { objects = ["d18-x01-y01"] }
+d19 = { objects = ["d19-x01-y01"] }
+
+# rivet-mkhtml's palette, and the PDFs in its first three colours: NNPDF 2.3 LO red, NNPDF 2.3 NLO blue, PDF4LHC21
+# green; NNPDF 4.0 LO (ours only) purple.
+[plot.curves]
+palette = "mkhtml"
+
+[plot.looks.pdf]
+NNPDF23lo         = "#EE3311"
+NNPDF23nlo        = "#3366FF"
+PDF4LHC21         = "#109618"
+NNPDF40lo_as01180 = "#990099"
+
+# 3.2 GeV w/o MPI red, 3.2 GeV w/ MPI blue, 3.4 GeV green (Abhas's three curves); the rest as they fall.
+[plot.looks.ptref]
+pt32off = "#EE3311"
+pt32    = "#3366FF"
+pt34    = "#109618"
+pt30    = "#f39c12"
+pt30off = "#7f7f7f"
+pt34off = "#a0522d"
+pt36    = "#f39c12"
+pt37    = "#8e44ad"
+pt38    = "#17becf"
+
+# Abhas's setup dashed, ours solid.
+[plot.looks.setup]
+abhas   = { line = "dashed" }
+rajnoor = { line = "solid" }
+
+# Abhas: the PDFs at pT0Ref 3.0, then 3.2 GeV with MPI on; 3.2 w/ MPI, 3.2 w/o MPI and 3.4 GeV at NNPDF 2.3 NLO, then at PDF4LHC21.
+[plot.sets.pdf_pt30_mpion]
+where  = { ptref = "pt30" }
+curves = { pdf = "all" }
+look   = { colour = "pdf" }
+
+[plot.sets.pdf_pt32_mpion]
+where  = { ptref = "pt32" }
+curves = { pdf = "all" }
+look   = { colour = "pdf" }
+
+[plot.sets.ptref_nnpdf23nlo]
+where  = { pdf = "NNPDF23nlo" }
+curves = { ptref = ["pt32off", "pt32", "pt34"] }
+look   = { colour = "ptref" }
+
+[plot.sets.ptref_pdf4lhc21]
+where  = { pdf = "PDF4LHC21" }
+curves = { ptref = ["pt32off", "pt32", "pt34"] }
+look   = { colour = "ptref" }
+
+# Ours: the PDFs at pT0Ref 3.7 GeV; the pT0Ref scan on a page per PDF.
+[plot.sets.pdf_curves]
+where  = { ptref = "pt37" }
+curves = { pdf = "all" }
+look   = { colour = "pdf" }
+
+[plot.sets.ptref_curves]
+pages  = { pdf = "all" }
+curves = { ptref = "all" }
+look   = { colour = "ptref" }
+
+# Versus: the two PDFs (colour) of Abhas's setup at pT0Ref 3.0, then 3.2 GeV (dashed) against ours at 3.7 GeV (solid).
+[plot.sets.vs_pt30]
+pages  = "none"
+curves = [
+  { setup = "abhas",   ptmin = "pth40", ptref = "pt30", pdf = { tags = ["NNPDF23lo", "NNPDF23nlo"], colours = ["#EE3311", "#3366FF"] } },
+  { setup = "rajnoor", ptmin = "pth35", ptref = "pt37", pdf = { tags = ["NNPDF23lo", "NNPDF23nlo"], colours = ["#109618", "#FF9900"] } },
+]
+look   = { line = "setup" }
+
+[plot.sets.vs_pt32]
+pages  = "none"
+curves = [
+  { setup = "abhas",   ptmin = "pth40", ptref = "pt32", pdf = { tags = ["NNPDF23lo", "NNPDF23nlo"], colours = ["#EE3311", "#3366FF"] } },
+  { setup = "rajnoor", ptmin = "pth35", ptref = "pt37", pdf = { tags = ["NNPDF23lo", "NNPDF23nlo"], colours = ["#109618", "#FF9900"] } },
+]
+look   = { line = "setup" }

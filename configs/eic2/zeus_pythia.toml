@@ -1,0 +1,108 @@
+# zeus_pythia.toml — Pythia 8 alone at HERA against ZEUS 2012: its MPI reference scale, and the lepton's QED
+# shower and PDF, across proton PDFs.
+#
+#   heimdall run eic/zeus_pythia                         the pT0Ref scan, 2.4 to 4.0 GeV, x PDFs
+#   heimdall run eic/zeus_pythia pythia_qed_lepton       the lepton switches x PDFs
+#   heimdall report eic/reports/zeus_report.toml <Run>           its report (zeus_report.toml)
+#
+# The beams, every quantity, Rivet and cards are zeus.toml's; the look and sets zeus_plot.toml's.
+
+[file]
+import = ["zeus", "zeus_plot"]
+
+[errand]
+name        = "zeus_pythia"
+assignment  = "eic"
+configuration = "sl_sweep"
+serial      = 3
+events      = 10_000_000               # as Runs 01
+threads     = 1
+parallelism = 15
+library = true
+chain       = [["@generator", "rivet"], "yd2rt"]
+draw        = ["totality"]
+
+# The quantities are zeus.toml's: pdf, ptref, qedl, leptonpdf, pthatmin, replica. A configuration lists the points it
+# varies and fixes the Pythia quantities it does not (ptref 4.0 and pthatmin 6.0 GeV; the lepton's switches are the
+# card's unless it says).
+
+# ── configurations: Pythia 8 every one ─────────────────────────────────────────────────────────────
+[cfgs.sl_sweep]
+name = "zeus_py_selected"
+fixed = { generator = "py8", ptref = "pt32", qedl = "qedLoff", leptonpdf = "lpdfon" }
+points = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo", "PDF4LHC21", "NNPDF23nlo", "NNPDF40lo_as01180", "NNPDF40MCnlo_as01180qed", "NNPDF40MClo_as01180qed"], pthatmin = ["pth60", "pth120", "pth130", "pth160", "pth170"] }
+
+[cfgs.pdf]
+title       = "Pythia 8 across proton PDFs"
+description = "The proton's PDF, Pythia 8 at HERA, compared with ZEUS 2012"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"] }
+fixed       = { generator = "py8", ptref = "pt40", pthatmin = "pth60" }
+
+[cfgs.pdf_ptref]
+title       = "Pythia 8: the MPI pT0Ref scan across PDFs"
+description = "Pythia 8: the MPI pT0Ref scan from 3.2 to 10 GeV x proton PDFs at HERA, against ZEUS 2012"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], ptref = ["pt32", "pt40", "pt60", "pt80", "pt100"] }
+fixed       = { generator = "py8", pthatmin = "pth60" }
+draw        = ["totality", "ptref_curves", "pdf_curves"]
+
+[cfgs.pythia_qed_lepton]
+title       = "Pythia 8: the lepton's QED shower and PDF"
+description = "Pythia 8 at HERA: proton PDFs x the lepton's QED shower x the lepton PDF, on and off, against ZEUS 2012"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], qedl = ["qedLon", "qedLoff"], leptonpdf = ["lpdfon", "lpdfoff"] }
+fixed       = { generator = "py8", ptref = "pt40", pthatmin = "pth60" }
+draw        = ["totality", "qed_lepton_by_pdf"]
+
+[cfgs.pdf_ptref_qed_lepton]
+title       = "Pythia 8: pT0Ref x the lepton's switches across PDFs"
+description = "Pythia 8 at HERA: proton PDFs x pT0Ref x the lepton's QED shower and PDF, against ZEUS 2012"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], ptref = ["pt32", "pt40", "pt60", "pt80", "pt100"], qedl = ["qedLon", "qedLoff"], leptonpdf = ["lpdfon", "lpdfoff"] }
+fixed       = { generator = "py8", pthatmin = "pth60" }
+draw        = ["totality", "ptref_curves"]
+
+[cfgs.pdf_ptref_qed_lepton_pthatmin]
+title       = "Pythia 8: pT0Ref x pT-hat min x the lepton's switches across PDFs"
+description = "Pythia 8 at HERA: proton PDFs x pT0Ref x PhaseSpace:pTHatMin x the lepton's QED shower and PDF, against ZEUS 2012"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], ptref = ["pt32", "pt40", "pt60", "pt80", "pt100"], qedl = ["qedLon", "qedLoff"], leptonpdf = ["lpdfon", "lpdfoff"], pthatmin = ["pth60", "pth120", "pth130", "pth140", "pth150", "pth160", "pth170", "pth180", "pth200"] }
+fixed       = { generator = "py8" }
+draw        = ["totality", "ptref_curves", "qedl_curves", "leptonpdf_curves", "pthatmin_curves"]
+
+[cfgs.pdf_ptref_pthatmin]
+title       = "Pythia 8: pT0Ref x pT-hat min across PDFs"
+description = "Pythia 8 at HERA: proton PDFs x pT0Ref x PhaseSpace:pTHatMin, against ZEUS 2012"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], ptref = ["pt32", "pt40", "pt60", "pt80", "pt100"], pthatmin = ["pth60", "pth120", "pth130", "pth140", "pth150", "pth160", "pth170", "pth180", "pth200"] }
+fixed       = { generator = "py8" }
+draw        = ["totality", "ptref_curves", "pthatmin_curves"]
+
+[cfgs.lepton_pdf_ptref_pthatmin]
+title       = "Pythia 8: pT0Ref x pT-hat min x the lepton's switches across PDFs"
+description = "Pythia 8 at HERA: proton PDFs x pT0Ref x PhaseSpace:pTHatMin x the lepton's QED shower and PDF, against ZEUS 2012"
+points      = { leptonpdf = ["lpdfon", "lpdfoff"], pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], ptref = ["pt32", "pt40", "pt60", "pt80", "pt100"], pthatmin = ["pth60", "pth120", "pth130", "pth140", "pth150", "pth160", "pth170", "pth180", "pth200"] }
+fixed       = { generator = "py8" }
+draw        = ["totality", "ptref_curves", "pthatmin_curves", "pdf_curves"]
+
+[cfgs.lpdfoff_pdf_ptref_pthatmin]
+title       = "Pythia 8: pT0Ref x pT-hat min across PDFs, lepton PDF off"
+description = "Pythia 8 at HERA: proton PDFs x pT0Ref x PhaseSpace:pTHatMin, the lepton PDF off, against ZEUS 2012"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], ptref = ["pt32", "pt40", "pt60", "pt80", "pt100"], pthatmin = ["pth60", "pth120", "pth130", "pth140", "pth150", "pth160", "pth170", "pth180", "pth200"] }
+fixed       = { generator = "py8", leptonpdf = "lpdfoff" }
+draw        = ["totality", "ptref_curves", "pthatmin_curves", "pdf_curves"]
+
+[cfgs.NNPDF_ptref_pthatmin]
+title       = "Pythia 8: pT0Ref x pT-hat min, NNPDF 2.3 LO"
+description = "Pythia 8 at HERA: NNPDF 2.3 LO, pT0Ref x PhaseSpace:pTHatMin, against ZEUS 2012"
+points      = { ptref = ["pt32", "pt40", "pt60", "pt80", "pt100"], pthatmin = ["pth60", "pth120", "pth130", "pth140", "pth150", "pth160", "pth170", "pth180", "pth200"] }
+fixed       = { generator = "py8", pdf = "NNPDF23lo" }
+draw        = ["totality", "ptref_curves", "pthatmin_curves"]
+
+[cfgs.pythia_pdfs_replica]
+title       = "Pythia 8: proton PDFs, one curve per seed"
+description = "Pythia 8 at HERA across proton PDFs, each under five seeds, drawn separately (no combine); every other quantity fixed"
+points      = { pdf = ["NNPDF23lo", "MSHT20lo_as130", "MSTW08lo"], replica = ["s1", "s2", "s3", "s4", "s5"] }
+fixed       = { generator = "py8", ptref = "pt38", pthatmin = "pth60" }
+draw        = ["replica_curves"]
+
+[plot.sets.replica_curves]            # a page per PDF, a curve per seed
+curves = { replica = "all" }
+
+[report]
+template = "eic/reports/zeus_report"

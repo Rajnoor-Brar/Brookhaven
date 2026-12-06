@@ -17,7 +17,7 @@ of the PDF, each averaged over the other."""
 
 [[report.section]]
 title    = "Pythia 8 against Sherpa 3, PDF by PDF"
-set      = "generator_by_pdf"
+set      = "generator_curves"
 pages    = ["d01-*"]
 columns  = 3
 optional = true

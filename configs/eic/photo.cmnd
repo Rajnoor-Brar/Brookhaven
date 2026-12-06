@@ -1,37 +1,26 @@
-! photo.cmnd — inclusive photoproduction, e- p at EIC energies (photoproduction.toml, jets.toml).
-!
-! The lepton emits a quasi-real photon (Q^2 < 1 GeV^2), which interacts directly or through its
-! partons (resolved) with a parton of the proton. legacy/photo_eic.cmnd's physics, for a free proton
-! (no nuclear PDF) and an electron beam. The run TOML sets per point, over these lines:
-!   [quantities.energies] → Beams:eA (electron), Beams:eB (proton)
-!   [quantities.beams]    → Beams:idA, Beams:idB
-!   [quantities.pdf]      → PDF:pSet (Heimdall writes LHAPDF6:<set>)
-! Defaults below: 18 GeV electrons on 275 GeV protons.
 
-! Beams: electron A along +z, proton B (the lepton first, as Sherpa wants: common.toml)
 Beams:frameType = 2                 ! beams of different energies
 Beams:idA = 11                      ! e-
 Beams:eA = 18.
 Beams:idB = 2212                    ! p+
 Beams:eB = 275.
 
-! Photoproduction
-PDF:lepton2gamma = on               ! photons emitted from the lepton
-! Seen with the hadron as beam A (before the lepton went first): 0 and 1 gave identical events, 2 failed
-! init(), and 3 turned MPI off; 1-4 name beams A and B in order, so check 2 and 3 again before using them; the direct contribution needs its own card (legacy, 00/B13).
-Photon:ProcessType = 0              ! mix of available photon processes
-Photon:Q2max = 1.0                  ! maximal photon virtuality (GeV^2)
-HardQCD:all = on                    ! all dijet matrix elements
-PhotonParton:all = on               ! all dijet matrix elements with photons
-PhaseSpace:pTHatMin = 6.            ! minimal pT-hat (GeV): MC_PHOTOPRODUCTION's jets start at E_T = 6 GeV
-MultipartonInteractions:pT0Ref = 3.2  ! tuned ep value (legacy)
+PDF:lepton2gamma = on
+Photon:ProcessType = 0
+Photon:Q2max = 1.0
+HardQCD:all = on
+PhotonParton:all = on
 
-! QED radiation off the lepton is not handled by the photoproduction setup
-TimeShower:QEDshowerByL = off
-PDF:lepton = off
+PhaseSpace:pTHatMin = 13.0
 
-! Printout
+PartonLevel:MPI = on
+MultipartonInteractions:pT0Ref = 3.2
+
+TimeShower:QEDshowerByL = off 
+PDF:lepton = on
+
 Init:showChangedSettings = on
+Init:showMultipartonInteractions = on
 Next:numberShowInfo = 1
 Next:numberShowProcess = 1
 Next:numberShowEvent = 0

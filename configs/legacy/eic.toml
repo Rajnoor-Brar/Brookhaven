@@ -34,7 +34,7 @@ shards   = 10
 name          = "eic"
 # serial        = 2
 assignment    = "legacy"
-run           = "single"
+configuration = "single"
 # sweep_runs    = ["ener0", "ener1", "ener2", "ener3"]
 threads       = 12            # Pythia's; with rivet's 10 shards that fills the 24 hardware threads
 chain         = [["pythia", "rivet"], "yd2rt"]   # every configuration's chain, unless it sets its own (V99)
@@ -52,7 +52,7 @@ chain         = [["pythia", "rivet"], "yd2rt"]   # every configuration's chain, 
 folder      = "Energies_01M"
 events      = 1_000_000
 description = "Beam-energy comparison at the static PDF"
-vary        = ["energies"]
+points      = { energies = ["!27x920"] }
 
 # The same comparison at more events: each is `ener0` with its own folder and event count.
 [cfgs.ener1]
@@ -167,7 +167,6 @@ output      = "merged.yoda"
 # radius and replica, which only InProcEIC varies, are InProcEIC.toml's) ──────────────────────────────
 
 [quantities.energies]         # common.toml's beams, in this study's order and labels, 27x920 left out
-exclude = [4]
 
 # ETMIN, which no configuration varies (kept to uncomment):
 # [quantities.etmin]
@@ -187,23 +186,30 @@ points = [
 ]
 
 [plot]
-backend = ["root", "yoda", "mpl"]
+
+[plot.output]
 formats = ["pdf", "png"]
 
-[plot.style]
-legend.position = "best"
-ratio.range     = [0, 2.5]
-ratio.limits    = [0, 2.5]
-text.legend     = 9
-text.header     = 8
+[plot.legend]
+position = "best"
+
+[plot.ratio]
+range = [0, 2.5]
+limits = [0, 2.5]
+
+[plot.text]
+legend = 9
+header = 8
 
 [plot.figures.eta_algorithms]
 class   = "overlay"
 objects = ["d02-x01-y01", "d11-x01-y01", "d12-x01-y01"]
 labels  = ["$k_{T}$", "anti-$k_{T}$", "SISCone"]
-ratio   = true
-style.ratio.range  = [0.8, 1.1]
-style.ratio.limits = [0.8, 1.1]
+
+[plot.figures.eta_algorithms.ratio]
+show = true
+range = [0.8, 1.1]
+limits = [0.8, 1.1]
 
 [quantities.pdf]                # the imported quantity, fixed here
 fixed = "NNPDF23lo"

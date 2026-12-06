@@ -1,0 +1,117 @@
+[file]
+
+[cfgs.sampletype_pomset]
+title       = "Pythia 8 diffraction: gap survival x Pomeron PDF"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: sampleType 3 (no gap survival) and 4 (MPI-checked) x the H1 Pomeron PDFs; proton PDF, pT0Ref and pT-hat min fixed"
+points      = { sampletype = "all", pomset = "all" }
+fixed       = { pdf = "NNPDF40lo_as01180", ptref = "pt32", ptmin = "pth30" }
+draw        = ["totality", "sampletype_curves", "pomset_curves", "sampletype_pomset_together"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.ptref_sampletype]
+title       = "Pythia 8 diffraction: pT0Ref x gap survival"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: pT0Ref 3.0 and 3.2 x sampleType 3 and 4 (pT0Ref moves only the MPI-checked survival); Pomeron PDF H1 Fit B LO"
+points      = { ptref = "all", sampletype = "all" }
+fixed       = { pdf = "NNPDF40lo_as01180", pomset = "fitBlo", ptmin = "pth30" }
+draw        = ["totality", "ptref_curves", "sampletype_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.ptref_survival]
+title       = "Pythia 8 diffraction: pT0Ref and gap survival"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: pT0Ref 2.5 to 3.4 GeV with the MPI-checked sample (sampleType 4): a lower pT0Ref, more MPI, fewer gaps survive; Pomeron H1 Fit B LO, NNPDF 4.0 LO, pT-hat min 3 GeV"
+points      = "ptref"
+fixed       = { pdf = "NNPDF40lo_as01180", pomset = "fitBlo", sampletype = "st4", ptmin = "pth30" }
+draw        = ["totality", "ptref_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.processtype]
+title       = "Pythia 8 diffraction: resolved and direct photons"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: Photon:ProcessType 0 (both), 1 (resolved), 3 (direct, the photon beam A) with the MPI-checked sample (sampleType 4); Pomeron H1 Fit B LO, NNPDF 4.0 LO, pT0Ref 3.2, pT-hat min 3 GeV"
+points      = "processtype"
+fixed       = { pdf = "NNPDF40lo_as01180", pomset = "fitBlo", sampletype = "st4", ptref = "pt32", ptmin = "pth30" }
+draw        = ["totality", "processtype_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.pdf_ptmin]
+title       = "Pythia 8 diffraction: proton PDF x pT-hat min"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: the proton's PDF (NNPDF 4.0 LO, NNPDF 4.0 MC LO, MSHT 20 LO, NNPDF 4.0 MC NLO) x PhaseSpace:pTHatMin 2, 3, 4, 6, 8, 10 GeV, a curve per value of each in turn and one set with both together; Pomeron H1 Fit B LO, sampleType 4, pT0Ref 3.2"
+points      = { pdf = "all", ptmin = "all" }
+fixed       = { pomset = "fitBlo", sampletype = "st4", ptref = "pt32" }
+draw        = ["totality", "pdf_curves", "ptmin_curves", "pdf_ptmin_together"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# The lepton fixed (PDF on, QED shower off) with every other quantity swept: 4 proton PDFs x 4 Pomeron PDFs x
+# 3 photon roles x 4 pT-hat mins x 2 gap treatments x 4 pT0Refs = 1536 points.
+[cfgs.full_sweep]
+title       = "Pythia 8 diffraction: proton PDF x Pomeron PDF x photon role x pT-hat min x gap survival"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets with the lepton PDF on and its QED shower off: the proton's PDF x the Pomeron PDF x Photon:ProcessType x PhaseSpace:pTHatMin 3 to 5 GeV x sampleType 3 and 4 x pT0Ref 2.8 to 3.4 GeV"
+points      = [
+  { pdf = "all", pomset = "all", processtype = "all", ptmin = "all", sampletype = "all", ptref = "all" }
+]
+fixed       = { leptonpdf = "lpdfon", qedl = "qedLoff" }
+draw        = ["totality", "pdf_curves", "pomset_curves", "processtype_curves", "ptmin_curves", "sampletype_curves", "ptref_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# The lepton (PDF on, QED shower off), the Pomeron PDF (H1 Fit B LO) and the gap treatment (sampleType 4) fixed,
+# the rest swept: 4 proton PDFs x 3 photon roles x 4 pT-hat mins x 4 pT0Refs = 192 points.
+[cfgs.fix_sweep]
+title       = "Pythia 8 diffraction: proton PDF x photon role x pT-hat min x pT0Ref"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets with Pomeron H1 Fit B LO, sampleType 4, the lepton PDF on and its QED shower off: the proton's PDF x Photon:ProcessType x PhaseSpace:pTHatMin 3 to 5 GeV x pT0Ref 2.8 to 3.4 GeV"
+points      = [
+  {   pdf = "all", ptmin = "all", ptref = "all" }
+]
+fixed       = { side = "s2", beams = "pe", energies = "920x27", photonbeam = "gamB", processtype = "resolved", pomset = "fitBlo", sampletype = "st4", leptonpdf = "lpdfon", qedl = "qedLoff" }
+draw        = ["totality", "pdf_curves", "processtype_curves", "ptmin_curves", "ptref_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# One point, every quantity fixed: proton PDF NNPDF 2.3 NLO, pT-hat min 3.5 GeV, pT0Ref 3.2 GeV, Pomeron H1 Fit B LO,
+# sampleType 4, the photon as in the card (resolved + direct), the lepton PDF on and its QED shower off; beams as in cm_quantities (e+ on p).
+[cfgs.one_point]
+title       = "Pythia 8 diffraction: a single point"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets, one setting: proton PDF NNPDF 2.3 NLO, pT-hat min 3.5 GeV, pT0Ref 3.2 GeV, Pomeron H1 Fit B LO, sampleType 4, resolved + direct, lepton PDF on, lepton QED shower off"
+fixed       = { pdf = "NNPDF23nlo", ptmin = "pth35", ptref = "pt32", pomset = "fitBlo", sampletype = "st4", leptonpdf = "lpdfon", qedl = "qedLoff" }
+draw        = ["totality"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# The beam order (e+ as beam A, or p as beam A) x Diffraction:hardDiffSide 0, 1, 2, the rest at one setting (proton PDF
+# NNPDF 2.3 NLO, pT-hat min 3.5 GeV, pT0Ref 3.2 GeV, Pomeron H1 Fit B LO, sampleType 4). Beams, energies and the photon
+# flux go together, so two terms: 2 orders x 3 sides = 6 points. The Pomeron from the proton is side 1 with e+ as A
+# and side 2 with p as A; the others show what the wrong side does.
+[cfgs.beam_side]
+title       = "Pythia 8 diffraction: beam order x hardDiffSide"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: e+ or p as beam A (energies and photon beam following) x Diffraction:hardDiffSide 0, 1, 2; proton PDF NNPDF 2.3 NLO, pT-hat min 3.5 GeV, pT0Ref 3.2 GeV, Pomeron H1 Fit B LO, sampleType 4, lepton PDF on, lepton QED shower off"
+points      = [
+  { beams = "ep", energies = "27x920", photonbeam = "gamA", side = "all" },
+  { beams = "pe", energies = "920x27", photonbeam = "gamB", side = "all" },
+]
+fixed       = { pdf = "NNPDF23nlo", ptmin = "pth35", ptref = "pt32", pomset = "fitBlo", sampletype = "st4", leptonpdf = "lpdfon", qedl = "qedLoff" }
+draw        = ["totality"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# The reference figure (Pythia against H1 2015: proton PDF NNPDF 2.3 LO / NLO and PDF4LHC21, pT0Ref 3.2 and 3.4):
+# its setup appears to be the lepton PDF off, the QED shower off and pT-hat min 6 GeV. Swept around it: proton
+# PDF (its three and our NNPDF 4.0 LO) x pT-hat min 2, 4, 6 x pT0Ref 2.8, 3.2, 3.6 x the lepton PDF on/off, the
+# photon resolved + direct. With the lepton PDF off the direct part is gone (02_full_sweep), so lpdfoff is the
+# resolved prediction. 4 x 3 x 3 x 2 = 72 points at 1M events, ~18 h at parallelism 5.
+[cfgs.fig_repro]
+title       = "Pythia 8 diffraction: the reference figure's PDFs x pT-hat min x pT0Ref x lepton PDF"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets: proton PDF (NNPDF 2.3 LO, NNPDF 2.3 NLO, PDF4LHC21, NNPDF 4.0 LO) x pT-hat min 2, 4, 6 GeV x pT0Ref 2.8, 3.2, 3.6 GeV x the lepton PDF on/off; resolved + direct, QED shower off, Pomeron H1 Fit B LO, sampleType 4"
+points      = { pdf = ["NNPDF23lo", "NNPDF23nlo", "PDF4LHC21", "NNPDF40lo_as01180"], ptmin = "all", ptref = "all", leptonpdf = "all" }
+fixed       = { pomset = "fitBlo", sampletype = "st4", processtype = "mix", qedl = "qedLoff" }
+draw        = ["totality", "pdf_curves", "ptmin_curves", "ptref_curves", "lepton_four", "ptref_lpdf"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+# The narrow grid after fix_sweep_100k's landscape (results/h1/pythia/07_fix_sweep_100k): pT0Ref is flat above 3.6 GeV and
+# worse below 3.5; pT-hat min has a shallow basin at 3.1 to 3.6 GeV; the yield (MC/H1) crosses 1 along a ridge in the two.
+# Both axes are cut to that ridge, with 3.0 and 3.2 GeV (pT0Ref) and 4.0 GeV (pT-hat min) kept as the bad edges. Run at 1M
+# events the loss is no longer noise-limited. Fixed as fix_sweep: beam order p, e+ (side 2), the photon resolved, the lepton
+# PDF on and its QED shower off, Pomeron H1 Fit B LO, sampleType 4. 4 proton PDFs x 5 pT-hat mins x 6 pT0Refs = 120
+# points, ~75 min a point at 1M: ~6 h at parallelism 24; narrow_sweep_100k first, its points sharing 07_fix_sweep_100k's
+# tags measure how the noise scales.
+[cfgs.narrow_sweep]
+title       = "Pythia 8 diffraction: the narrow pT-hat min x pT0Ref grid at 1M"
+description = "Pythia 8 at HERA against H1 2015 diffractive dijets, resolved photons, Pomeron H1 Fit B LO, sampleType 4, the lepton PDF on and its QED shower off, p as beam A (side 2): the proton's PDF x PhaseSpace:pTHatMin 3.2, 3.4, 3.5, 3.6, 4.0 GeV x pT0Ref 3.0, 3.2, 3.6, 3.8, 4.0, 4.2 GeV"
+points      = { pdf = "all", ptmin = ["pth30","pth31","pth32","pth32p5","pth33","pth33p5", "pth34","pth34p5", "pth35", "pth36","pth38", "pth40"], ptref = ["pt30","pt32","pt34","pt35","pt36","pt37", "pt38", "pt39","pt40", "pt41", "pt42", "pt44"] }
+fixed       = { side = "s2", beams = "pe", energies = "920x27", photonbeam = "gamB", processtype = "resolved", pomset = "fitBlo", sampletype = "st4", leptonpdf = "lpdfon", qedl = "qedLoff" }
+draw        = ["totality", "pdf_curves", "ptmin_curves", "ptref_curves"]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]

@@ -7,14 +7,14 @@ template = "photoproduction_report"
 
 [[report.section]]
 title    = "Pythia 8 against Sherpa 3 at each beam setting"
-set      = "generator_by_energies"
+set      = "generator_curves"
 pages    = ["*"]
 optional = true
 note     = "A page per beam setting, both generators on it."
 
 [[report.section]]
 title    = "Generators, PDF by PDF"
-set      = "generator_by_pdf"
+set      = "generator_curves"
 pages    = ["*"]
 optional = true
 note     = "A page per PDF, both generators on it."

@@ -1,0 +1,240 @@
+# zeus_sherpa_NLO.toml — Sherpa 3 (MC@NLO, resolved photoproduction) alone at HERA against ZEUS 2012: the electron's (resolved photon's) PDF,
+# the proton's PDF, the minimal jet pT and FastjetFinder's DR.
+#
+#   heimdall run final/zeus_sherpa_NLO                 every configuration below, one Run each, in order (sweep_runs)
+#   heimdall run final/zeus_sherpa_NLO pdf_jet_ptmin   one of them
+#
+# The generators and the proton's PDFs are common_both.toml's; the beams, ZEUS's data and jet_ptmin
+# common_zeus.toml's. The card is zeus.yaml. A configuration lists the quantities it varies and fixes the rest:
+# MSHT 20 LO 130, SaS 2M, no MPI, DR 0.4, jet pT-min 6 GeV; the card's anti-k_T and OVERWEIGHT threshold stand.
+
+[file]
+import = ["common_zeus", "cluster"]
+
+[file.vars]
+sherpa_card = "zeus.yaml"
+
+[errand]
+name        = "zeus_sherpa_NLO"
+assignment  = "eic"
+configuration = "nlo_central"
+sweep_runs  = ["nlo_central", "nlo_pdf", "nlo_epdf", "nlo_mpi", "nlo_ptmin", "lo_direct"]
+events      = 1_000_000               # evgen's points set their own (Weighted 10M, Unweighted 1M)
+threads     = 1
+parallelism = 8
+chain       = [["@generator", "rivet"], "yd2rt"]
+draw        = ["totality"]            # the sets each configuration draws, unless it names its own
+
+# ── Sherpa's quantities ────────────────────────────────────────────────────────────────────────────
+# (compounds: Heimdall expands a compound only in the file that defines it, so they are here, not in common_zeus.toml)
+
+# Sherpa's multiple-interaction handler: Amisic, or None.
+[quantities.mpi]
+description = "Sherpa's multiple interactions (MI_HANDLER)"
+fixed  = "nompi"
+points = [
+  { tag = "nompi", handler = "None",   label = "no MPI" },
+  { tag = "mpi",   handler = "Amisic", label = "MPI" },
+]
+[quantities.mpi.fields]
+handler = { sherpa = "MI_HANDLER" }
+
+# The electron's (resolved photon's) PDF: its library and set, for the hard process and for MPI.
+[quantities.electron_pdf]
+description = "Sherpa's electron (resolved photon) PDF: its library and set, for the hard process and MPI"
+exclude = [1]                          # None is the direct card's only: never varied
+fixed  = "SAS2M"
+points = [
+  { tag = "None",   library = "None",       set = "None",   mpi_library = "None",       mpi_set = "None",   label = "no photon PDF (direct)" },
+  { tag = "SAS2M",  library = "SASGSherpa", set = "SAS2M",  mpi_library = "SASGSherpa", mpi_set = "SAS2M",  label = "SaS 2M" },
+  { tag = "CJKLLO", library = "CJKSherpa",  set = "CJKLLO", mpi_library = "CJKSherpa",  mpi_set = "CJKLLO", label = "CJK LO" },
+]
+[quantities.electron_pdf.fields]
+library     = { sherpa = "PDF_LIBRARY[0]" }
+set         = { sherpa = "PDF_SET[0]" }
+mpi_library = { sherpa = "MPI_PDF_LIBRARY[0]" }
+mpi_set     = { sherpa = "MPI_PDF_SET[0]" }
+
+[quantities.jet_dr]
+description = "Sherpa FastjetFinder jet distance parameter"
+to     = { sherpa = "SELECTORS[0]:FastjetFinder:DR" }
+fixed  = "dr04"
+points = [
+  { tag = "dr02", value = 0.2, label = "DR = 0.2" },
+  { tag = "dr04", value = 0.4, label = "DR = 0.4" },
+  { tag = "dr08", value = 0.8, label = "DR = 0.8" },
+]
+
+# Sherpa's event generation mode, with each mode's events per point: Unweighted MC@NLO is far slower.
+[quantities.evgen]
+description = "Sherpa's EVENT_GENERATION_MODE, with the events per point each gets"
+fixed  = "weighted"
+points = [
+  { tag = "weighted",   mode = "Weighted",   events = 10_000_000, label = "weighted" },
+  { tag = "unweighted", mode = "Unweighted", events = 1_000_000,  label = "unweighted" },
+]
+[quantities.evgen.fields]
+mode   = { sherpa = "EVENT_GENERATION_MODE" }
+events = "events"
+
+# FastjetFinder's minimal jet pT, over common_zeus.toml's: ZEUS's jets have E_T > 17 GeV, so 10 and 12
+# lose nothing ZEUS sees and spend far fewer events below it.
+[quantities.jet_ptmin]
+description = "Sherpa FastjetFinder minimum jet pT (GeV)"
+to     = { sherpa = "SELECTORS[0]:FastjetFinder:PTMin" }
+fixed  = "jpt12"
+points = [
+  { tag = "jpt06", value = 6.0,  label = "$p_{T}^{min}$ = 6 GeV" },
+  { tag = "jpt10", value = 10.0, label = "$p_{T}^{min}$ = 10 GeV" },
+  { tag = "jpt12", value = 12.0, label = "$p_{T}^{min}$ = 12 GeV" },
+]
+
+# ── the look ───────────────────────────────────────────────────────────────────────────────────────
+[plot.looks.electron_pdf]
+SAS2M  = "#357bd7"
+CJKLLO = "#ea9846"
+
+[plot.looks.mpi]
+mpi   = { line = "solid" }
+nompi = { line = "dashed" }
+
+[plot.looks.evgen]
+weighted   = { line = "solid" }
+unweighted = { line = "dashed" }
+
+[plot.looks.jet_dr]
+dr02 = "#1d9d57"
+dr04 = "#2f63d4"
+dr08 = "#eb4040"
+
+# One quantity the curves, every other a page (pdf's is pdf_curves, common_both.toml's; jet_ptmin's is
+# jet_ptmin_curves, common_zeus.toml's).
+[plot.sets.electron_pdf_curves]       # a page per PDF (x jet pT-min): the electron PDFs on it
+curves = { electron_pdf = "all" }
+
+[plot.sets.mpi_curves]                # a page per PDF (x DR ...): MPI on against off
+curves = { mpi = "all" }
+
+[plot.sets.mpi_dr_together]           # a page per object, every DR x MPI on it (colour the DR's, line the MPI's)
+pages  = "none"
+curves = { jet_dr = "all", mpi = "all" }
+look   = { colour = "jet_dr", line = "mpi" }
+
+[plot.sets.evgen_curves]              # a page per point: weighted against unweighted
+curves = { evgen = "all" }
+
+[plot.sets.jet_dr_curves]             # the DR scan on it
+curves = { jet_dr = "all" }
+
+[plot.sets.electron_pdf_pdf_together] # a page per object, every electron PDF x proton PDF on it (colour the proton's, line the electron's)
+pages  = "none"
+curves = { pdf = "all", electron_pdf = "all" }
+look   = { colour = "pdf", line = "electron_pdf" }
+
+# ── configurations: Sherpa 3 every one ─────────────────────────────────────────────────────────────
+# The ZEUS NLO set: one central point (NNPDF4.0 MC NLO, SaS 2M, MPI on, DR 0.8, PTMin 12) and one quantity
+# moved at a time, each Weighted (10M) and Unweighted (1M). The central point recurs in each configuration;
+# the points library runs it once. lo_direct is the direct part (zeus_LO_direct.yaml), added to the resolved NLO.
+
+[cfgs.nlo_central]
+title       = "Sherpa 3 (NLO): the central point, weighted and unweighted"
+description = "Sherpa 3 MC@NLO resolved photoproduction at HERA against ZEUS 2012: NNPDF4.0 MC NLO, SaS 2M, MPI, DR 0.8, PTMin 12 GeV; Weighted 10M and Unweighted 1M"
+vary        = ["evgen"]
+fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", electron_pdf = "SAS2M", mpi = "mpi", jet_ptmin = "jpt12", jet_dr = "dr08" }
+draw        = ["totality", "evgen_curves"]
+
+[cfgs.nlo_pdf]
+title       = "Sherpa 3 (NLO): proton PDF"
+description = "Sherpa 3 MC@NLO at HERA: the proton's PDF (NNPDF4.0 MC NLO, NNPDF4.0 LO, MSHT20 LO) x the generation mode; the rest central"
+vary        = [{ points = [{ pdf = "NNPDF40MCnlo_as01180qed" }, { pdf = "NNPDF40lo_as01180" }, { pdf = "MSHT20lo_as130" }] }, "evgen"]
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", jet_ptmin = "jpt12", jet_dr = "dr08" }
+draw        = ["totality", "pdf_curves", "evgen_curves"]
+
+[cfgs.nlo_epdf]
+title       = "Sherpa 3 (NLO): photon PDF"
+description = "Sherpa 3 MC@NLO at HERA: the resolved photon's PDF (SaS 2M, CJK LO) x the generation mode; the rest central"
+vary        = [{ points = [{ electron_pdf = "SAS2M" }, { electron_pdf = "CJKLLO" }] }, "evgen"]
+fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", mpi = "mpi", jet_ptmin = "jpt12", jet_dr = "dr08" }
+draw        = ["totality", "electron_pdf_curves", "evgen_curves"]
+
+[cfgs.nlo_mpi]
+title       = "Sherpa 3 (NLO): MPI on and off"
+description = "Sherpa 3 MC@NLO at HERA: Amisic MPI on and off x the generation mode; the rest central"
+vary        = ["mpi", "evgen"]
+fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", electron_pdf = "SAS2M", jet_ptmin = "jpt12", jet_dr = "dr08" }
+draw        = ["totality", "mpi_curves", "evgen_curves"]
+
+[cfgs.nlo_ptmin]
+title       = "Sherpa 3 (NLO): generation PTMin 10 and 12 GeV"
+description = "Sherpa 3 MC@NLO at HERA: FastjetFinder PTMin 10 and 12 GeV (should agree above ZEUS's 17 GeV) x the generation mode; the rest central"
+vary        = [{ points = [{ jet_ptmin = "jpt10" }, { jet_ptmin = "jpt12" }] }, "evgen"]
+fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", electron_pdf = "SAS2M", mpi = "mpi", jet_dr = "dr08" }
+draw        = ["totality", "jet_ptmin_curves", "evgen_curves"]
+
+[cfgs.lo_direct]
+title       = "Sherpa 3 (LO): direct photoproduction"
+description = "Sherpa 3 LO direct photoproduction (zeus_LO_direct.yaml: the photon in the matrix element) at HERA, NNPDF4.0 MC NLO, DR 0.8, PTMin 12 GeV, no MPI; Weighted and Unweighted"
+vars        = { sherpa_card = "zeus_LO_direct.yaml" }
+vary        = ["evgen"]
+fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", electron_pdf = "None", mpi = "nompi", jet_ptmin = "jpt12", jet_dr = "dr08" }
+draw        = ["totality", "evgen_curves"]
+
+# The earlier scans (test_zx_sh_NLO): MSTW08 / MSHT20 LO, DR 0.4. jet_ptmin's points are now 6, 10, 12 (were 4, 5, 6).
+[cfgs.sherpa_single]
+title       = "Sherpa 3: MSHT20 LO, DR 0.4, MPI, PTMin 6 GeV"
+description = "Sherpa 3 at one point: MSHT20 LO, FastjetFinder DR 0.4, PTMin 6 GeV, MPI, at HERA, against ZEUS 2012"
+vary        = []
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", jet_ptmin = "jpt06", pdf = "MSHT20lo_as130", jet_dr = "dr04" }
+
+[cfgs.epdf_pdf]
+title       = "Sherpa 3 (NLO): electron PDF x proton PDF"
+description = "Sherpa 3 (NLO) at HERA: the electron's PDF (SaS 2M, CJK LO) x the proton's PDF, a curve per value of each in turn and one set with both together; jet pT-min, DR and MPI fixed"
+vary        = ["electron_pdf", "pdf"]
+fixed       = { generator = "sh3", jet_ptmin = "jpt06", jet_dr = "dr04", mpi = "mpi" }
+draw        = ["totality", "electron_pdf_curves", "pdf_curves", "electron_pdf_pdf_together"]
+
+[cfgs.epdf_jet_ptmin]
+title       = "Sherpa 3 (NLO): electron PDF x jet pT-min"
+description = "Sherpa 3 (NLO) at HERA: the electron's PDF x FastjetFinder PTMin, a curve per value of each in turn; proton PDF, DR and MPI fixed"
+vary        = ["electron_pdf", "jet_ptmin"]
+fixed       = { generator = "sh3", pdf = "MSTW08lo", jet_dr = "dr04", mpi = "mpi" }
+draw        = ["totality", "electron_pdf_curves", "jet_ptmin_curves"]
+
+[cfgs.pdf_jet_ptmin]
+title       = "Sherpa 3 (NLO): proton PDF x jet pT-min"
+description = "Sherpa 3 (NLO) at HERA: the proton's PDF x FastjetFinder PTMin, a curve per value of each in turn; electron PDF, DR and MPI fixed"
+vary        = ["pdf", "jet_ptmin"]
+fixed       = { generator = "sh3", electron_pdf = "SAS2M", jet_dr = "dr04", mpi = "mpi" }
+draw        = ["totality", "pdf_curves", "jet_ptmin_curves"]
+
+[cfgs.pdf_epdf_ptmin]
+title       = "Sherpa 3 (NLO): proton PDF x jet pT-min"
+description = "Sherpa 3 (NLO) at HERA: the proton's PDF x FastjetFinder PTMin, a curve per value of each in turn; electron PDF, DR and MPI fixed"
+vary        = ["pdf", "jet_ptmin","electron_pdf"]
+fixed       = { generator = "sh3", jet_dr = "dr04", mpi = "mpi" }
+draw        = ["totality", "pdf_curves", "jet_ptmin_curves"]
+
+# [cfgs.dr]
+# title       = "Sherpa 3 (NLO): FastjetFinder DR"
+# description = "Sherpa 3 (NLO) at HERA: FastjetFinder DR 0.2, 0.4, 0.8; proton PDF, electron PDF, jet pT-min and MPI fixed"
+# vary        = ["jet_dr"]
+# fixed       = { generator = "sh3", pdf = "MSHT20lo_as130", electron_pdf = "SAS2M", jet_ptmin = "jpt06", mpi = "mpi" }
+# plot        = ["totality", "jet_dr_curves"]
+
+# [cfgs.mpi_dr]
+# title       = "Sherpa 3 (NLO): MPI x DR"
+# description = "Sherpa 3 (NLO) at HERA: MPI on and off x FastjetFinder DR 0.2, 0.4, 0.8, a curve per value of each in turn and one set with both together; proton PDF, electron PDF and jet pT-min fixed"
+# vary        = ["mpi", "jet_dr"]
+# fixed       = { generator = "sh3", pdf = "MSHT20lo_as130", electron_pdf = "SAS2M", jet_ptmin = "jpt06" }
+# plot        = ["totality", "mpi_curves", "jet_dr_curves", "mpi_dr_together"]
+
+[cfgs.mpi]
+title       = "Sherpa 3 (NLO): MPI"
+description = "Sherpa 3 (NLO) at HERA: MPI on and off x FastjetFinder DR 0.2, 0.4, 0.8, a curve per value of each in turn and one set with both together; proton PDF, electron PDF and jet pT-min fixed"
+vary        = ["mpi", "jet_dr"]
+fixed       = { generator = "sh3", pdf = "MSHT20lo_as130", electron_pdf = "SAS2M", jet_ptmin = "jpt06" }
+draw        = ["totality", "mpi_curves", "jet_dr_curves", "mpi_dr_together"]
+
+
+[report]
+template = "eic/reports/zeus_report"

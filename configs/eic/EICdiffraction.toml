@@ -1,0 +1,167 @@
+# EICdiffraction.toml — Pythia 8 diffractive dijet photoproduction at the EIC: H1 2015's selection
+# (modules/Diffraction's h1diff_eic, H1_2015_I1343110's photoproduction part at any beams: leading proton, 0.010 < x_IP < 0.024, Q^2 < 2 GeV^2, 0.2 < y < 0.7, k_T jets in the gamma p
+# frame with E_T > 5.5 and 4 GeV, -1 < eta_lab < 2.5) applied at the EIC's beam settings, with HERA's as the
+# anchor. No data at these energies: use_data = false, and each ratio is over the page's first curve.
+#
+#   heimdall run eic/EICdiffraction                    the configuration [errand].run names (best)
+#   heimdall run eic/EICdiffraction reproduced         the other
+#
+# Two setups, from h1_diffraction's 01_fig_repro (both resolved + direct, QED shower off, H1 Fit B LO Pomeron,
+# sampleType 4, pT0Ref 3.2, pT-hat min 2 GeV):
+#   best        the lepton PDF on: direct photons included (MC/H1 1.53 at HERA, NNPDF 4.0 LO)
+#   reproduced  the lepton PDF off: no direct photons, the reference figure's setup (MC/H1 0.98, NNPDF 2.3 LO)
+# The card is h1_diffraction.cmnd; the H1 selection keeps H1's detector acceptance (VFPS x_IP range, the lab eta
+# range), so at the EIC these are H1-like cross sections, not an EIC detector's.
+
+[file]
+import = ["common_both"]
+
+[file.vars]
+pythia_card = "h1_diffraction.cmnd"
+sherpa_card = "zeus.yaml"              # unused (Pythia only); common_both.toml's Sherpa tool names it
+
+[errand]
+name        = "EICdiffraction"
+assignment  = "eic"
+configuration = "best"
+sweep_runs  = ["best", "reproduced"]
+events      = 1_000_000
+threads     = 1
+parallelism = 12                       # ~2 cores a point on 24 cores
+chain       = [["@generator", "rivet"], "yd2rt"]
+draw        = ["totality"]
+
+[tools.rivet]
+input       = "events.hepmc"
+analyses    = ["h1diff_eic"]          # modules/Diffraction (heimdall build): Rivet refuses H1_2015_I1343110 away from HERA
+output      = "h1diff.yoda"
+stall_after = 5200
+
+[tools.yd2rt]
+input  = "rivet"
+output = "h1diff.root"
+
+# e- p (the EIC's lepton), the electron as beam A as in h1_diffraction.cmnd (hardDiffSide = 1: the Pomeron from
+# the proton). h1diff_eic reads DISKinematics, so the lepton's charge and direction do not matter.
+[quantities.beams]
+fixed  = "em"
+points = [{ tag = "em", value = [11, 2212], label = "$e^{-}$p" }]
+
+# HERA first: every energies page's ratio is over it. Then the EIC's eight, as common_photo.toml's.
+[quantities.energies]
+fixed  = "18x275"
+points = [
+  # { tag = "27x920", value = [27.5, 920], label = "HERA 27.5x920 GeV ($\\sqrt{s}$ = 318 GeV)" },
+  { tag = "18x275", value = [18, 275],   label = "18x275 GeV ($\\sqrt{s}$ = 140.7 GeV)" },
+  { tag = "10x275", value = [10, 275],   label = "10x275 GeV ($\\sqrt{s}$ = 104.9 GeV)" },
+  { tag = "9x275",  value = [9, 275],    label = "9x275 GeV ($\\sqrt{s}$ = 99.5 GeV)" },
+  { tag = "5x275",  value = [5, 275],    label = "5x275 GeV ($\\sqrt{s}$ = 74.2 GeV)" },
+  { tag = "18x130", value = [18, 130],   label = "18x130 GeV ($\\sqrt{s}$ = 96.7 GeV)" },
+  { tag = "10x130", value = [10, 130],   label = "10x130 GeV ($\\sqrt{s}$ = 72.1 GeV)" },
+  { tag = "9x130",  value = [9, 130],    label = "9x130 GeV ($\\sqrt{s}$ = 68.4 GeV)" },
+  { tag = "5x130",  value = [5, 130],    label = "5x130 GeV ($\\sqrt{s}$ = 51.0 GeV)" },
+]
+
+# The proton's PDF: 01_fig_repro's five, same tags and values as h1_diffraction.toml's.
+[quantities.pdf]
+to     = { sherpa = "PDF_SET[1]" }
+fixed  = "NNPDF40lo_as01180"
+points = [
+  { tag = "NNPDF40lo_as01180",       value = "NNPDF40_lo_as_01180",        label = "NNPDF 4.0 LO" },
+  { tag = "NNPDF23lo",               value = "NNPDF23_lo_as_0130_qed",     label = "NNPDF 2.3 QCD+QED LO" },
+  # { tag = "NNPDF23nlo",              value = "NNPDF23_nlo_as_0119_qed",    label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "PDF4LHC21",               value = "PDF4LHC21_40_pdfas",         label = "PDF4LHC21" },
+  # { tag = "NNPDF40MCnlo_as01180qed", value = "NNPDF40MC_nlo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED NLO" },
+]
+
+# ── Pythia's quantities ────────────────────────────────────────────────────────────────────────────
+
+# The lepton's PDF: on gives the direct photons, off leaves only the resolved ones (02_full_sweep).
+[quantities.leptonpdf]
+description = "Pythia's lepton PDF (PDF:lepton)"
+to     = { pythia = "PDF:lepton" }
+fixed  = "lpdfon"
+points = [
+  { tag = "lpdfon",  value = "on",  label = "lepton PDF on" },
+  { tag = "lpdfoff", value = "off", label = "lepton PDF off" },
+]
+
+# The card's is 3 GeV; both setups take 2 (converged, and the reference figure's).
+[quantities.ptmin]
+description = "Pythia PhaseSpace:pTHatMin (GeV)"
+to     = { pythia = "PhaseSpace:pTHatMin" }
+fixed  = "pth20"
+points = [{ tag = "pth20", value = 2.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 2 GeV' }]
+
+# h1diff_eic's x_IP upper edge. H1's 0.024 (the VFPS acceptance) caps M_X^2 ~ x_IP W^2 and leaves almost no dijets
+# below sqrt(s) ~ 80 GeV (5x275, 10x130, 9x130, 5x130); 0.1 opens them. An analysis option: each value is its own
+# generation. d13 keeps H1's bins at 0.024 and takes eight equal bins otherwise.
+[quantities.xpmax]
+description = "h1diff_eic's x_IP upper edge (XPMAX)"
+to     = { "rivet/h1diff_eic" = "XPMAX" }
+fixed  = "xp100"                       # H1's 0.024 leaves ~1 selected event in 20k at 18x275 (test, 2026-11-24)
+points = [
+  { tag = "xp024", value = 0.024, label = "$x_{I\\!P} < 0.024$ (H1)" },
+  { tag = "xp100", value = 0.1,   label = "$x_{I\\!P} < 0.1$" },
+]
+
+# ── the look ───────────────────────────────────────────────────────────────────────────────────────
+# h1diff_eic books H1's photoproduction objects only, d12-d19, under H1's names.
+
+[plot]
+objects  = [
+  "/h1diff_eic/d12-x01-y01", "/h1diff_eic/d13-x01-y01", "/h1diff_eic/d14-x01-y01",
+  "/h1diff_eic/d15-x01-y01", "/h1diff_eic/d16-x01-y01", "/h1diff_eic/d17-x01-y01",
+  "/h1diff_eic/d18-x01-y01", "/h1diff_eic/d19-x01-y01",
+]
+
+[plot.data]
+use = false  # no data at the EIC: each ratio over the page's first curve
+
+[plot.figures]
+d12 = { objects = ["d12-x01-y01"] }
+d13 = { objects = ["d13-x01-y01"] }
+d14 = { objects = ["d14-x01-y01"] }
+d15 = { objects = ["d15-x01-y01"] }
+d16 = { objects = ["d16-x01-y01"] }
+d17 = { objects = ["d17-x01-y01"] }
+d18 = { objects = ["d18-x01-y01"] }
+d19 = { objects = ["d19-x01-y01"] }
+
+[plot.looks.energies]
+27x920 = "#000000"
+18x275 = "#0055be"
+18x130 = "#8fb7d7"
+10x275 = "#f7931a"
+10x130 = "#ffcd8e"
+9x275  = "#f73851"
+9x130  = "#ff8ca1"
+5x130  = "#bad812"
+5x275  = "#429705"
+
+# A page per PDF: the beam settings on it, over HERA.
+[plot.sets.energies_curves]
+curves = { energies = "all" }
+
+# A page per beam setting: the PDFs on it, over the setup's own PDF (common_both.toml's colours).
+[plot.sets.pdf_curves_best]
+curves = { pdf = "all" }
+
+[plot.sets.pdf_curves_reproduced]
+curves = { pdf = "all" }
+
+# ── configurations: Pythia 8, proton PDF x beam setting, 45 points each ────────────────────────────
+
+[cfgs.best]
+title       = "Pythia 8 diffraction at the EIC: the best setup"
+description = "Pythia 8 diffractive dijet photoproduction, H1 2015's selection at HERA and the EIC's eight beam settings: the proton's PDF x the beam setting; lepton PDF on (direct photons included), pT-hat min 2, pT0Ref 3.2, QED shower off, H1 Fit B LO, sampleType 4"
+points      = { pdf = "all", energies = "all" }
+fixed       = { generator = "py8", leptonpdf = "lpdfon", ptmin = "pth20" }
+draw        = ["totality", "energies_curves", "pdf_curves_best"]
+
+[cfgs.reproduced]
+title       = "Pythia 8 diffraction at the EIC: the reproduced setup"
+description = "Pythia 8 diffractive dijet photoproduction, H1 2015's selection at HERA and the EIC's eight beam settings: the proton's PDF x the beam setting; lepton PDF off (resolved photons only, the reference figure's setup), pT-hat min 2, pT0Ref 3.2, QED shower off, H1 Fit B LO, sampleType 4"
+points      = { pdf = "all", energies = "all" }
+fixed       = { generator = "py8", leptonpdf = "lpdfoff", ptmin = "pth20" }
+draw        = ["totality", "energies_curves", "pdf_curves_reproduced"]

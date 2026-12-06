@@ -53,7 +53,7 @@ note     = "Whether two curves differ by a factor (the cross section) or in shap
 
 [[report.section]]
 title    = "The beam settings, generator by generator"
-set      = "energies_by_generator"
+set      = "energies_curves"
 pages    = ["*"]
 optional = true
 note     = "A page per generator, the eight beam settings on it."

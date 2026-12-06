@@ -1,0 +1,36 @@
+# zeus_replicas.toml — how far one seed wanders: Pythia 8 at HERA, the same setup under several seeds, each
+# seed its own curve (replicas varied, not combined), against ZEUS 2012.
+#
+#   heimdall run eic/zeus_replicas replicas
+#
+# Everything else is zeus.toml's (cards, ZEUS 2012 analysis, beams) and zeus_plot.toml's. To merge the seeds
+# into one curve instead, add `combine = ["replica"]` to the configuration (guide/scale.md, "Replicas, merged").
+
+[file]
+import = ["zeus", "zeus_plot"]
+
+[errand]
+name        = "zeus_replicas"
+assignment  = "eic"
+configuration = "replicas"
+events      = 100_000
+threads     = 1                       # seeds below are spaced by 1000, far over `threads`: no overlapping blocks
+parallelism = 4
+chain       = [["@generator", "rivet"], "yd2rt"]
+draw        = ["replica_curves"]
+
+# Only the seed changes (zeus.toml's `replica`): every replica is the same physics, a different random stream.
+
+[plot.sets.replica_curves]            # one page, a curve per seed
+pages  = {}
+curves = { replica = "all" }
+
+[cfgs.replicas]
+title       = "Pythia 8, one curve per seed"
+description = "Pythia 8 at HERA, the same setup under five seeds, each drawn as its own curve against ZEUS 2012"
+points      = { replica = ["s1", "s2", "s3", "s4", "s5"] }
+fixed       = { generator = "py8", pdf = "MSHT20lo_as130" }
+draw        = ["replica_curves"]
+
+[report]
+template = "eic/reports/zeus_report"

@@ -1,0 +1,54 @@
+# H1_2015_I1343110: diffractive dijets in photoproduction at HERA, leading proton in the VFPS.
+[file]
+
+[errand]
+library = true
+
+[tools.pythia]
+card   = "{var:pythia_card}"
+output = "events.hepmc"
+
+[tools.rivet]
+input       = "events.hepmc"
+analyses    = ["H1_2015_I1343110"]
+output      = "h1diff.yoda"
+stall_after = 5200
+
+[tools.yd2rt]
+input  = "rivet"
+output = "h1diff.root"
+
+# HERA II: e+ (beam A) on p. H1_2015_I1343110 reads DISKinematics, so the proton along -z is fine.
+[quantities.beams]
+fixed  = "ep"
+points = [
+  { tag = "ep", value = [-11, 2212], label = "$e^{+}p$ (e+ beam A)" },
+  { tag = "pe", value = [2212, -11], label = "$pe^{+}$ (p beam A)" },
+]
+
+
+[quantities.energies]
+fixed  = "27x920"
+points = [
+  { tag = "27x920", value = [27.5, 920], label = "27.5x920 GeV ($\\sqrt{s}$ = 318 GeV)" },
+  { tag = "920x27", value = [920, 27.5], label = "920x27.5 GeV ($\\sqrt{s}$ = 318 GeV)" },
+]
+
+# The proton's PDF. NNPDF 4.0 MC NLO is a check against Pythia's LO MEs.
+# In diffractive events the proton's PDF enters only through the MPI (the gap survival) and the inclusive
+# normalisation; the Pomeron's PDF does the hard process.
+
+[quantities.pdf]
+fixed  = "NNPDF40lo_as01180"
+points = [
+  { tag = "NNPDF40lo_as01180",      value = "NNPDF40_lo_as_01180",       label = "NNPDF 4.0 LO" },
+  # { tag = "NNPDF40MClo_as01180qed", value = "NNPDF40MC_lo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED LO" },
+  # { tag = "MSHT20lo_as130",         value = "MSHT20lo_as130",            label = "MSHT 20 LO 130" },
+  # { tag = "NNPDF40MCnlo_as01180qed", value = "NNPDF40MC_nlo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED NLO" },
+  { tag = "NNPDF23lo",               value = "NNPDF23_lo_as_0130_qed",    label = "NNPDF 2.3 QCD+QED LO" },
+  { tag = "NNPDF23nlo",              value = "NNPDF23_nlo_as_0119_qed",   label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "PDF4LHC21",               value = "PDF4LHC21_40_pdfas",        label = "PDF4LHC21" },
+]
+
+[quantities.pdf.bundles]
+sweep = ["NNPDF40lo_as01180", "NNPDF23lo", "NNPDF23nlo"]

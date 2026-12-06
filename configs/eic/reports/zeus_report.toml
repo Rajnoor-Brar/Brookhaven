@@ -71,7 +71,7 @@ note     = "The ratio to ZEUS bin by bin, and whether it drifts from one end of 
 
 [[report.section]]
 title    = "The proton's PDF, generator by generator"
-set      = "pdf_by_generator"
+set      = "pdf_curves"
 pages    = ["d0[1-3]-*"]
 optional = true
 note     = "A page per generator, its PDFs on it: how much the PDF moves each generator against ZEUS."

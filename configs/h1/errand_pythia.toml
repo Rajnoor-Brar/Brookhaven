@@ -1,0 +1,22 @@
+# Pythia 8 alone at HERA against H1 2015 diffractive dijets in photoproduction: the gap-survival treatment
+# (sampleType), the Pomeron PDF, MPI's pT0Ref and the minimal pT of the hard process.
+#
+#   heimdall run h1/errand_pythia                     the configuration [errand].configuration names
+#   heimdall run h1/errand_pythia sampletype_pomset_1M   another
+[file]
+import = ["cm_quantities", "py_quantities", "py_cfgs", "plot"]
+
+[file.vars]
+pythia_card = "py_h1.cmnd"
+
+[errand]
+name        = "pythia"
+assignment  = "h1"
+configuration = "narrow_sweep_1M"
+# events      = 1_000_000                # ~1.3% pass H1's selection: ~26k events, ~75 min a point
+threads     = 1
+parallelism = 24
+# serial=2
+library     = true
+chain       = [["pythia", "rivet"], "yd2rt"]
+draw        = ["totality"]

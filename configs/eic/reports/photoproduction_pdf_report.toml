@@ -7,14 +7,14 @@ template = "photoproduction_report"
 
 [[report.section]]
 title    = "The proton's PDF at each beam setting"
-set      = "pdf_by_energies"
+set      = "pdf_curves"
 pages    = ["*"]
 optional = true
 note     = "A page per beam setting, the PDFs on it, against the first."
 
 [[report.section]]
 title    = "The beam settings, PDF by PDF"
-set      = "energies_by_pdf"
+set      = "energies_curves"
 pages    = ["*"]
 optional = true
 note     = "A page per PDF, the eight beam settings on it."

@@ -1,0 +1,125 @@
+# common_zeus.toml — what the ZEUS errands of the final study share: HERA photoproduction, e+ p at 27.5x920 GeV,
+# against Rivet's ZEUS 2012 inclusive jets (ZEUS_2012_I1116258). The generators and the proton's PDFs are
+# common_both.toml's; the beams, the minimal jet pT, ZEUS's data and its sets are here. Not a run (no [errand] name):
+# zeus_pythia.toml, zeus_sherpa_NLO.toml and zeus_sherpa_LO.toml import it.
+#
+# Cards: zeus.cmnd (Pythia, direct + resolved); zeus.yaml (Sherpa NLO, MC@NLO) and zeus_LO.yaml (Sherpa LO, CKKW),
+# both resolved photoproduction. Retain that difference when reading a generator comparison.
+
+[file]
+import = ["common_both"]
+
+[file.vars]
+pythia_card = "zeus.cmnd"
+sherpa_card = "zeus.yaml"
+
+[tools.rivet]
+input       = "events.hepmc"
+analyses    = ["ZEUS_2012_I1116258"]
+output      = "zeus.yoda"
+stall_after = 5200
+
+[tools.yd2rt]
+input  = "rivet"
+output = "zeus.root"
+
+# HERA ran a positron beam. The positron first, then the proton, as Sherpa wants the lepton first;
+# ZEUS_2012_I1116258 reads DISKinematics::orientation(), so the proton along -z is fine.
+[quantities.beams]
+fixed  = "ep"
+points = [{ tag = "ep", value = [-11, 2212], label = "$e^{+}p$" }]
+
+[quantities.energies]
+fixed  = "27x920"
+points = [{ tag = "27x920", value = [27.5, 920], label = "27.5x920 GeV ($\\sqrt{s}$ = 318 GeV)" }]
+
+# ── the minimal jet pT ─────────────────────────────────────────────────────────────────────────────
+# Pythia's pT-hat (PhaseSpace:pTHatMin) and Sherpa's FastjetFinder jet PTMin (the nearest cut Sherpa has),
+# each its own quantity so that a configuration names the one its generator reads. 6 GeV is the cards' own.
+# The tag is the value x 10 (pth60 = 6.0 GeV) for Pythia, jpt<GeV> for Sherpa.
+[quantities.ptmin]
+description = "Pythia PhaseSpace:pTHatMin (GeV)"
+to     = { pythia = "PhaseSpace:pTHatMin" }
+fixed  = "pth60"
+points = [
+  { tag = "pth60",  value = 6.0,  label = '$\hat{p}_{T}^{\mathrm{min}}$ = 6 GeV' },
+  # { tag = "pth100", value = 10.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 10 GeV' },
+  # { tag = "pth120", value = 12.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 12 GeV' },
+  { tag = "pth130", value = 13.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 13 GeV' },
+  # { tag = "pth160", value = 16.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 16 GeV' },
+  { tag = "pth170", value = 17.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 17 GeV' },
+  # { tag = "pth200", value = 20.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 20 GeV' },
+]
+
+# [quantities.jet_ptmin]
+# description = "Sherpa FastjetFinder minimum jet pT (GeV)"
+# to     = { sherpa = "SELECTORS[0]:FastjetFinder:PTMin" }
+# # fixed  = "jpt06"
+# points = [
+#   # { tag = "jpt04", value = 4.0,  label = "$p_{T}^{min}$ = 4 GeV"},
+#   # { tag = "jpt05", value = 5.0,  label = "$p_{T}^{min}$ = 5 GeV"},
+#   { tag = "jpt06", value = 6.0,  label = "$p_{T}^{min}$ = 6 GeV" },
+#   { tag = "jpt13", value = 13.0, label = "$p_{T}^{min}$ = 13 GeV" }
+# ]
+
+# ── the look: ZEUS's data ──────────────────────────────────────────────────────────────────────────
+# ZEUS_2012_I1116258's objects: d01 dσ/dE_T (-1 < η < 2.5), d02 and d03 dσ/dη (E_T > 17 and 21 GeV),
+# d04-d08 dσ/dE_T in five η ranges, all k_T jets; d09-d12 the same with anti-k_T and SISCone.
+
+[plot.data]
+file   = "rivet:ZEUS_2012_I1116258"
+legend = "ZEUS 2012"
+
+[plot.data.map]                       # each MC object to its data (explicit, never matched by name)
+"d01-x01-y01" = "/REF/ZEUS_2012_I1116258/d01-x01-y01"
+"d02-x01-y01" = "/REF/ZEUS_2012_I1116258/d02-x01-y01"
+"d03-x01-y01" = "/REF/ZEUS_2012_I1116258/d03-x01-y01"
+"d04-x01-y01" = "/REF/ZEUS_2012_I1116258/d04-x01-y01"
+"d05-x01-y01" = "/REF/ZEUS_2012_I1116258/d05-x01-y01"
+"d06-x01-y01" = "/REF/ZEUS_2012_I1116258/d06-x01-y01"
+"d07-x01-y01" = "/REF/ZEUS_2012_I1116258/d07-x01-y01"
+"d08-x01-y01" = "/REF/ZEUS_2012_I1116258/d08-x01-y01"
+"d09-x01-y01" = "/REF/ZEUS_2012_I1116258/d09-x01-y01"
+"d10-x01-y01" = "/REF/ZEUS_2012_I1116258/d10-x01-y01"
+"d11-x01-y01" = "/REF/ZEUS_2012_I1116258/d11-x01-y01"
+"d12-x01-y01" = "/REF/ZEUS_2012_I1116258/d12-x01-y01"
+
+[plot.figures]
+d01 = { objects = ["d01-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d02 = { objects = ["d02-x01-y01"], axes = { y = { range = [0, 1000] } } }
+d03 = { objects = ["d03-x01-y01"], axes = { y = { range = [0, 400] } } }
+d04 = { objects = ["d04-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d05 = { objects = ["d05-x01-y01"], axes = { y = { range = [0.0001, 1000.0] } } }
+d06 = { objects = ["d06-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d07 = { objects = ["d07-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d08 = { objects = ["d08-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d09 = { objects = ["d09-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d10 = { objects = ["d10-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d11 = { objects = ["d11-x01-y01"], axes = { y = { range = [0, 1000] } } }
+d12 = { objects = ["d12-x01-y01"], axes = { y = { range = [0, 1000] } } }
+
+# ── the look: a color per value ───────────────────────────────────────────────────────────────────
+[plot.looks.ptmin]
+pth60  = "#b90279"
+pth100 = "#f92121"
+pth120 = "#6aaa2b"
+pth130 = "#0347a1"
+pth160 = "#9855ea"
+pth170 = "#39dad7"
+pth200 = "#e07700"
+
+[plot.looks.jet_ptmin]
+jpt06 = "#b90279"
+jpt12 = "#f92121"
+jpt04 = "#6aaa2b"
+jpt13 = "#0347a1"
+jpt10 = "#9855ea"
+jpt05 = "#39dad7"
+jpt20 = "#e07700"
+
+# ── sets: one quantity the curves, every other a page ──────────────────────────────────────────────
+[plot.sets.ptmin_curves]              # a page per PDF (x pT0Ref ...): the pT-hat min scan on it
+curves = { ptmin = "all" }
+
+[plot.sets.jet_ptmin_curves]          # a page per PDF (x electron PDF ...): the jet pT-min scan on it
+curves = { jet_ptmin = "all" }

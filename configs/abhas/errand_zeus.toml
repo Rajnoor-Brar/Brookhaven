@@ -1,0 +1,19 @@
+# Abhas's ZEUS 2012 variations (PDF, pT0Ref) against ours, Pythia 8 alone.
+#
+#   heimdall run abhas/errand_zeus                       the configuration [errand].configuration names
+#   heimdall run abhas/errand_zeus abhas_pdf_100k        another (sweep_runs: all six, in order)
+[file]
+import = ["cm_zeus", "py_quantities_zeus", "py_cfgs_zeus", "plot_zeus"]
+
+[file.vars]
+pythia_card = "py_zeus.cmnd"
+
+[errand]
+name          = "zeus"
+assignment    = "abhas"
+configuration = "abhas_100k"
+sweep_runs   = ["abhas_10M", "rajnoor_10M", "vs_10M"]
+threads       = 1
+parallelism   = 24
+library       = true
+chain         = [["pythia", "rivet"], "yd2rt"]

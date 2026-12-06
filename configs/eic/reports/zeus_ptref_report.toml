@@ -8,7 +8,7 @@ template = "zeus_report"
 
 [[report.section]]
 title    = "Pythia's MPI reference scale"
-set      = "ptref_by_pdf"
+set      = "ptref_curves"
 pages    = ["d01-*", "d02-*"]
 columns  = 3
 optional = true
@@ -16,7 +16,7 @@ note     = "A page per PDF: the $p_{T0}^{\\mathrm{ref}}$ scan from 2.4 to 4.0 Ge
 
 [[report.section]]
 title    = "Pythia's MPI reference scale, lepton switch by switch"
-set      = "ptref_by_pdf_lepton"
+set      = "ptref_curves"
 pages    = ["d01-*"]
 columns  = 3
 optional = true
@@ -24,7 +24,7 @@ note     = "A page per PDF and pair of lepton switches: the $p_{T0}^{\\mathrm{re
 
 [[report.section]]
 title    = "The PDFs at each pT0Ref"
-set      = "pdf_by_ptref"
+set      = "pdf_curves"
 pages    = ["d01-*"]
 columns  = 3
 optional = true

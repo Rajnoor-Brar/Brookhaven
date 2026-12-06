@@ -1,0 +1,32 @@
+[file]
+
+[tools.sherpa]
+card   = "{var:sherpa_card}"
+output = "events.hepmc"
+
+# The proton's PDF for Sherpa: beam B, PDF_SET[1] (PDF_SET[0] is the electron's, SaS 2M in the card);
+# MPI_PDF_SET follows PDF_SET. sh_errand.toml takes cm_quantities.toml without its pdf, so this is the only one.
+[quantities.pdf]
+description = "Proton LHAPDF set"
+to = { sherpa = "PDF_SET[1]" }
+fixed = "MSHT20lo_as130"
+points = [
+  # { tag = "NNPDF23lo_as0119", value = "NNPDF23_lo_as_0119_qed", label = "NNPDF 2.3 QCD+QED LO 0.119" },
+  { tag = "NNPDF23lo", value = "NNPDF23_lo_as_0130_qed", label = "NNPDF 2.3 QCD+QED LO" },
+  # { tag = "NNPDF23nlo", value = "NNPDF23_nlo_as_0118_qed", label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "MSHT20lo_as130", value = "MSHT20lo_as130", label = "MSHT 20 LO 130" },
+  # { tag = "MSHT20nlo_as118", value = "MSHT20nlo_as118", label = "MSHT 20 NLO 118" },
+
+
+  # { tag = "MSHT20qed_lo", value = "MSHT20qed_lo", label = "MSHT 20 QED LO" },
+  # { tag = "MSHT20qed_nnlo", value = "MSHT20qed_nnlo", label = "MSHT 20 QED NNLO" },
+
+  # { tag = "NNPDF23nlo_mc", value = "NNPDF23_nlo_as_0118_mc", label = "NNPDF 2.3 NLO MC" },
+  # { tag = "NNPDF40MC_nlo_qed", value = "NNPDF40MC_nlo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED NLO" },
+  # { tag = "NNPDF40MC_lo_qed", value = "NNPDF40MC_lo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED LO" },
+  # { tag = "NNPDF40_nlo_qed", value = "NNPDF40_nlo_as_01180_qed", label = "NNPDF 4.0 QCD+QED NLO" },
+  # { tag = "NNPDF40_nnlo", value = "NNPDF40_nnlo_pdfas", label = "NNPDF 4.0 NNLO" },
+  # { tag = "NNPDF31_nlo_luxqed", value = "NNPDF31_nlo_as_0118_luxqed", label = "NNPDF 3.1 luxQED NLO" },
+  # { tag = "PDF4LHC21mc", value = "PDF4LHC21_mc_pdfas", label = "PDF4LHC21 MC" },
+  # { tag = "PDF4LHC21", value = "PDF4LHC21_40_pdfas", label = "PDF4LHC21" },
+]

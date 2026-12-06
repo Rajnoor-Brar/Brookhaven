@@ -33,7 +33,7 @@ shards = 10                               # one Rivet reads ~1,500 ev/s; 12 thre
 serial        = 1
 name          = "zeus_seeds"
 assignment    = "PhotoProduction"
-run           = "default"
+configuration = "default"
 events        = 1_000_000                 # per seed, as the paper's per PDF
 threads       = 12                        # Pythia's; with rivet's 10 shards it fills the 24 hardware threads
 chain         = [["pythia", "rivet"]]
@@ -59,7 +59,6 @@ points = [
 ]
 
 [plot]                                    # over zeus_validation's
-backend = ["root", "yoda"]
 
 [plot.data]
 legend = "ZEUS 2012"

@@ -1,0 +1,202 @@
+# zeus_validation.toml — Pythia 8 and Sherpa 3 at HERA across proton PDFs, MPI on and off, against ZEUS 2012.
+#
+#   heimdall run eic/zeus_validation                     generators x PDFs (the Runs 01 to 14)
+#   heimdall run eic/zeus_validation generator_pdf_mpi   the same, MPI on and off
+#   heimdall run eic/zeus_validation validation          Pythia, Sherpa NLO and LO x pT-min x PDFs (120 points)
+#   heimdall report eic/reports/zeus_report.toml <Run>           its report (zeus_report.toml)
+#
+# The beams, every quantity, Rivet and cards are zeus.toml's; the look and sets zeus_plot.toml's.
+
+[file]
+import = ["zeus", "zeus_plot"]
+
+[errand]
+name        = "zeus"
+assignment  = "eic"
+configuration = "validation"
+events      = 1_000_000                 # as Run 14
+threads     = 1
+serial      = 3
+parallelism = 15
+chain       = [["@generator", "rivet"], "yd2rt"]
+draw        = ["totality"]            # the sets each configuration draws, unless it names its own
+library = true
+# Multiple interactions on or off, each generator by its own switch: Pythia's PartonLevel:MPI, Sherpa's
+# multiple-interaction handler (Amisic, or None). A point has one generator and reads its field alone, so
+# on/off is one axis. Not fixed: left out of a configuration, the card's own stands (Pythia on, Sherpa None).
+[quantities.mpi]
+fields = { py8 = { pythia = "PartonLevel:MPI" }, sherpa = { sherpa = "MI_HANDLER" } }
+points = [
+  { tag = "nompi", py8 = "off", sherpa = "None",   label = "no MPI" },
+  { tag = "mpi",   py8 = "on",  sherpa = "Amisic", label = "MPI" },
+]
+
+# ── the generators: Pythia 8, Sherpa 3 NLO (zeus.yaml: MC@NLO, no MPI, DR 0.8) and Sherpa 3 LO (zeus_LO.yaml:
+# CKKW, Amisic, DR 0.4). Two setups of one tool are two tool tables, chosen by @generator (guide/chains.md).
+[tools.sherpa_lo]
+uses        = "sherpa"
+card        = "zeus_LO.yaml"
+output      = "events.hepmc"
+stall_after = 5200
+
+[quantities.generator]
+fixed  = "sh3"
+points = [
+  { tag = "py8",   value = "pythia",    label = "Pythia 8.318" },
+  { tag = "sh3",   value = "sherpa",    label = "Sherpa 3.0.5 NLO" },
+  { tag = "sh3lo", value = "sherpa_lo", label = "Sherpa 3.0.5 LO" },
+]
+
+# Sherpa's electron (resolved photon) PDF, a compound (as zeus_sherpa.toml's).
+[quantities.electron_pdf]
+description = "Sherpa's electron (resolved photon) PDF: its library and set, for the hard process and MPI"
+points = [
+  { tag = "SAS2M",  library = "SASGSherpa", set = "SAS2M",  mpi_library = "SASGSherpa", mpi_set = "SAS2M",  label = "SaS 2M" },
+  { tag = "CJKLLO", library = "CJKSherpa",  set = "CJKLLO", mpi_library = "CJKSherpa",  mpi_set = "CJKLLO", label = "CJK LO" },
+]
+[quantities.electron_pdf.fields]
+library     = { sherpa = "PDF_LIBRARY[0]" }
+set         = { sherpa = "PDF_SET[0]" }
+mpi_library = { sherpa = "MPI_PDF_LIBRARY[0]" }
+mpi_set     = { sherpa = "MPI_PDF_SET[0]" }
+
+# ── configurations ─────────────────────────────────────────────────────────────────────────────────
+# Fixed, unless a configuration says otherwise: Sherpa 3, MSHT 20 LO, the cards' MPI. The quantities are zeus.toml's.
+
+[cfgs.generators]
+title       = "Pythia 8 and Sherpa 3"
+description = "Pythia 8 and Sherpa 3 at HERA, compared with ZEUS 2012 inclusive-jet data"
+points      = { generator = ["py8", "sh3"] }
+
+[cfgs.pdf]
+title       = "Sherpa 3 across proton PDFs"
+description = "The proton's PDF, Sherpa 3 at HERA, compared with ZEUS 2012"
+points      = { pdf = ["NNPDF23lo", "NNPDF23nlo", "MSHT20lo_as130", "MSHT20qed_lo", "MSTW08lo", "MSTW08lo90cl", "PDF4LHC21", "NNPDF40nnlo_hessian_pdfas"] }
+fixed       = { generator = "sh3" }
+
+[cfgs.generator_pdf]
+title       = "Pythia 8 and Sherpa 3 across proton PDFs"
+description = "Generators x proton PDFs at HERA; interpret the direct/resolved modelling difference"
+points      = { generator = ["py8", "sh3"], pdf = ["NNPDF23lo", "NNPDF23nlo", "MSHT20lo_as130", "MSHT20qed_lo", "MSTW08lo", "MSTW08lo90cl", "PDF4LHC21", "NNPDF40nnlo_hessian_pdfas"] }
+plot_points = ["generator"]
+draw        = ["totality", "generator_curves", "pdf_curves"]
+
+[cfgs.generator_pdf_mpi]
+title       = "Generators x PDFs, MPI on and off"
+description = "Generators x proton PDFs x MPI on/off at HERA, against ZEUS 2012"
+points      = { generator = ["py8", "sh3"], pdf = ["NNPDF23lo", "NNPDF23nlo", "MSHT20lo_as130", "MSHT20qed_lo", "MSTW08lo", "MSTW08lo90cl", "PDF4LHC21", "NNPDF40nnlo_hessian_pdfas"], mpi = ["nompi", "mpi"] }
+plot_points = ["generator", "mpi"]
+draw        = ["totality", "mpi_pythia_few", "mpi_sherpa_few", "mpi_curves"]
+
+
+# ── the pT-min study: Pythia 8, Sherpa NLO and Sherpa LO ───────────────────────────────────────────
+# 3 PDFs x 5 pT-min x 8 generator rows = 120 points. Pythia's rows vary the lepton PDF (the lepton's QED shower
+# off, pT0Ref 3.2 GeV); Sherpa's rows (each card) vary the electron PDF and MPI as the three allowed pairs
+# (CJK LO is not run with MPI). Run at fewer events: heimdall run eic/zeus_validation validation --set errand.events=…
+[cfgs.validation]
+title       = "Pythia 8, Sherpa NLO and Sherpa LO: pT-min x PDFs, lepton PDF, MPI, electron PDF"
+description = "Pythia 8 (lepton PDF on/off, QED shower off, pT0Ref 3.2) and Sherpa 3 NLO and LO (MPI x electron PDF) at pT-min 6, 12, 13, 16, 17 GeV x MSTW08 LO, MSHT20 LO 130 and NNPDF 2.3 LO, against ZEUS 2012"
+points      = [
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "MSTW08lo", pthatmin = "pth60" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "MSTW08lo", pthatmin = "pth130" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "MSTW08lo", pthatmin = "pth160" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "MSTW08lo", pthatmin = "pth170" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "MSHT20lo_as130", pthatmin = "pth60" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "MSHT20lo_as130", pthatmin = "pth130" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "MSHT20lo_as130", pthatmin = "pth160" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "MSHT20lo_as130", pthatmin = "pth170" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "NNPDF23lo", pthatmin = "pth60" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "NNPDF23lo", pthatmin = "pth130" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "NNPDF23lo", pthatmin = "pth160" },
+  { generator = "py8", leptonpdf = "lpdfon", pdf = "NNPDF23lo", pthatmin = "pth170" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "MSTW08lo", pthatmin = "pth60" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "MSTW08lo", pthatmin = "pth130" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "MSTW08lo", pthatmin = "pth160" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "MSTW08lo", pthatmin = "pth170" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "MSHT20lo_as130", pthatmin = "pth60" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "MSHT20lo_as130", pthatmin = "pth130" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "MSHT20lo_as130", pthatmin = "pth160" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "MSHT20lo_as130", pthatmin = "pth170" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "NNPDF23lo", pthatmin = "pth60" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "NNPDF23lo", pthatmin = "pth130" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "NNPDF23lo", pthatmin = "pth160" },
+  { generator = "py8", leptonpdf = "lpdfoff", pdf = "NNPDF23lo", pthatmin = "pth170" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth60" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth130" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth160" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth170" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth60" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth130" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth160" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth170" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth60" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth130" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth160" },
+  { generator = "sh3", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth170" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth60" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth130" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth160" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth170" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth60" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth130" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth160" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth170" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth60" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth130" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth160" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth170" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", pthatmin = "pth60" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", pthatmin = "pth130" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", pthatmin = "pth160" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", pthatmin = "pth170" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", pthatmin = "pth60" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", pthatmin = "pth130" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", pthatmin = "pth160" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", pthatmin = "pth170" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", pthatmin = "pth60" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", pthatmin = "pth130" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", pthatmin = "pth160" },
+  { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", pthatmin = "pth170" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth60" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth130" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth160" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth170" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth60" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth130" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth160" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth170" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth60" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth130" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth160" },
+  { generator = "sh3lo", electron_pdf = "CJKLLO", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth170" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth60" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth130" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth160" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSTW08lo", pthatmin = "pth170" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth60" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth130" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth160" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth170" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth60" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth130" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth160" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "nompi", pdf = "NNPDF23lo", pthatmin = "pth170" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", pthatmin = "pth60" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", pthatmin = "pth130" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", pthatmin = "pth160" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSTW08lo", pthatmin = "pth170" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", pthatmin = "pth60" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", pthatmin = "pth130" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", pthatmin = "pth160" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "MSHT20lo_as130", pthatmin = "pth170" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", pthatmin = "pth60" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", pthatmin = "pth130" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", pthatmin = "pth160" },
+  { generator = "sh3lo", electron_pdf = "SAS2M", mpi = "mpi", pdf = "NNPDF23lo", pthatmin = "pth170" },
+]
+fixed       = { ptref = "pt32", qedl = "qedLoff" }
+draw        = ["totality", "pthatmin_curves", "pthatmin_py8_sh3lo", "pthatmin_py8_sh3", "pthatmin_sh3lo_sh3", "pthatmin_generators", "py8_lpdf", "py8_lpdf_pthatmin", "py8_lpdf_pdf", "sherpa_mpi_epdf", "mpi_epdf_lpdf"]
+
+
+[report]
+template = "eic/reports/zeus_validation_report"

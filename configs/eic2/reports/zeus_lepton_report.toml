@@ -1,0 +1,15 @@
+# zeus_lepton_report.toml — zeus_report.toml, then the lepton's QED shower and PDF: for a Run of zeus_pythia
+# pythia_qed_lepton.
+#
+#   heimdall report eic/reports/zeus_lepton_report.toml eic/zeus_pythia/<NN>_pythia_qed_lepton
+
+[report]
+template = "zeus_report"
+
+[[report.section]]
+title    = "The lepton's QED shower and PDF"
+set      = "qed_lepton_by_pdf"
+pages    = ["d01-*", "d02-*"]
+optional = true
+note     = """A page per PDF: the colour the lepton PDF's, the line the QED shower's. With the lepton PDF off, the \
+direct processes have no photon."""

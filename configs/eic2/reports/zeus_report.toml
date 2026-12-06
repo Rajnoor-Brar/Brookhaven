@@ -1,0 +1,94 @@
+# zeus_report.toml — the ZEUS validation's report, for any Run of zeus_validation, zeus_pythia and zeus_sherpa:
+# each errand file's [report] template names it, so a job writes it beside the Run's plot.toml. It shows only
+# what every such Run has (the PDFs, ZEUS's twelve objects); what only some Runs have is in a recipe that lays its
+# sections over this one:
+#
+#   zeus_validation_report.toml   Pythia against Sherpa       (zeus_validation: its errand file's template)
+#   zeus_mpi_report.toml      MPI on and off              (zeus_validation generator_pdf_mpi)
+#   zeus_ptref_report.toml    Pythia's pT0Ref scan        (zeus_pythia pdf_ptref, pdf_ptref_qed_lepton)
+#   zeus_lepton_report.toml   the lepton's QED and PDF    (zeus_pythia pythia_qed_lepton, pdf_ptref_qed_lepton)
+#   zeus_jets_report.toml     Sherpa's jet finder         (zeus_sherpa)
+#
+#   heimdall report eic/reports/zeus_report.toml eic/zeus_validation/14_generator_pdf
+#   heimdall report eic/reports/zeus_ptref_report.toml eic/zeus_pythia/01_pdf_ptref
+#   heimdall report eic/reports/zeus_report.toml <Run> --list            what it would hold; nothing written
+#   heimdall report eic/reports/zeus_report.toml <Run> -o <folder>       built elsewhere than reports/
+#
+# What it holds, in order: what was run; how the numbers are made (Heimdall writes it); the numbers (the
+# leaderboard, the marginals: one axis at a time, the others averaged over; each category's ranking); the
+# spectra along one axis at a time (the PDFs); the rest of the analysis; each page's bars.
+# Every key: Heimdall's docs/reference/settings/report.md.
+
+[report]
+title    = "ZEUS inclusive jets in photoproduction: {title}"
+subtitle = "$e^{+}p$ at $\\sqrt{s}$ = 318 GeV against ZEUS 2012 (ZEUS_2012_I1116258) · {errand}, {configuration}"
+columns  = 2
+contents = true
+
+# ── what was run ──────────────────────────────────────────────────────────────────────────────────
+
+[[report.section]]
+title = "What was run"
+tools = ["*"]
+hide  = ["Random:seed", "RANDOM_SEED", "*SEED*"]   # what varies only by its seed
+note  = """Each tool's card as every point read it, then what varied from point to point. Pythia runs direct and \
+resolved photoproduction; Sherpa the resolved part alone: keep that in mind wherever the two meet on a page."""
+
+# ── the numbers ───────────────────────────────────────────────────────────────────────────────────
+
+[[report.section]]
+title = "Leaderboard"
+stats = ["leaderboard"]
+note  = """Every point against ZEUS 2012 over the twelve objects: its loss (0 is as good as the thresholds ask), \
+its worst page, and how much of its loss each category makes."""
+
+[[report.section]]
+title = "One axis at a time"
+stats = ["marginals"]
+note  = """For each quantity the Run varies, the loss of the points having each value, the other axes averaged \
+over: which value is best, by how much against the next, and which are within two standard errors of it."""
+
+[[report.section]]
+title    = "Is it compatible with the data?"
+stats    = ["category:compatibility"]
+optional = true
+note     = "χ² and the Poisson deviance against ZEUS, bin errors counted."
+
+[[report.section]]
+title    = "Does it hold the cross section?"
+stats    = ["category:normalisation"]
+optional = true
+note     = "The yield against ZEUS's, whatever the shape: how far off the integrated cross section is."
+
+[[report.section]]
+title    = "Does it hold the shape?"
+stats    = ["category:accuracy", "category:trend"]
+optional = true
+note     = "The ratio to ZEUS bin by bin, and whether it drifts from one end of the axis to the other (too hard in $E_T$, say)."
+
+# ── the spectra, one axis at a time ───────────────────────────────────────────────────────────────
+# d01: dσ/dE_T; d02, d03: dσ/dη above 17 and 21 GeV — the inclusive k_T spectra.
+
+[[report.section]]
+title    = "The proton's PDF, generator by generator"
+set      = "pdf_curves"
+pages    = ["d0[1-3]-*"]
+optional = true
+note     = "A page per generator, its PDFs on it: how much the PDF moves each generator against ZEUS."
+
+# ── the rest of the analysis ──────────────────────────────────────────────────────────────────────
+
+[[report.section]]
+title = "$E_T$ in $\\eta$ ranges"
+pages = ["d0[4-8]-*"]
+note  = "$d\\sigma/dE_T$ in five ranges of $\\eta$, from $-1 < \\eta < 0$ to $2 < \\eta < 2.5$, $k_T$ jets; every point."
+
+[[report.section]]
+title = "Anti-$k_T$ and SISCone"
+pages = ["d09-*", "d1[0-2]-*"]
+note  = "The same jets by anti-$k_T$ and SISCone: $d\\sigma/dE_T$ (d09, d10), then $d\\sigma/d\\eta$ above 17 GeV (d11, d12); every point."
+
+[[report.section]]
+title = "Page by page"
+bars  = ["d0[1-3]-*"]
+note  = "Each inclusive spectrum's numbers, a bar graph a page: a bar a curve, a panel a metric."

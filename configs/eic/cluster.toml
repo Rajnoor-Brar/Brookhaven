@@ -1,0 +1,23 @@
+# cluster.toml — [cluster]: the Slurm settings `heimdall cluster` reads (imported by zeus_sherpa_NLO.toml).
+#
+#   heimdall cluster eic/zeus_sherpa_NLO epdf_pdf --dry-run    write the job scripts, print the sbatch lines
+#   heimdall cluster eic/zeus_sherpa_NLO epdf_pdf              submit (one configuration per submission)
+#   heimdall cluster eic/zeus_sherpa_NLO epdf_pdf --status     each point: complete, running, pending, failed
+#   heimdall cluster eic/zeus_sherpa_NLO epdf_pdf --cancel     scancel the latest submission
+#
+# Site-specific keys (account, partition, setup = ["module load ..."]) belong in heimdall.toml [cluster] or the
+# machine root's machine.toml, not here. TIME IS A GUESS: check one point's wall time and set it.
+
+# [file]
+
+# [cluster]
+# time        = "24:00:00"      # each point's limit (required)
+# memory      = "8G"            # per job
+# max_running = 20              # the points array's throttle (--array=1-N%20); 0: no limit
+
+# [cluster.pre]
+# time = "00:30:00"
+
+# [cluster.finish]              # combined groups, post tools, plots
+# time   = "02:00:00"
+# memory = "16G"

@@ -1,0 +1,69 @@
+# The card is py_h1.cmnd (e+ as beam A, side 1, lepton PDF on); the run's beams, photon beam and side say it as
+# Abhas's card (abhas_h1.cmnd) has it. Pythia only: Sherpa 3.0.5 has no hard-diffraction framework.
+[file]
+
+# MPI's reference scale and MPI on or off. Abhas: 3.0, 3.2, 3.4 GeV and each with MPI off (pgp2/h1_ptref; his
+# 3.2 and 3.4 off runs). With MPI off the pT0Ref changes nothing (the tags "off" are copies, 18 points in all).
+# Ours: 3.2 GeV (the ZEUS tune) and 3.6, 3.7, 3.8 (the H1 plateau, h1/pythia's 03_narrow_sweep_1M).
+[quantities.ptref]
+description = "Pythia MPI pT0Ref (GeV), and MPI on or off"
+fields = { ptref = { pythia = "MultipartonInteractions:pT0Ref" }, mpi = { pythia = "PartonLevel:MPI" } }
+fixed  = "pt30"
+points = [
+  { tag = "pt30",    ptref = 3.0, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 3.0 GeV, w/ MPI" },
+  { tag = "pt30off", ptref = 3.0, mpi = "off", label = "$p_{T0}^{\\mathrm{ref}}$ = 3.0 GeV, w/o MPI" },
+  { tag = "pt32",    ptref = 3.2, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 3.2 GeV, w/ MPI" },
+  { tag = "pt32off", ptref = 3.2, mpi = "off", label = "$p_{T0}^{\\mathrm{ref}}$ = 3.2 GeV, w/o MPI" },
+  { tag = "pt34",    ptref = 3.4, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 3.4 GeV" },
+  { tag = "pt34off", ptref = 3.4, mpi = "off", label = "$p_{T0}^{\\mathrm{ref}}$ = 3.4 GeV, w/o MPI" },
+  { tag = "pt36",    ptref = 3.6, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 3.6 GeV" },
+  { tag = "pt37",    ptref = 3.7, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 3.7 GeV" },
+  { tag = "pt38",    ptref = 3.8, mpi = "on",  label = "$p_{T0}^{\\mathrm{ref}}$ = 3.8 GeV" },
+]
+
+# The two setups. abhas: his card (lepton PDF off, sampleType 1: inclusive, MPI-unchecked, Photon:ProcessType 0; with
+# the lepton PDF off the direct part has no photon, so it is the resolved one). rajnoor: h1/pythia's plateau (lepton
+# PDF on, sampleType 4: exclusive, MPI-checked, resolved photons).
+[quantities.setup]
+description = "Whose settings: the lepton PDF, Diffraction:sampleType and the photon process"
+fields = { lpdf = { pythia = "PDF:lepton" }, sampletype = { pythia = "Diffraction:sampleType" }, processtype = { pythia = "Photon:ProcessType" } }
+fixed  = "rajnoor"
+points = [
+  { tag = "abhas",   lpdf = "off", sampletype = 1, processtype = 0, label = "Abhas: lepton PDF off, sampleType 1" },
+  { tag = "rajnoor", lpdf = "on",  sampletype = 4, processtype = 1, label = "ours: lepton PDF on, sampleType 4" },
+]
+
+# Abhas's pT-hat min 4 GeV; ours 3.5 GeV (the plateau's 3.3 to 3.5).
+[quantities.ptmin]
+description = "Pythia PhaseSpace:pTHatMin (GeV)"
+to     = { pythia = "PhaseSpace:pTHatMin" }
+fixed  = "pth35"
+points = [
+  { tag = "pth35", value = 3.5, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 3.5 GeV' },
+  { tag = "pth40", value = 4.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 4 GeV' },
+]
+
+# Diffraction:hardDiffSide: which beam is diffractively excited, the Pomeron coming from the other: 1 beam A excited,
+# 2 beam B excited. With p as beam A the Pomeron from the proton is side 2 (Abhas's hardDiffSide = 2).
+[quantities.side]
+description = "Pythia Diffraction:hardDiffSide (1: beam A excited, 2: beam B excited)"
+to     = { pythia = "Diffraction:hardDiffSide" }
+fixed  = "s2"
+points = [
+  { tag = "s1", value = 1, label = "beam A excited" },
+  { tag = "s2", value = 2, label = "beam B excited" },
+]
+
+# The photon flux follows the lepton: PDF:beamB2gamma with e+ as beam B (Abhas's PDF:lepton2gamma, with the proton
+# as the other beam).
+[quantities.photonbeam]
+description = "Pythia's photon beam: the lepton that carries the photon flux (PDF:beamA2gamma, PDF:beamB2gamma)"
+fixed  = "gamB"
+points = [
+  { tag = "gamA", gammaA = "on",  gammaB = "off", label = "photon from beam A" },
+  { tag = "gamB", gammaA = "off", gammaB = "on",  label = "photon from beam B" },
+]
+
+[quantities.photonbeam.fields]
+gammaA = { pythia = "PDF:beamA2gamma" }
+gammaB = { pythia = "PDF:beamB2gamma" }
