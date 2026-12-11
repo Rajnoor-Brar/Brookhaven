@@ -1,0 +1,57 @@
+[file]
+
+[cfgs.test_sweep]
+title       = "Sherpa 3: resolved vs direct"
+description = "Compare Sherpa resolved (shz_resolved.yaml) and direct (shz_direct.yaml) photoproduction at fixed proton PDF"
+points      = [{ generator = "sherpa_resolved" , ptmin = "all", jet_dr = "all", epdf = "all"   }, 
+               { generator = "sherpa_direct"    , ptmin = "all", jet_dr = "all", epdf = "None"}]
+events      = [100_000, 1_000_000, 10_000_000 ]
+draw        = ["totality", "generator_curves","ptmin_curves","dr_curves"]
+
+[cfgs.generators]
+title       = "Sherpa 3: combined, direct, and resolved"
+description = "Sherpa combined (shz_zeus.yaml), direct (shz_direct.yaml), and resolved (shz_resolved.yaml) at fixed proton PDF"
+points      = "generator"
+events      = [100_000, 1_000_000, 10_000_000 ]
+draw        = ["totality", "generator_curves"]
+
+[cfgs.pdf]
+title       = "Sherpa 3: generators x proton PDFs"
+description = "Sherpa combined, direct, and resolved across PDF4LHC21, NNPDF 2.3 LO/NLO, and MSHT 20 LO/NLO"
+points      = { generator = "all", pdf = "all" }
+events      = [100_000, 1_000_000, 10_000_000 ]
+draw        = ["totality", "pdf_curves", "generator_curves"]
+
+[cfgs.epdf]
+title       = "Sherpa 3: resolved photon PDFs vs direct"
+description = "Vary photon PDF (SaS 2M, CJK LO) for resolved Sherpa alongside direct Sherpa"
+points      = [
+  { generator = "sherpa_resolved", epdf = "all" },
+  { generator = "sherpa_direct" },
+]
+events      = [100_000, 1_000_000, 10_000_000 ]
+draw        = ["totality"]
+
+[cfgs.dr]
+title       = "Sherpa 3: generators x jet DR"
+description = "Sherpa combined, direct, and resolved across jet DR (0.1, 0.2, 0.4)"
+points      = { generator = "all", jet_dr = "all" }
+events      = [100_000, 1_000_000, 10_000_000 ]
+draw        = ["totality", "dr_curves", "generator_curves"]
+
+[cfgs.ptmin]
+title       = "Sherpa 3: generators x jet pTmin"
+description = "Sherpa combined, direct, and resolved across jet pTmin (13, 15, 17 GeV)"
+points      = { generator = "all", jet_ptmin = "all" }
+events      = [100_000, 1_000_000, 10_000_000 ]
+draw        = ["totality", "ptmin_curves", "generator_curves"]
+
+[cfgs.sweep]
+title       = "Sherpa 3: full parameter sweep (generator x PDF x photon PDF x DR x pTmin)"
+description = "Sweep generator (sherpa, sherpa_direct, sherpa_resolved), proton PDFs, jet DR (0.1, 0.2, 0.4), jet pTmin (13, 15, 17 GeV), with photon PDF varied only on resolved"
+points      = [
+  { generator = "sherpa_resolved", epdf = "all", pdf = "all", jet_dr = "all", jet_ptmin = "all" },
+  { generator = ["sherpa", "sherpa_direct"], pdf = "all", jet_dr = "all", jet_ptmin = "all" },
+]
+events      = [100_000, 1_000_000, 10_000_000 ]
+draw        = ["totality"]

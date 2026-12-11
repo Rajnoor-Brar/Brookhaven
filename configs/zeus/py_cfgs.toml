@@ -1,5 +1,13 @@
 [file]
 
+[cfgs.nlo_lpdf_pdf]
+title = "Pythia 8: proton PDFs, lepton PDF on/off"
+description = "Proton PDF scan for HERA photoproduction against ZEUS 2012, lepton PDF on/off"
+points = { pdf = "nlo", lepton_process = ["lpdfon_mix","lpdfoff_mix"]}
+fixed = { ptref = "pt32", pthatmin = "pth13" }
+events = [10_000, 100_000, 1_000_000, 10_000_000]
+
+
 [cfgs.pdf]
 title = "Pythia 8: proton PDFs"
 description = "Proton PDF scan for HERA photoproduction against ZEUS 2012"
@@ -37,8 +45,8 @@ events = [10_000, 100_000, 1_000_000, 10_000_000]
 [cfgs.focus]
 title = "Pythia 8: focused PDF x pT0Ref x pT-hat minimum"
 description = "Seven proton PDFs, pT0Ref 2.6-3.4 GeV, pT-hat minimum 12-14 GeV; lepton PDF on, resolved + direct"
-points = { pdf = "focus", ptref = "focus", pthatmin = "focus" }
-fixed = { lepton_process = "lpdfon_mix" }
+points = { pdf = "focus", pthatmin = "focus" , lepton_process = "all"}
+fixed = { ptref = "pt32" }
 events = [10_000, 100_000, 1_000_000, 10_000_000]
 draw = ["totality", "focus_pdf", "focus_ptref", "focus_pthatmin"]
 

@@ -1,0 +1,60 @@
+POLARIZATION:
+  BEAM_1: 0
+  BEAM_2: 0
+
+TAGS:
+  LGEN: OpenLoops
+
+MI_HANDLER: Amisic
+
+AMISIC:
+  PT_0(ref): 3.2
+
+PDF_LIBRARY: [SASGSherpa, LHAPDFSherpa]
+PDF_SET: [SAS2M, NNPDF23_lo_as_0130_qed]
+
+SHOWER_GENERATOR: CSS
+
+SHOWER:
+  KIN_SCHEME: 1
+
+SCALES: METS{H_T2/4}{H_T2/4}{H_T2/4}
+
+PROCESSES:
+  - 93 93 -> 93 93 93{1}:         # Resolved Process, Photon as a parton composed jet
+      Order: {QCD: 2, EW: 0}
+      NLO_Order: {QCD: 1, EW: 0}
+      NLO_Mode: MC@NLO
+      ME_Generator: Amegic
+      Loop_Generator: $(LGEN)
+      RS_ME_Generator: Comix
+
+  - 22 93 -> 93 93 93{1}:         # Direct Process
+      Order: {QCD: 1, EW: 1}
+      NLO_Order: {QCD: 1, EW: 0}
+      NLO_Mode: MC@NLO
+      ME_Generator: Amegic
+      Loop_Generator: $(LGEN)
+      RS_ME_Generator: Comix
+
+BEAM_SPECTRA: [EPA, Monochromatic]
+EPA:
+  Q2Max: 1.0
+
+NLO_Mode: MC@NLO
+
+ME_GENERATORS:
+  - Comix
+  - Amegic
+  - $(LGEN)
+
+SELECTORS:
+  - FastjetFinder:
+      Algorithm: kt
+      N: 1
+      PTMin: 13
+      DR:    0.4
+      EtaMax: 2.6
+
+EVENT_GENERATION_MODE: Weighted
+OVERWEIGHT_THRESHOLD: 10

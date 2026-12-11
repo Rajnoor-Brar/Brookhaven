@@ -25,6 +25,7 @@ fixed = "27x920"
 points = [{ tag = "27x920", value = [27.5, 920], label = "27.5x920 GeV ($\\sqrt{s}$ = 318 GeV)" }]
 
 [quantities.pdf]
+label = "Proton PDF"
 description = "Proton LHAPDF set"
 fixed = "NNPDF23lo"
 points = [
@@ -40,14 +41,20 @@ points = [
   { tag = "MSHT20lo_as130", value = "MSHT20lo_as130", label = "MSHT 20 LO 130" },
   { tag = "NNPDF40MC_lo_qed", value = "NNPDF40MC_lo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED LO" },
   { tag = "NNPDF40MC_nlo_qed", value = "NNPDF40MC_nlo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED NLO" },
+
+  { tag = "NNPDF31_nnlo_luxqed", value = "NNPDF31_nnlo_as_0118_luxqed", label = "NNPDF 3.1 NNLO 0118 LUXQED" },
+  { tag = "NNPDF31_nlo", value = "NNPDF31_nlo_as_0118", label = "NNPDF 3.1 NLO 0118" },
+  { tag = "NNPDF31_nlo_luxqed", value = "NNPDF31_nlo_as_0118_luxqed", label = "NNPDF 3.1 NLO 0118 LUXQED" },
+  { tag = "NNPDF31_nlo_pdfas", value = "NNPDF31_nlo_pdfas", label = "NNPDF 3.1 NLO PDFAS" },
 ]
 
 [quantities.pdf.bundles]
 focus = [ "NNPDF23lo",
-          "NNPDF23nlo", 
+          # "NNPDF23nlo", 
           "NNPDF40_lo", 
-          "NNPDF40MC_nlo_qed",
-          "NNPDF40_nnlo_qed",
-          "PDF4LHC21", 
+          # "NNPDF40MC_nlo_qed",
+          # "NNPDF40_nnlo_qed",
+          # "PDF4LHC21", 
           "MSHT20lo_as130"
    ]
+nlo = ["PDF4LHC21", "NNPDF23nlo", "NNPDF40_nlo", "NNPDF40_nlo_qed", "NNPDF40_nnlo_qed", "NNPDF31_nlo", "NNPDF31_nlo_luxqed", "NNPDF31_nlo_pdfas" , "NNPDF31_nnlo_luxqed" ]

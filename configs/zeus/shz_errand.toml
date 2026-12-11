@@ -1,0 +1,25 @@
+[file]
+import = ["shz_quantities", "shz_cfgs", "shz_plot"]
+
+[file.vars]
+sherpa_card          = "shz_zeus.yaml"
+sherpa_direct_card   = "shz_direct.yaml"
+sherpa_resolved_card = "shz_resolved.yaml"
+
+[errand]
+name          = "shz"
+assignment    = "zeus"
+configuration = "test_sweep_1M"
+threads       = 1
+parallelism   = 20
+library       = true
+shards        = 4
+chain         = [["@generator", "rivet"], "yd2rt"]
+
+[slurm]
+time        = "22:00:00"
+stop_before = "30m"
+sync        = ["lab"]
+
+[slurm.finish]
+time = "02:00:00"

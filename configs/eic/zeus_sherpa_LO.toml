@@ -17,7 +17,7 @@ sherpa_card = "zeus_LO.yaml"
 [errand]
 name        = "test_zy_sh_LO"
 assignment  = "eic"
-configuration = "mpi_epdf"
+configuration = "epdf_jet_ptmin"
 sweep_runs  = false                    # every configuration below, in file order
 events      = 1_000_000
 # serial = 2
@@ -45,9 +45,9 @@ handler = { sherpa = "MI_HANDLER" }
 description = "Sherpa's electron (resolved photon) PDF: its library and set, for the hard process and MPI"
 fixed  = "SAS2M"
 points = [
-  { tag = "None"  , library = "None", set = "None", mpi_library = "None", mpi_set = "None", label = "No ePDF"},
+  # { tag = "None"  , library = "None", set = "None", mpi_library = "None", mpi_set = "None", label = "No ePDF"},
   { tag = "SAS2M",  library = "SASGSherpa", set = "SAS2M",  mpi_library = "SASGSherpa", mpi_set = "SAS2M",  label = "SaS 2M" },
-  # { tag = "CJKLLO", library = "CJKSherpa",  set = "CJKLLO", mpi_library = "CJKSherpa",  mpi_set = "CJKLLO", label = "CJK LO" },
+  { tag = "CJKLLO", library = "CJKSherpa",  set = "CJKLLO", mpi_library = "CJKSherpa",  mpi_set = "CJKLLO", label = "CJK LO" },
 ]
 [quantities.electron_pdf.fields]
 library     = { sherpa = "PDF_LIBRARY[0]" }
@@ -103,12 +103,12 @@ curves = { pdf = "all", electron_pdf = "all" }
 # fixed       = { generator = "sh3", jet_ptmin = "jpt06", jet_dr = "dr04", mpi = "mpi" }
 # draw        = ["totality", "electron_pdf_curves", "pdf_curves", "electron_pdf_pdf_together"]
 
-# [cfgs.epdf_jet_ptmin]
-# title       = "Sherpa 3 (LO): electron PDF x jet pT-min"
-# description = "Sherpa 3 (LO) at HERA: the electron's PDF x FastjetFinder PTMin, a curve per value of each in turn; proton PDF, DR and MPI fixed"
-# points      = { electron_pdf = "all", jet_ptmin = "all" }
-# fixed       = { generator = "sh3", pdf = "MSHT20lo_as130", jet_dr = "dr04", mpi = "nompi" }
-# draw        = ["totality", "electron_pdf_curves", "jet_ptmin_curves"]
+[cfgs.epdf_jet_ptmin]
+title       = "Sherpa 3 (LO): electron PDF x jet pT-min"
+description = "Sherpa 3 (LO) at HERA: the electron's PDF x FastjetFinder PTMin, a curve per value of each in turn; proton PDF, DR and MPI fixed"
+points      = { electron_pdf = "all", jet_ptmin = "all" }
+fixed       = { generator = "sh3", pdf = "MSHT20lo_as130", jet_dr = "dr04", mpi = "mpi" }
+draw        = ["totality", "electron_pdf_curves", "jet_ptmin_curves"]
 
 # [cfgs.pdf_jet_ptmin]
 # title       = "Sherpa 3 (LO): proton PDF x jet pT-min"

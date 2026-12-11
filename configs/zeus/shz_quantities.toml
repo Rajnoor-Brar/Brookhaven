@@ -1,0 +1,114 @@
+[file]
+
+[tools.sherpa]
+card        = "{var:sherpa_card}"
+output      = "events.hepmc"
+stall_after = 5200
+
+[tools.sherpa_direct]
+uses        = "sherpa"
+card        = "{var:sherpa_direct_card}"
+output      = "events.hepmc"
+stall_after = 5200
+
+[tools.sherpa_resolved]
+uses        = "sherpa"
+card        = "{var:sherpa_resolved_card}"
+output      = "events.hepmc"
+stall_after = 5200
+
+[tools.rivet]
+input       = "events.hepmc"
+analyses    = ["ZEUS_2012_I1116258"]
+output      = "zeus.yoda"
+stall_after = 5200
+
+[tools.yd2rt]
+input  = "rivet"
+output = "zeus.root"
+
+# ── Beams and energies ─────────────────────────────────────────────────────────────────────────────
+
+[quantities.beams]
+label       = "Beams"
+description = "HERA positron-proton beams"
+fixed       = "ep"
+points      = [{ tag = "ep", value = [-11, 2212], label = "$e^{+}p$" }]
+
+[quantities.energies]
+label       = "$E$"
+description = "HERA beam energies (GeV)"
+fixed       = "27x920"
+points      = [{ tag = "27x920", value = [27.5, 920], label = "27.5x920 GeV ($\\sqrt{s}$ = 318 GeV)" }]
+
+# ── Generator setups ───────────────────────────────────────────────────────────────────────────────
+
+[quantities.generator]
+label       = "Generator"
+description = "Sherpa 3 photoproduction setup: combined (shz_zeus), direct (shz_direct), and resolved (shz_resolved)"
+fixed       = "sherpa"
+points      = [
+  { tag = "sherpa",          value = "sherpa",          label = "Sherpa (direct + resolved)" },
+  { tag = "sherpa_direct",   value = "sherpa_direct",   label = "Sherpa direct" },
+  { tag = "sherpa_resolved", value = "sherpa_resolved", label = "Sherpa resolved" },
+]
+
+# ── Proton PDF ─────────────────────────────────────────────────────────────────────────────────────
+# Beam 1 is the proton: PDF_SET[1] (MPI_PDF_SET[1] follows automatically in Sherpa).
+
+[quantities.pdf]
+label       = "Proton PDF"
+description = "Proton LHAPDF set"
+to          = { sherpa = "PDF_SET[1]", sherpa_direct = "PDF_SET[1]", sherpa_resolved = "PDF_SET[1]" }
+fixed       = "PDF4LHC21"
+points      = [
+  { tag = "PDF4LHC21",       value = "PDF4LHC21_40_pdfas",      label = "PDF4LHC21" },
+  { tag = "NNPDF23lo",       value = "NNPDF23_lo_as_0130_qed",  label = "NNPDF 2.3 QCD+QED LO" },
+  { tag = "NNPDF23nlo",      value = "NNPDF23_nlo_as_0118_qed", label = "NNPDF 2.3 QCD+QED NLO" },
+  { tag = "MSHT20lo_as130",  value = "MSHT20lo_as130",          label = "MSHT 20 LO 130" },
+  { tag = "MSHT20nlo_as118", value = "MSHT20nlo_as118",         label = "MSHT 20 NLO 118" },
+]
+
+[quantities.pdf.bundles]
+msht20  = ["MSHT20lo_as130", "MSHT20nlo_as118"]
+nnpdf23 = ["NNPDF23lo", "NNPDF23nlo"]
+
+# ── Photon PDF (resolved only) ─────────────────────────────────────────────────────────────────────
+# Beam 0 is the positron/photon. Only varied for the resolved generator (left unfixed so direct points
+# never receive a photon PDF override).
+
+[quantities.epdf]
+label       = "Photon PDF"
+description = "Sherpa resolved-photon PDF library and set (beam 0)"
+points      = [
+  { tag = "None"  , library = "None", set = "None", label = "No ePDF"},
+  { tag = "SAS2M",  library = "SASGSherpa", set = "SAS2M",  label = "SaS 2M" },
+  { tag = "CJKLLO", library = "CJKSherpa",  set = "CJKLLO", label = "CJK LO" },
+]
+
+[quantities.epdf.fields]
+library = { sherpa_resolved = "PDF_LIBRARY[0]" }
+set     = { sherpa_resolved = "PDF_SET[0]" }
+
+# ── Jet selector cuts ──────────────────────────────────────────────────────────────────────────────
+# shz_zeus.yaml uses FastjetFinder (DR, PTMin); shz_direct.yaml and shz_resolved.yaml use NJetFinder (R, PTMin).
+
+[quantities.jet_dr]
+label       = "$\\Delta R$"
+description = "Jet distance parameter (FastjetFinder DR for shz_zeus, NJetFinder R for shz_direct/shz_resolved)"
+to          = { sherpa = "SELECTORS[0]:FastjetFinder:DR", sherpa_direct = "SELECTORS[0]:NJetFinder:R", sherpa_resolved = "SELECTORS[0]:NJetFinder:R" }
+points      = [
+  { tag = "dr01", value = 0.1, label = "$\\Delta R = 0.1$" },
+  { tag = "dr02", value = 0.2, label = "$\\Delta R = 0.2$" },
+  { tag = "dr04", value = 0.4, label = "$\\Delta R = 0.4$" },
+]
+
+[quantities.jet_ptmin]
+label       = '$p_{T}^{\mathrm{min}}$'
+description = "Minimum jet transverse momentum (GeV)"
+to          = { sherpa = "SELECTORS[0]:FastjetFinder:PTMin", sherpa_direct = "SELECTORS[0]:NJetFinder:PTMin", sherpa_resolved = "SELECTORS[0]:NJetFinder:PTMin" }
+points      = [
+  { tag = "jpt13", value = 13.0, label = '$p_{T}^{\mathrm{min}} = 13$ GeV' },
+  { tag = "jpt15", value = 15.0, label = '$p_{T}^{\mathrm{min}} = 15$ GeV' },
+  { tag = "jpt17", value = 17.0, label = '$p_{T}^{\mathrm{min}} = 17$ GeV' },
+]

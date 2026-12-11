@@ -1,0 +1,45 @@
+! zeus.cmnd — HERA photoproduction for comparison with ZEUS 2012 inclusive jets.
+!
+! This is the Pythia 8 reference used by zeus.toml.  The runner appends the
+! beam, PDF, event-count and seed overrides; this card remains usable by hand
+! at the 27.5 GeV e+ on 920 GeV p HERA point.
+
+Beams:frameType = 2
+Beams:idA = -11
+Beams:eA = 27.5
+Beams:idB = 2212
+Beams:eB = 920.0
+
+! Quasi-real direct + resolved photoproduction, Q^2 < 1 GeV^2.
+PDF:lepton2gamma = on
+Photon:ProcessType = 0
+Photon:Q2max = 1.0
+HardQCD:all = on
+PhotonParton:all = on
+PhaseSpace:pTHatMin = 13.0
+
+PartonLevel:MPI = on
+MultipartonInteractions:pT0Ref = 3.2
+
+PDF:pSet = 13
+PDF:lepton = off
+SigmaProcess:alphaSvalue = 0.118
+SigmaProcess:alphaSorder = 2
+SigmaProcess:factorScale2 = 6
+SigmaProcess:renormScale2 = 6
+SpaceShower:pTmaxMatch    = 2
+SpaceShower:dipoleRecoil  = on
+
+Vincia:pTmaxMatch         = 2
+Vincia:ewMode             = 0
+Vincia:modeMECs           = 1
+Vincia:useInternalMEs    = on
+Vincia:maxMECs2to2           = 1
+
+TimeShower:QEDshowerByL = off 
+
+Init:showChangedSettings = on
+Init:showMultipartonInteractions = on
+Next:numberShowInfo = 1
+Next:numberShowProcess = 1
+Next:numberShowEvent = 0

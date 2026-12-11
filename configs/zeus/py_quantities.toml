@@ -1,6 +1,7 @@
 [file]
 
 [quantities.ptref]
+label = "$p_{T0}^{\\mathrm{ref}}$"
 description = "Pythia MPI pT0Ref (GeV)"
 to = { pythia = "MultipartonInteractions:pT0Ref" }
 fixed = "pt32"
@@ -19,14 +20,15 @@ points = [
 focus = ["pt26", "pt28", "pt30", "pt32", "pt34"]
 
 [quantities.pthatmin]
+label = "$\\hat{p}_{T}^{\\mathrm{min}}$"
 description = "Pythia PhaseSpace:pTHatMin (GeV)"
 to = { pythia = "PhaseSpace:pTHatMin" }
 fixed = "pth13"
 points = [
-  # { tag = "pth1", value = 1.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 1 GeV" },
-  # { tag = "pth4", value = 4.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 4 GeV" },
-  # { tag = "pth6", value = 6.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 6 GeV" },
-  # { tag = "pth10", value = 10.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 10 GeV" },
+  { tag = "pth01", value = 1.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 1 GeV" },
+  { tag = "pth04", value = 4.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 4 GeV" },
+  { tag = "pth06", value = 6.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 6 GeV" },
+  { tag = "pth10", value = 10.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 10 GeV" },
   { tag = "pth12", value = 12.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 12 GeV" },
   { tag = "pth12p5", value = 12.5, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 12.5 GeV" },
   { tag = "pth13", value = 13.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 13 GeV" },
@@ -34,20 +36,21 @@ points = [
   { tag = "pth14", value = 14.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 14 GeV" },
   { tag = "pth16", value = 16.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 16 GeV" },
   { tag = "pth17", value = 17.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 17 GeV" },
-  # { tag = "pth21", value = 21.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 21 GeV" },
+  { tag = "pth21", value = 21.0, label = "$\\hat{p}_{T}^{\\mathrm{min}}$ = 21 GeV" },
 ]
 
 [quantities.pthatmin.bundles]
-focus = ["pth12", "pth12p5", "pth13", "pth13p5", "pth14"]
+focus = ["pth06", "pth13"]
 
 [quantities.lepton_process]
+label = "Lepton PDF and Photon:ProcessType"
 description = "Pythia lepton PDF and Photon:ProcessType combination"
 fields = { lpdf = { pythia = "PDF:lepton" }, processtype = { pythia = "Photon:ProcessType" } }
 fixed = "lpdfon_mix"
 points = [
-  { tag = "lpdfon_mix", lpdf = "on", processtype = 0, label = "lepton PDF on: resolved + direct" },
-  { tag = "lpdfon_direct", lpdf = "on", processtype = 3, label = "lepton PDF on: direct" },
-  { tag = "lpdfon_resolved", lpdf = "on", processtype = 1, label = "lepton PDF on: resolved" },
+  { tag = "lpdfon_mix", lpdf = "on", processtype = 0, label = "LPDF on: mix" },
+  # { tag = "lpdfon_direct", lpdf = "on", processtype = 3, label = "lepton PDF on: direct" },
+  # { tag = "lpdfon_resolved", lpdf = "on", processtype = 1, label = "lepton PDF on: resolved" },
   # { tag = "lpdfoff_resolved", lpdf = "off", processtype = 1, label = "lepton PDF off: resolved" },
-  # { tag = "lpdfoff_mix", lpdf = "off", processtype = 0, label = "lepton PDF off: mix" },
+  { tag = "lpdfoff_mix", lpdf = "off", processtype = 0, label = "LPDF off: mix" },
 ]

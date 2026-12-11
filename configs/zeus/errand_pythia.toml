@@ -2,12 +2,12 @@
 import = ["cm_quantities", "py_quantities", "py_cfgs", "plot"]
 
 [file.vars]
-pythia_card = "py_zeus.cmnd"
+pythia_card = "py_zeus_nlo.cmnd"
 
 [errand]
 name = "pythia"
 assignment = "zeus"
-configuration = "focus_100k"
+configuration = "nlo_lpdf_pdf_1M"
 # events = 1_000_000
 threads = 1
 parallelism=24

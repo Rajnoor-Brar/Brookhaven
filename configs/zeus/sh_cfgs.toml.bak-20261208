@@ -1,0 +1,20 @@
+[file]
+
+[cfgs.test_pdf]
+title = "Sherpa 3: proton PDFs"
+description = "Proton PDF scan for HERA photoproduction against ZEUS 2012"
+points = "pdf"
+events = [10_000, 100_000, 1_000_000]
+
+[plot.curves]
+palette = "distinct"
+
+# Proton PDF × electron PDF, each curve four seed replicas merged (combine): 4 × 250k = 1M events a curve.
+# A replica changes only Sherpa's seed; the seeds follow from the setup (seed = "identity"), so a replica made
+# before comes from the library, and adding s5, s6, … runs only the new ones.
+[cfgs.seed_pdf]
+title       = "Sherpa 3: proton × electron PDFs, seeds merged"
+description = "Proton and electron (resolved photon) PDFs for HERA photoproduction against ZEUS 2012, each curve four seeds merged"
+points      = { pdf = "all", epdf = "all", replica = "all" , jet_ptmin = "all"}
+combine     = ["replica"]
+events      = [100_000, 1_000_000, 10_000_000]                 # per replica

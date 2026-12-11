@@ -51,16 +51,18 @@ points = [
   # { tag = "pth200", value = 20.0, label = '$\hat{p}_{T}^{\mathrm{min}}$ = 20 GeV' },
 ]
 
-# [quantities.jet_ptmin]
-# description = "Sherpa FastjetFinder minimum jet pT (GeV)"
-# to     = { sherpa = "SELECTORS[0]:FastjetFinder:PTMin" }
-# # fixed  = "jpt06"
-# points = [
-#   # { tag = "jpt04", value = 4.0,  label = "$p_{T}^{min}$ = 4 GeV"},
-#   # { tag = "jpt05", value = 5.0,  label = "$p_{T}^{min}$ = 5 GeV"},
-#   { tag = "jpt06", value = 6.0,  label = "$p_{T}^{min}$ = 6 GeV" },
-#   { tag = "jpt13", value = 13.0, label = "$p_{T}^{min}$ = 13 GeV" }
-# ]
+[quantities.jet_ptmin]
+description = "Sherpa FastjetFinder minimum jet pT (GeV)"
+to     = { sherpa = "SELECTORS[0]:FastjetFinder:PTMin" }
+# fixed  = "jpt06"
+points = [
+  { tag = "jpt00p5", value = 0.5,  label = "$p_{T}^{min}$ = 0.5 GeV" },
+  { tag = "jpt01", value = 1.0,  label = "$p_{T}^{min}$ = 1 GeV" },
+  # { tag = "jpt04", value = 4.0,  label = "$p_{T}^{min}$ = 4 GeV"},
+  # { tag = "jpt05", value = 5.0,  label = "$p_{T}^{min}$ = 5 GeV"},
+  { tag = "jpt06", value = 6.0,  label = "$p_{T}^{min}$ = 6 GeV" },
+  # { tag = "jpt13", value = 13.0, label = "$p_{T}^{min}$ = 13 GeV" }
+]
 
 # ── the look: ZEUS's data ──────────────────────────────────────────────────────────────────────────
 # ZEUS_2012_I1116258's objects: d01 dσ/dE_T (-1 < η < 2.5), d02 and d03 dσ/dη (E_T > 17 and 21 GeV),

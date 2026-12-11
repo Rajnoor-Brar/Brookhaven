@@ -1,0 +1,71 @@
+[file]
+
+[plot.figures]
+d01 = { objects = ["d01-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d02 = { objects = ["d02-x01-y01"], axes = { y = { range = [0, 1000] } } }
+d03 = { objects = ["d03-x01-y01"], axes = { y = { range = [0, 400] } } }
+d04 = { objects = ["d04-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d05 = { objects = ["d05-x01-y01"], axes = { y = { range = [0.0001, 1000.0] } } }
+d06 = { objects = ["d06-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d07 = { objects = ["d07-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d08 = { objects = ["d08-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d09 = { objects = ["d09-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d10 = { objects = ["d10-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d11 = { objects = ["d11-x01-y01"], axes = { y = { range = [0, 1000] } } }
+d12 = { objects = ["d12-x01-y01"], axes = { y = { range = [0, 1000] } } }
+
+[plot]
+
+[plot.output]
+formats = ["pdf", "svg"]
+
+[plot.ratio]
+show = true
+gap  = 4.0
+
+[plot.legend]
+position = "out-right"
+
+[plot.data]
+file   = "rivet:ZEUS_2012_I1116258"
+legend = "ZEUS 2012"
+
+[plot.data.map]
+"d01-x01-y01" = "/REF/ZEUS_2012_I1116258/d01-x01-y01"
+"d02-x01-y01" = "/REF/ZEUS_2012_I1116258/d02-x01-y01"
+"d03-x01-y01" = "/REF/ZEUS_2012_I1116258/d03-x01-y01"
+"d04-x01-y01" = "/REF/ZEUS_2012_I1116258/d04-x01-y01"
+"d05-x01-y01" = "/REF/ZEUS_2012_I1116258/d05-x01-y01"
+"d06-x01-y01" = "/REF/ZEUS_2012_I1116258/d06-x01-y01"
+"d07-x01-y01" = "/REF/ZEUS_2012_I1116258/d07-x01-y01"
+"d08-x01-y01" = "/REF/ZEUS_2012_I1116258/d08-x01-y01"
+"d09-x01-y01" = "/REF/ZEUS_2012_I1116258/d09-x01-y01"
+"d10-x01-y01" = "/REF/ZEUS_2012_I1116258/d10-x01-y01"
+"d11-x01-y01" = "/REF/ZEUS_2012_I1116258/d11-x01-y01"
+"d12-x01-y01" = "/REF/ZEUS_2012_I1116258/d12-x01-y01"
+
+[plot.curves]
+palette = "distinct"
+errors  = "band"
+
+# [plot.looks.pdf]
+# NNPDF23lo      = "#e80000"
+# NNPDF23nlo     = "#9f0407"
+# PDF4LHC21      = "#f86319"
+# MSHT20lo_as130 = "#e4ce0a"
+# MSHT20nlo_as118 = "#b89600"
+
+[plot.sets.generator_curves]
+curves = { generator = "all" }
+
+[plot.sets.pdf_curves]
+curves = { pdf = "all" }
+
+[plot.sets.epdf_curves]
+curves = { epdf = "all" }
+
+[plot.sets.dr_curves]
+curves = { jet_dr = "all" }
+
+[plot.sets.ptmin_curves]
+curves = { jet_ptmin = "all" }
