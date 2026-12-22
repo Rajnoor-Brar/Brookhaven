@@ -38,6 +38,13 @@ Vincia:modeMECs           = 1
 Vincia:useInternalMEs    = on
 Vincia:maxMECs2to2           = 1
 
+
+! MESS Merging
+Vincia:sectorShower = on 
+Merging:doMerging = on 
+Vincia:kineMapFFsplit = 1 
+Check:abortIfVeto = on 
+
 TimeShower:QEDshowerByL = off 
 
 Init:showChangedSettings = on

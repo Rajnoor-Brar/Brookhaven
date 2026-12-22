@@ -118,7 +118,7 @@ points = [
 label       = "SpaceShower:pTmaxMatch"
 description = "Pythia SpaceShower:pTmaxMatch (1: pTmax = scale, 2: power shower)"
 to          = { pythia = "SpaceShower:pTmaxMatch" }
-fixed       = "ss2"
+# fixed       = "ss2"
 points = [
   { tag = "ss1", value = 1, label = "SpaceShower pTmaxMatch = 1" },
   { tag = "ss2", value = 2, label = "SpaceShower pTmaxMatch = 2" },
@@ -128,7 +128,7 @@ points = [
 label       = "Vincia:pTmaxMatch"
 description = "Pythia Vincia:pTmaxMatch (1: pTmax = scale, 2: power shower)"
 to          = { pythia = "Vincia:pTmaxMatch" }
-fixed       = "vin2"
+# fixed       = "vin2"
 points = [
   { tag = "vin1", value = 1, label = "Vincia pTmaxMatch = 1" },
   { tag = "vin2", value = 2, label = "Vincia pTmaxMatch = 2" },

@@ -7,7 +7,7 @@ pythia_card = "pyv_zeus_nlo.cmnd"
 [errand]
 name = "pythia"
 assignment = "zeus"
-configuration = "vincia_sweep_100k"
+configuration = "vincia_single_100k"
 # events = 1_000_000
 # threads = 1
 parallelism=20
