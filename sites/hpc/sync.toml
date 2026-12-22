@@ -1,9 +1,11 @@
 site = "hpc"
 twin = "~/Github/Brookhaven"
-time = "2026-12-08T14:37:52+00:00"
-heimdall = "df5f57905d60c21e791c67249cf4d9f3484a8255"
+time = "2026-12-13T14:23:16+00:00"
+heimdall = "b5d8c250aa1dba96b7fd31ef3153c64938e6736b"
 fetched = [
     "*",
     "abhas/h1/01_abhas_ext_1M",
+    "zeus/sherpa/01_shard_10M",
     "zeus/sherpa/03_seed_pdf_10M",
+    "zeus/sherpa/03_shard_10M",
 ]

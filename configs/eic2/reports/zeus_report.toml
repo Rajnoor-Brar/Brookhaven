@@ -22,8 +22,6 @@
 [report]
 title    = "ZEUS inclusive jets in photoproduction: {title}"
 subtitle = "$e^{+}p$ at $\\sqrt{s}$ = 318 GeV against ZEUS 2012 (ZEUS_2012_I1116258) · {errand}, {configuration}"
-columns  = 2
-contents = true
 
 # ── what was run ──────────────────────────────────────────────────────────────────────────────────
 
@@ -92,3 +90,7 @@ note  = "The same jets by anti-$k_T$ and SISCone: $d\\sigma/dE_T$ (d09, d10), th
 title = "Page by page"
 bars  = ["d0[1-3]-*"]
 note  = "Each inclusive spectrum's numbers, a bar graph a page: a bar a curve, a panel a metric."
+
+[report.layout]
+figure_columns = 2
+contents_depth = 2

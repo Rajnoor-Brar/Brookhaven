@@ -3,10 +3,15 @@
 [cfgs.test_sweep]
 title       = "Sherpa 3: resolved vs direct"
 description = "Compare Sherpa resolved (shz_resolved.yaml) and direct (shz_direct.yaml) photoproduction at fixed proton PDF"
-points      = [{ generator = "sherpa_resolved" , ptmin = "all", jet_dr = "all", epdf = "all"   }, 
-               { generator = "sherpa_direct"    , ptmin = "all", jet_dr = "all", epdf = "None"}]
+points      = [{ generator = "sherpa_resolved" , jet_ptmin = "all", jet_dr = "all", epdf = "NoNone"   }, 
+               { generator = "sherpa_direct"    , jet_ptmin = "all", jet_dr = "all", epdf = "None"}]
 events      = [100_000, 1_000_000, 10_000_000 ]
 draw        = ["totality", "generator_curves","ptmin_curves","dr_curves"]
+
+[cfgs.test_point]
+points = [{ generator = "sherpa_direct" , jet_ptmin = "jpt13", jet_dr = "dr04"}]
+events      = [100_000, 1_000_000, 10_000_000 ]
+draw = ["totality"]
 
 [cfgs.generators]
 title       = "Sherpa 3: combined, direct, and resolved"

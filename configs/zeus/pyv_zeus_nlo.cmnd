@@ -30,8 +30,10 @@ SigmaProcess:renormScale2 = 6
 SpaceShower:pTmaxMatch    = 2
 SpaceShower:dipoleRecoil  = on
 
+PartonShowers:model       = 2
+Vincia:tune               = 0    
 Vincia:pTmaxMatch         = 2
-Vincia:ewMode             = 0
+Vincia:ewMode             = 1
 Vincia:modeMECs           = 1
 Vincia:useInternalMEs    = on
 Vincia:maxMECs2to2           = 1

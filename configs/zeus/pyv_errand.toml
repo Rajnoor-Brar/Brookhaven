@@ -1,0 +1,28 @@
+[file]
+import = ["pyv_quantities", "pyv_cfgs", "pyv_plot"]
+
+[file.vars]
+pythia_card = "pyv_zeus_nlo.cmnd"
+
+[errand]
+name = "pythia"
+assignment = "zeus"
+configuration = "vincia_sweep_100k"
+# events = 1_000_000
+# threads = 1
+parallelism=20
+shards = 20
+# serial = 1
+spares = 5
+library = true
+chain = [["pythia", "rivet"], "yd2rt"]
+
+
+
+[slurm]
+time        = "22:00:00"
+stop_before = "30m"
+sync        = ["lab"]
+
+[slurm.finish]
+time = "02:00:00"

@@ -9,11 +9,11 @@ sherpa_resolved_card = "shz_resolved.yaml"
 [errand]
 name          = "shz"
 assignment    = "zeus"
-configuration = "test_sweep_1M"
+configuration = "test_sweep_10M"
 threads       = 1
 parallelism   = 20
 library       = true
-shards        = 4
+shards        = 10
 chain         = [["@generator", "rivet"], "yd2rt"]
 
 [slurm]

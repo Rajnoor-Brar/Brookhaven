@@ -19,8 +19,6 @@
 [report]
 title    = "EIC photoproduction: {title}"
 subtitle = "$e^{-}p$ at the EIC's beam settings, inclusive jets ($E_T$ > 6 GeV) · {errand}, {configuration}"
-columns  = 2
-contents = true
 
 [[report.section]]
 title = "What was run"
@@ -64,3 +62,7 @@ note     = "A page per generator, the eight beam settings on it."
 title = "Every point"
 pages = ["*"]
 note  = "The whole Run on each object (the totality set)."
+
+[report.layout]
+figure_columns = 2
+contents_depth = 2

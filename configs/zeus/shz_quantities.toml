@@ -46,7 +46,7 @@ points      = [{ tag = "27x920", value = [27.5, 920], label = "27.5x920 GeV ($\\
 [quantities.generator]
 label       = "Generator"
 description = "Sherpa 3 photoproduction setup: combined (shz_zeus), direct (shz_direct), and resolved (shz_resolved)"
-fixed       = "sherpa"
+# fixed       = "sherpa"
 points      = [
   { tag = "sherpa",          value = "sherpa",          label = "Sherpa (direct + resolved)" },
   { tag = "sherpa_direct",   value = "sherpa_direct",   label = "Sherpa direct" },
@@ -90,6 +90,8 @@ points      = [
 library = { sherpa_resolved = "PDF_LIBRARY[0]" }
 set     = { sherpa_resolved = "PDF_SET[0]" }
 
+[quantities.epdf.bundles]
+NoNone = ["SAS2M", "CJKLLO"]
 # ── Jet selector cuts ──────────────────────────────────────────────────────────────────────────────
 # shz_zeus.yaml uses FastjetFinder (DR, PTMin); shz_direct.yaml and shz_resolved.yaml use NJetFinder (R, PTMin).
 
@@ -108,7 +110,8 @@ label       = '$p_{T}^{\mathrm{min}}$'
 description = "Minimum jet transverse momentum (GeV)"
 to          = { sherpa = "SELECTORS[0]:FastjetFinder:PTMin", sherpa_direct = "SELECTORS[0]:NJetFinder:PTMin", sherpa_resolved = "SELECTORS[0]:NJetFinder:PTMin" }
 points      = [
+  { tag = "jpt11", value = 11.0, label = '$p_{T}^{\mathrm{min}} = 11$ GeV'},
   { tag = "jpt13", value = 13.0, label = '$p_{T}^{\mathrm{min}} = 13$ GeV' },
   { tag = "jpt15", value = 15.0, label = '$p_{T}^{\mathrm{min}} = 15$ GeV' },
-  { tag = "jpt17", value = 17.0, label = '$p_{T}^{\mathrm{min}} = 17$ GeV' },
+  # { tag = "jpt17", value = 17.0, label = '$p_{T}^{\mathrm{min}} = 17$ GeV' },
 ]

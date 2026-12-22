@@ -2,7 +2,7 @@
 import = ["cm_quantities", "py_quantities", "py_cfgs", "plot"]
 
 [file.vars]
-pythia_card = "py_zeus_nlo.cmnd"
+pythia_card = "py_zeus.cmnd"
 
 [errand]
 name = "pythia"

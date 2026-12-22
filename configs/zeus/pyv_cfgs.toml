@@ -1,0 +1,132 @@
+[file]
+
+[cfgs.vincia_sweep]
+title       = "Pythia 8: all quantities"
+description = "Full grid over proton PDF, pTHatMin, pT0Ref, SpaceShower:pTmaxMatch, Vincia:pTmaxMatch, Photon:ProcessType, and PDF:lepton"
+points = { vincia_tune = "all", pdf = ["NNPDF23lo","NNPDF23nlo"], pthatmin = ["pth07","pth13", "pth15"], ptref = ["pt20","pt32"], space_ptmax = "all", vincia_ptmax = "all" , processtype = "all"}
+fixed = {   leptonpdf = "lpdfon"}
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "pdf_curves", "pthatmin_curves", "ptref_curves", "space_ptmax_curves", "vincia_ptmax_curves"]
+
+[cfgs.vincia_select]
+points = {pthatmin = ["pth07","pth13", "pth15"], ptref=["pt20","pt32"]}
+fixed = {vincia_tune = "vincia",leptonpdf = "lpdfon",  processtype = "mix", pdf="NNPDF23nlo"}
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+[cfgs.vincia_single]
+points = [{ pthatmin="pth13", ptref="pt32"}]
+fixed = {vincia_tune = "vincia",leptonpdf = "lpdfon",  processtype = "mix", pdf="NNPDF40_nlo_qed"}
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+
+
+[cfgs.nlo_lpdf_pdf]
+title       = "Pythia 8: NLO/NNLO proton PDFs, lepton PDF on/off"
+description = "NLO/NNLO proton PDF scan for HERA photoproduction against ZEUS 2012, lepton PDF on/off"
+points      = { pdf = "nlo", leptonpdf = "all" }
+fixed       = { processtype = "mix", ptref = "pt32", pthatmin = "pth13", space_ptmax = "ss2", vincia_ptmax = "vin2" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "pdf_curves", "leptonpdf_curves"]
+
+[cfgs.pdf]
+title       = "Pythia 8: proton PDFs"
+description = "Proton PDF scan for HERA photoproduction against ZEUS 2012"
+points      = "pdf"
+fixed       = { leptonpdf = "lpdfon", processtype = "mix", ptref = "pt32", pthatmin = "pth13", space_ptmax = "ss2", vincia_ptmax = "vin2" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "pdf_curves"]
+
+[cfgs.pthatmin]
+title       = "Pythia 8: pT-hat minimum"
+description = "Pythia PhaseSpace:pTHatMin (11, 13, 15, 17 GeV) scan against ZEUS 2012"
+points      = "pthatmin"
+fixed       = { pdf = "NNPDF23lo", leptonpdf = "lpdfon", processtype = "mix", ptref = "pt32", space_ptmax = "ss2", vincia_ptmax = "vin2" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "pthatmin_curves"]
+
+[cfgs.ptref]
+title       = "Pythia 8: MPI pT0Ref"
+description = "Pythia MPI pT0Ref (3.0, 3.2, 3.8 GeV) scan against ZEUS 2012"
+points      = "ptref"
+fixed       = { pdf = "NNPDF23lo", leptonpdf = "lpdfon", processtype = "mix", pthatmin = "pth13", space_ptmax = "ss2", vincia_ptmax = "vin2" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "ptref_curves"]
+
+[cfgs.space_ptmax]
+title       = "Pythia 8: SpaceShower:pTmaxMatch"
+description = "Pythia SpaceShower:pTmaxMatch (1, 2) scan against ZEUS 2012"
+points      = "space_ptmax"
+fixed       = { pdf = "NNPDF23lo", leptonpdf = "lpdfon", processtype = "mix", ptref = "pt32", pthatmin = "pth13", vincia_ptmax = "vin2" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "space_ptmax_curves"]
+
+[cfgs.vincia_ptmax]
+title       = "Pythia 8: Vincia:pTmaxMatch"
+description = "Pythia Vincia:pTmaxMatch (1, 2) scan against ZEUS 2012"
+points      = "vincia_ptmax"
+fixed       = { pdf = "NNPDF23lo", leptonpdf = "lpdfon", processtype = "mix", ptref = "pt32", pthatmin = "pth13", space_ptmax = "ss2" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "vincia_ptmax_curves"]
+
+[cfgs.ptmax]
+title       = "Pythia 8: SpaceShower and Vincia pTmaxMatch"
+description = "SpaceShower:pTmaxMatch (1, 2) x Vincia:pTmaxMatch (1, 2) against ZEUS 2012"
+points      = { space_ptmax = "all", vincia_ptmax = "all" }
+fixed       = { pdf = "NNPDF23lo", leptonpdf = "lpdfon", processtype = "mix", ptref = "pt32", pthatmin = "pth13" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "space_ptmax_curves", "vincia_ptmax_curves"]
+
+[cfgs.processtype]
+title       = "Pythia 8: Photon:ProcessType"
+description = "Photon:ProcessType (mix, resolved, direct) with lepton PDF on against ZEUS 2012"
+points      = "processtype"
+fixed       = { pdf = "NNPDF23lo", leptonpdf = "lpdfon", ptref = "pt32", pthatmin = "pth13", space_ptmax = "ss2", vincia_ptmax = "vin2" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "processtype_curves"]
+
+[cfgs.leptonpdf]
+title       = "Pythia 8: PDF:lepton"
+description = "PDF:lepton (on, off) with Photon:ProcessType = 0 against ZEUS 2012"
+points      = "leptonpdf"
+fixed       = { pdf = "NNPDF23lo", processtype = "mix", ptref = "pt32", pthatmin = "pth13", space_ptmax = "ss2", vincia_ptmax = "vin2" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "leptonpdf_curves"]
+
+[cfgs.photon_lepton]
+title       = "Pythia 8: Photon:ProcessType x PDF:lepton"
+description = "Valid Photon:ProcessType and PDF:lepton combinations (skipping lpdfoff + direct)"
+points = [
+  { leptonpdf = "lpdfon",  processtype = "all" },
+  { leptonpdf = "lpdfoff", processtype = ["mix", "resolved"] },
+]
+fixed       = { pdf = "NNPDF23lo", ptref = "pt32", pthatmin = "pth13", space_ptmax = "ss2", vincia_ptmax = "vin2" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "processtype_curves", "leptonpdf_curves"]
+
+[cfgs.focus]
+title       = "Pythia 8: focused PDF x pT-hat min x pT0Ref x pTmaxMatch"
+description = "Focus proton PDFs x pTHatMin (11, 13, 15, 17 GeV) x pT0Ref (3.0, 3.2, 3.8 GeV) x SpaceShower & Vincia pTmaxMatch (1, 2)"
+points      = { pdf = "focus", pthatmin = "all", ptref = "all", space_ptmax = "all", vincia_ptmax = "all" }
+fixed       = { leptonpdf = "lpdfon", processtype = "mix" }
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "pdf_curves", "pthatmin_curves", "ptref_curves", "space_ptmax_curves", "vincia_ptmax_curves"]
+
+[cfgs.all_sweep]
+title       = "Pythia 8: all quantities"
+description = "Full grid over proton PDF, pTHatMin, pT0Ref, SpaceShower:pTmaxMatch, Vincia:pTmaxMatch, Photon:ProcessType, and PDF:lepton"
+points = [
+  { pdf = "focus", pthatmin = "all", ptref = "all", space_ptmax = "all", vincia_ptmax = "all", leptonpdf = "lpdfon",  processtype = "all" },
+  { pdf = "focus", pthatmin = "all", ptref = "all", space_ptmax = "all", vincia_ptmax = "all", leptonpdf = "lpdfoff", processtype = ["mix", "resolved"] },
+]
+events      = [10_000, 100_000, 1_000_000, 10_000_000]
+draw        = ["totality", "pdf_curves", "pthatmin_curves", "ptref_curves", "space_ptmax_curves", "vincia_ptmax_curves", "processtype_curves", "leptonpdf_curves"]
+
+# [cfgs.small_sweep]
+# title       = "Pythia 8: all quantities"
+# description = "Full grid over proton PDF, pTHatMin, pT0Ref, SpaceShower:pTmaxMatch, Vincia:pTmaxMatch, Photon:ProcessType, and PDF:lepton"
+# points = [
+#   { pdf = "focus_nlo", pthatmin = ["pth07","pth08","pth08p5","pth09","pth09p5","pth10","pth13"]}
+#   #  ptref = ["pt28", "pt30"]
+# ]
+# fixed      = { leptonpdf = "lpdfon", processtype = "mix", ptref ="pt28" ,vincia_ptmax = "vin2", space_ptmax = "ss1"}
+# events      = [10_000, 100_000, 1_000_000, 10_000_000]
+# draw        = ["totality", "pdf_curves", "pthatmin_curves", "ptref_curves", "space_ptmax_curves", "vincia_ptmax_curves"]

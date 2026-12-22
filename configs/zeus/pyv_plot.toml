@@ -1,0 +1,113 @@
+[file]
+
+[plot.figures]
+d01 = { objects = ["d01-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d02 = { objects = ["d02-x01-y01"], axes = { y = { range = [0, 1000] } } }
+d03 = { objects = ["d03-x01-y01"], axes = { y = { range = [0, 400] } } }
+d04 = { objects = ["d04-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d05 = { objects = ["d05-x01-y01"], axes = { y = { range = [0.0001, 1000.0] } } }
+d06 = { objects = ["d06-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d07 = { objects = ["d07-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d08 = { objects = ["d08-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d09 = { objects = ["d09-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d10 = { objects = ["d10-x01-y01"], axes = { y = { range = [0.001, 1000.0] } } }
+d11 = { objects = ["d11-x01-y01"], axes = { y = { range = [0, 1000] } } }
+d12 = { objects = ["d12-x01-y01"], axes = { y = { range = [0, 1000] } } }
+
+[plot]
+
+
+[plot.output]
+formats = ["pdf", "svg"]
+
+[plot.ratio]
+show = true
+gap  = 4.0
+
+[plot.legend]
+position = "out-right"
+
+[plot.data]
+file   = "rivet:ZEUS_2012_I1116258"
+legend = "ZEUS 2012"
+
+[plot.data.map]
+"d01-x01-y01" = "/REF/ZEUS_2012_I1116258/d01-x01-y01"
+"d02-x01-y01" = "/REF/ZEUS_2012_I1116258/d02-x01-y01"
+"d03-x01-y01" = "/REF/ZEUS_2012_I1116258/d03-x01-y01"
+"d04-x01-y01" = "/REF/ZEUS_2012_I1116258/d04-x01-y01"
+"d05-x01-y01" = "/REF/ZEUS_2012_I1116258/d05-x01-y01"
+"d06-x01-y01" = "/REF/ZEUS_2012_I1116258/d06-x01-y01"
+"d07-x01-y01" = "/REF/ZEUS_2012_I1116258/d07-x01-y01"
+"d08-x01-y01" = "/REF/ZEUS_2012_I1116258/d08-x01-y01"
+"d09-x01-y01" = "/REF/ZEUS_2012_I1116258/d09-x01-y01"
+"d10-x01-y01" = "/REF/ZEUS_2012_I1116258/d10-x01-y01"
+"d11-x01-y01" = "/REF/ZEUS_2012_I1116258/d11-x01-y01"
+"d12-x01-y01" = "/REF/ZEUS_2012_I1116258/d12-x01-y01"
+
+[plot.curves]
+palette = "distinct"
+colour_by = false
+
+# [plot.looks.pdf]
+# NNPDF23lo        = "#e80000"
+# NNPDF23nlo       = "#9f0407"
+# PDF4LHC21        = "#f86319"
+# PDF4LHC21mc      = "#c86100"
+# NNPDF40_lo       = "#80d61d"
+# NNPDF40_nlo      = "#559c37"
+# NNPDF40_nlo_qed  = "#007027"
+# NNPDF40_nnlo_mhou = "#01cca4"
+# NNPDF40_nnlo_qed = "#079a8b"
+# MSHT20lo_as130   = "#e4ce0a"
+# NNPDF40MC_lo_qed = "#b2007a"
+# NNPDF40MC_nlo_qed = "#ee6fcc"
+
+# [plot.looks.pthatmin]
+# pth11 = "#0347a1"
+# pth13 = "#e07700"
+# pth15 = "#15da1c"
+# pth17 = "#f92121"
+
+# [plot.looks.ptref]
+# pt30 = "#0347a1"
+# pt32 = "#b90279"
+# pt38 = "#e07700"
+
+# [plot.looks.space_ptmax]
+# ss1 = "#0347a1"
+# ss2 = "#e07700"
+
+# [plot.looks.vincia_ptmax]
+# vin1 = "#299158"
+# vin2 = "#b90279"
+
+# [plot.looks.processtype]
+# mix      = "#ff0000"
+# resolved = "#00a210"
+# direct   = "#eaab22"
+
+# [plot.looks.leptonpdf]
+# lpdfon  = "#0347a1"
+# lpdfoff = "#b2007a"
+
+[plot.sets.pdf_curves]
+curves = { pdf = "all" }
+
+[plot.sets.pthatmin_curves]
+curves = { pthatmin = "all" }
+
+[plot.sets.ptref_curves]
+curves = { ptref = "all" }
+
+[plot.sets.space_ptmax_curves]
+curves = { space_ptmax = "all" }
+
+[plot.sets.vincia_ptmax_curves]
+curves = { vincia_ptmax = "all" }
+
+[plot.sets.processtype_curves]
+curves = { processtype = "all" }
+
+[plot.sets.leptonpdf_curves]
+curves = { leptonpdf = "all" }
