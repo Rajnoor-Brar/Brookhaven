@@ -25,7 +25,6 @@ configuration = "pythia_pdfs_energies_pthatmin"
 events      = 10_000_000
 library = true
 serial      = 2
-parallelism = 15                      # Sherpa runs one process per point
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality","energies_curves", "beam1_18", "beam1_9", "beam1_10", "beam1_5", "beam2_275", "beam2_130"]           # the sets each configuration draws, unless it names its own
 
@@ -123,3 +122,6 @@ draw        = ["totality", "polarisation_curves"]
 
 [report]
 template = "eic/reports/photoproduction_report"
+
+[local]
+workers = 15                      # Sherpa runs one process per point

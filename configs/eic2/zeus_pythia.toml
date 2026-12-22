@@ -17,7 +17,6 @@ configuration = "sl_sweep"
 serial      = 3
 events      = 10_000_000               # as Runs 01
 threads     = 1
-parallelism = 15
 library = true
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]
@@ -106,3 +105,6 @@ curves = { replica = "all" }
 
 [report]
 template = "eic/reports/zeus_report"
+
+[local]
+workers = 15

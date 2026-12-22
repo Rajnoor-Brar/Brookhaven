@@ -13,7 +13,6 @@ assignment  = "eic"
 configuration = "single"
 events      = 1_000_000               # as the point
 threads     = 1
-parallelism = 1
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]
 library     = "fill_only"            # makes the library entry and nothing else: no manifest, combine, post or plot
@@ -28,3 +27,6 @@ points = [{ tag = "seed1", value = 10270301, label = "seed 1001" }]
 description = "Throwaway: Sherpa 3 NLO, SaS 2M, no MPI, MSHT20lo_as130, pT-hat min 12 GeV, one seed"
 points      = []
 fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "nompi", pdf = "MSHT20lo_as130", pthatmin = "pth120", replica = "seed1" }
+
+[local]
+workers = 1

@@ -10,7 +10,9 @@ assignment = "zeus"
 configuration = "nlo_lpdf_pdf_1M"
 # events = 1_000_000
 threads = 1
-parallelism=24
 serial = 1
 library = true
 chain = [["pythia", "rivet"], "yd2rt"]
+
+[local]
+workers = 24

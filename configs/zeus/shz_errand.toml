@@ -11,7 +11,6 @@ name          = "shz"
 assignment    = "zeus"
 configuration = "test_sweep_10M"
 threads       = 1
-parallelism   = 20
 library       = true
 shards        = 10
 chain         = [["@generator", "rivet"], "yd2rt"]
@@ -23,3 +22,6 @@ sync        = ["lab"]
 
 [slurm.finish]
 time = "02:00:00"
+
+[local]
+workers = 20

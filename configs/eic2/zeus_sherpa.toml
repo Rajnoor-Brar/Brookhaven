@@ -20,7 +20,6 @@ configuration = "sherpa_narrow"
 events      = 1_000_000              # as Run 01
 serial      = 2
 threads     = 1
-parallelism = 3
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]
 
@@ -193,3 +192,6 @@ curves = { replica = "all" }
 
 [report]
 template = "eic/reports/zeus_report"
+
+[local]
+workers = 3

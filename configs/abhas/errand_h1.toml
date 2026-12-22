@@ -15,6 +15,8 @@ assignment    = "abhas"
 configuration = "vs_10M"
 # sweep_runs    = ["abhas_10M", "rajnoor_10M", "vs_10M"]
 threads       = 1                      # ~1.3% of the events pass H1's selection: ~13k a point at 1M, ~75 min
-parallelism   = 24
 library       = true
 chain         = [["pythia", "rivet"], "yd2rt"]
+
+[local]
+workers = 24

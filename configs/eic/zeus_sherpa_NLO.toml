@@ -21,7 +21,6 @@ configuration = "nlo_central"
 sweep_runs  = ["nlo_central", "nlo_pdf", "nlo_epdf", "nlo_mpi", "nlo_ptmin", "lo_direct"]
 events      = 1_000_000               # evgen's points set their own (Weighted 10M, Unweighted 1M)
 threads     = 1
-parallelism = 8
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]            # the sets each configuration draws, unless it names its own
 
@@ -238,3 +237,6 @@ draw        = ["totality", "mpi_curves", "jet_dr_curves", "mpi_dr_together"]
 
 [report]
 template = "eic/reports/zeus_report"
+
+[local]
+workers = 8

@@ -10,7 +10,6 @@ assignment = "zeus"
 configuration = "vincia_single_100k"
 # events = 1_000_000
 # threads = 1
-parallelism=20
 shards = 20
 # serial = 1
 spares = 5
@@ -26,3 +25,6 @@ sync        = ["lab"]
 
 [slurm.finish]
 time = "02:00:00"
+
+[local]
+workers = 20

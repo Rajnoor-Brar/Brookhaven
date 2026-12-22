@@ -15,8 +15,10 @@ assignment  = "h1"
 configuration = "narrow_sweep_1M"
 # events      = 1_000_000                # ~1.3% pass H1's selection: ~26k events, ~75 min a point
 threads     = 1
-parallelism = 24
 # serial=2
 library     = true
 chain       = [["pythia", "rivet"], "yd2rt"]
 draw        = ["totality"]
+
+[local]
+workers = 24

@@ -14,7 +14,6 @@ name = "sherpa"
 assignment = "zeus"
 configuration = "shard_10M"
 threads = 1
-parallelism = 20          # a direct run's points at once; on Slurm unused: a worker runs as many shards as fit its CPUs
 library = true
 # shard_events = 500_000
 shards = 10
@@ -38,3 +37,6 @@ time = "02:00:00"          # the merges left, the combine, stats and plots
 [plot.curves]
 palette = "distinct"
 errors = "band"
+
+[local]
+workers = 20          # a direct run's points at once; on Slurm unused: a worker runs as many shards as fit its CPUs

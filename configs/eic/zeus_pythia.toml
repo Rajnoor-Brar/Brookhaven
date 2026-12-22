@@ -23,7 +23,6 @@ serial      = 1
 # sweep_runs  = true                    # every configuration below, in file order
 events      = 1_000_000
 threads     = 1
-parallelism = 9
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]            # the sets each configuration draws, unless it names its own
 
@@ -132,3 +131,6 @@ draw        = ["totality", "ptref_curves", "pdf_curves", "ptref_pdf_together"]
 
 [report]
 template = "eic/reports/zeus_report"
+
+[local]
+workers = 9

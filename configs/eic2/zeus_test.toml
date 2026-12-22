@@ -14,7 +14,6 @@ assignment  = "eic"
 configuration = "test"
 events      = 1_000_000
 threads     = 1
-parallelism = 4                       # four PDFs at once, one thread each: light on the machine
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]
 
@@ -115,3 +114,6 @@ fixed       = { generator = "py8", pdf = "MSHT20lo_as130", ptref = "pt40", pthat
 
 [report]
 template = "eic/reports/zeus_report"
+
+[local]
+workers = 4                       # four PDFs at once, one thread each: light on the machine

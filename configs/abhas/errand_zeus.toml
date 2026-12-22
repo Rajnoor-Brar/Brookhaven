@@ -14,6 +14,8 @@ assignment    = "abhas"
 configuration = "abhas_100k"
 sweep_runs   = ["abhas_10M", "rajnoor_10M", "vs_10M"]
 threads       = 1
-parallelism   = 24
 library       = true
 chain         = [["pythia", "rivet"], "yd2rt"]
+
+[local]
+workers = 24

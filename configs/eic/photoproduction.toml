@@ -18,7 +18,6 @@ configuration = "pythia_pdfs_energies_pthatmin"
 events      = 10_000_000
 threads     = 1
 # serial      = 4
-parallelism = 4                      # Sherpa runs one process per point
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]
 library = true
@@ -50,10 +49,13 @@ draw        = ["totality", "energies_curves", "pdf_curves"]
 title       = "Sherpa 3: beam settings x polarisation"
 description = "Sherpa 3: the eight beam settings x the electron's polarisation; MSHT 20 LO 130, pT-min 6 GeV"
 events      = 1_00_000
-parallelism = 3
+local.workers = 3
 points      = { energies = "all", polarisation = "all" }
 fixed       = { generator = "sh3", pdf = "MSHT20lo_as130", ptmin = "pth40" }
 draw        = ["totality", "energies_curves", "polarisation_curves"]
 
 [report]
 template = "eic/reports/photoproduction_report"
+
+[local]
+workers = 4                      # Sherpa runs one process per point

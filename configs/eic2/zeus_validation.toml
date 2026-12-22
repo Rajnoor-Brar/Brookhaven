@@ -17,7 +17,6 @@ configuration = "validation"
 events      = 1_000_000                 # as Run 14
 threads     = 1
 serial      = 3
-parallelism = 15
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]            # the sets each configuration draws, unless it names its own
 library = true
@@ -200,3 +199,6 @@ draw        = ["totality", "pthatmin_curves", "pthatmin_py8_sh3lo", "pthatmin_py
 
 [report]
 template = "eic/reports/zeus_validation_report"
+
+[local]
+workers = 15

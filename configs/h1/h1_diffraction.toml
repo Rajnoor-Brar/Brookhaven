@@ -22,7 +22,6 @@ assignment  = "eic"
 configuration = "fig_repro"
 events      = 1_000_000                # ~1.3% pass H1's selection: ~26k events, ~75 min a point
 threads     = 1
-parallelism = 24
 # serial=1
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]
@@ -453,3 +452,6 @@ description = "Pythia 8 at HERA against H1 2015 diffractive dijets: proton PDF (
 points      = { pdf = ["NNPDF23lo", "NNPDF23nlo", "PDF4LHC21", "NNPDF40lo_as01180"], ptmin = ["pth20", "pth40", "pth60", "pth10", "pth50"], ptref = ["pt28", "pt32", "pt36"], leptonpdf = "all" }
 fixed       = { generator = "py8", pomset = "fitBlo", sampletype = "st4", processtype = "mix", qedl = "qedLoff" }
 draw        = ["totality", "pdf_curves", "ptmin_curves", "ptref_curves", "lepton_four", "ptref_lpdf"]
+
+[local]
+workers = 24

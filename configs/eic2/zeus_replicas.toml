@@ -15,7 +15,6 @@ assignment  = "eic"
 configuration = "replicas"
 events      = 100_000
 threads     = 1                       # seeds below are spaced by 1000, far over `threads`: no overlapping blocks
-parallelism = 4
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["replica_curves"]
 
@@ -34,3 +33,6 @@ draw        = ["replica_curves"]
 
 [report]
 template = "eic/reports/zeus_report"
+
+[local]
+workers = 4

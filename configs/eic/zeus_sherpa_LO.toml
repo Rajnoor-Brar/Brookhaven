@@ -22,7 +22,6 @@ sweep_runs  = false                    # every configuration below, in file orde
 events      = 1_000_000
 # serial = 2
 threads     = 8
-parallelism = 20
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]            # the sets each configuration draws, unless it names its own
 
@@ -147,3 +146,6 @@ draw        = ["totality", "mpi_curves", "electron_pdf_curves"]
 
 [report]
 template = "eic/reports/zeus_report"
+
+[local]
+workers = 20

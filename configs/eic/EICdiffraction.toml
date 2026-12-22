@@ -27,7 +27,6 @@ configuration = "best"
 sweep_runs  = ["best", "reproduced"]
 events      = 1_000_000
 threads     = 1
-parallelism = 12                       # ~2 cores a point on 24 cores
 chain       = [["@generator", "rivet"], "yd2rt"]
 draw        = ["totality"]
 
@@ -165,3 +164,6 @@ description = "Pythia 8 diffractive dijet photoproduction, H1 2015's selection a
 points      = { pdf = "all", energies = "all" }
 fixed       = { generator = "py8", leptonpdf = "lpdfoff", ptmin = "pth20" }
 draw        = ["totality", "energies_curves", "pdf_curves_reproduced"]
+
+[local]
+workers = 12                       # ~2 cores a point on 24 cores
