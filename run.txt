@@ -1,0 +1,18 @@
+pythia · 01  ·  small_sweep_10M
+   - 21 point(s), 10000000 events, 1 threads, 22 at once (~33 of 24 usable cores)
+   note: parallelism 22 needs ~33 cores, more than the 24 usable here: lower threads, copies or parallelism, or accept the oversubscription
+   note: 12 point(s) come from the library, not run again (first made by zeus/pythia/01_small_sweep_10M)
+── 12 points complete (--rerun to run them again)
+ NNPDF23nlo_pth08           | NNPDF23nlo_pth08p5         | NNPDF23nlo_pth09           | NNPDF23nlo_pth10           | NNPDF31_nlo_pdfas_pth08
+ NNPDF31_nlo_pdfas_pth08p5  | NNPDF31_nlo_pdfas_pth09    | NNPDF31_nlo_pdfas_pth10    | NNPDF31_nlo_luxqed_pth08   | NNPDF31_nlo_luxqed_pth08p5
+ NNPDF31_nlo_luxqed_pth09   | NNPDF31_nlo_luxqed_pth10
+
+   [NNPDF23nlo_pth07] pythia generating 362.0k/10.00M 843/s ETA 03:10:34 | rivet analysing 362.1k/10.00M 843/s ETA 03:10:34
+   [NNPDF23nlo_pth09p5] pythia generating 347.1k/10.00M 807/s ETA 03:19:18 | rivet analysing 347.1k/10.00M 807/s ETA 03:19:17
+   [NNPDF23nlo_pth13] pythia generating 329.7k/10.00M 768/s ETA 03:29:57 | rivet analysing 329.6k/10.00M 768/s ETA 03:29:57
+   [NNPDF31_nlo_pdfas_pth07] pythia generating 360.3k/10.00M 838/s ETA 03:11:43 | rivet analysing 360.2k/10.00M 838/s ETA 03:11:43
+   [NNPDF31_nlo_pdfas_pth09p5] pythia generating 345.8k/10.00M 805/s ETA 03:19:56 | rivet analysing 345.9k/10.00M 805/s ETA 03:19:57
+   [NNPDF31_nlo_pdfas_pth13] pythia generating 327.8k/10.00M 763/s ETA 03:31:22 | rivet analysing 327.7k/10.00M 763/s ETA 03:31:22
+   [NNPDF31_nlo_luxqed_pth07] pythia generating 359.5k/10.00M 836/s ETA 03:12:05 | rivet analysing 359.5k/10.00M 836/s ETA 03:12:05
+   [NNPDF31_nlo_luxqed_pth09p5] pythia generating 346.0k/10.00M 805/s ETA 03:19:55 | rivet analysing 345.9k/10.00M 805/s ETA 03:19:53
+   [NNPDF31_nlo_luxqed_pth13] pythia generating 327.1k/10.00M 761/s ETA 03:31:47 | rivet analysing 327.1k/10.00M 761/s ETA 03:31:47
