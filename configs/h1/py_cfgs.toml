@@ -97,7 +97,8 @@ events      = [10_000, 100_000, 1_000_000, 10_000_000]
 title       = "Pythia 8 diffraction: the reference figure's PDFs x pT-hat min x pT0Ref x lepton PDF"
 description = "Pythia 8 at HERA against H1 2015 diffractive dijets: proton PDF (NNPDF 2.3 LO, NNPDF 2.3 NLO, PDF4LHC21, NNPDF 4.0 LO) x pT-hat min 2, 4, 6 GeV x pT0Ref 2.8, 3.2, 3.6 GeV x the lepton PDF on/off; resolved + direct, QED shower off, Pomeron H1 Fit B LO, sampleType 4"
 points      = { pdf = ["NNPDF23lo", "NNPDF23nlo", "PDF4LHC21", "NNPDF40lo_as01180"], ptmin = "all", ptref = "all", leptonpdf = "all" }
-fixed       = { pomset = "fitBlo", sampletype = "st4", processtype = "mix", qedl = "qedLoff" }
+# the photon resolved + direct: py_h1.cmnd's own Photon:ProcessType = 0, so processtype is left out
+fixed       = { pomset = "fitBlo", sampletype = "st4", qedl = "qedLoff" }
 draw        = ["totality", "pdf_curves", "ptmin_curves", "ptref_curves", "lepton_four", "ptref_lpdf"]
 events      = [10_000, 100_000, 1_000_000, 10_000_000]
 

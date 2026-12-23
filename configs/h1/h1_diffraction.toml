@@ -2,15 +2,15 @@
 # (H1_2015_I1343110, leading proton in the VFPS): the gap-survival treatment (sampleType), the Pomeron PDF,
 # MPI's pT0Ref and the minimal pT of the hard process.
 #
-#   heimdall run eic/h1_diffraction                     the configuration [errand].run names (pdf_ptmin)
-#   heimdall run eic/h1_diffraction sampletype_pomset   another
+#   heimdall run h1/h1_diffraction                      the configuration [errand].run names (pdf_ptmin)
+#   heimdall run h1/h1_diffraction sampletype_pomset   another
 #
 # The generator is common_both.toml's; the beams, H1's data, the three proton PDFs and the Pythia quantities are
 # here. The card is h1_diffraction.cmnd: Pomeron from the proton, H1 Fit B LO flux and PDF, sampleType 4,
 # pT0Ref 3.2, pT-hat min 3 GeV. Pythia only: Sherpa 3.0.5 has no hard-diffraction framework.
 
 [file]
-import = ["common_both"]
+import = ["eic/common_both"]
 
 [file.vars]
 pythia_card = "h1_diffraction.cmnd"
@@ -18,7 +18,7 @@ sherpa_card = "zeus.yaml"              # unused (Pythia only); common_both.toml'
 
 [errand]
 name        = "h1_diffraction"
-assignment  = "eic"
+assignment  = "h1"
 configuration = "fig_repro"
 events      = 1_000_000                # ~1.3% pass H1's selection: ~26k events, ~75 min a point
 threads     = 1

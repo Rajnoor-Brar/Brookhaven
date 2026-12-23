@@ -25,8 +25,8 @@
 # chain with 12 + 10 shards 27.1 s.
 
 [file]
-import = [{ from = "zeus_validation", only = ["static", "quantities", "tools", "plot",
-                                             "errand.cfgs.default3", "errand.cfgs.default4"] }]
+import = [{ from = "zeus_validation", only = ["quantities", "tools", "plot",
+                                             "cfgs.default3", "cfgs.default4"] }]
 
 [errand]
 serial        = 3             # zeus_validation's is 2: the same run folder, these beside its own
@@ -42,7 +42,7 @@ generate_cards = ["pythia", "rivet"]   # their cards in the context file
 
 [cfgs.default]            # default3 and default4 (imported) extend it
 description = "Proton-PDF comparison at 27.5x920 GeV e+p against ZEUS 2012, in one process"
-vary        = ["pdf"]
+points      = "pdf"
 
 [tools.inproc]                # the integrated program (V21, V33)
 uses           = "module"

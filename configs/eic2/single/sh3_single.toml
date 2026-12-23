@@ -2,10 +2,10 @@
 # pT-hat min 12 GeV, as records/eic/zeus/02_validation/config/sh3_SAS2M_nompi_MSHT20lo_as130_pth120
 # (point.toml, sherpa.yaml). Everything but the seed is zeus_validation.toml's; the seed is the quantity below.
 #
-#   heimdall run eic/single/sh3_single --plan
+#   heimdall run eic2/single/sh3_single --plan
 
 [file]
-import = ["eic/zeus_validation"]
+import = ["eic2/zeus_validation"]
 
 [errand]
 name        = "zeus_single"

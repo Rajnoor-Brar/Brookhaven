@@ -27,6 +27,18 @@ draw        = ["totality"]            # the sets each configuration draws, unles
 # ── Sherpa's quantities ────────────────────────────────────────────────────────────────────────────
 # (compounds: Heimdall expands a compound only in the file that defines it, so they are here, not in common_zeus.toml)
 
+# The proton's PDF: common_both.toml's three, and the three more that configurations here name, commented out there.
+[quantities.pdf]
+to     = { sherpa = "PDF_SET[1]" }
+points = [
+  { tag = "MSHT20lo_as130",          value = "MSHT20lo_as130",            label = "MSHT 20 LO 130" },
+  { tag = "PDF4LHC21",               value = "PDF4LHC21_40_pdfas",        label = "PDF4LHC21" },
+  { tag = "NNPDF23lo",               value = "NNPDF23_lo_as_0130_qed",    label = "NNPDF 2.3 QCD+QED LO" },
+  { tag = "MSTW08lo",                value = "MSTW2008lo68cl",            label = "MSTW 2008 LO 68" },
+  { tag = "NNPDF40lo_as01180",       value = "NNPDF40_lo_as_01180",       label = "NNPDF 4.0 LO" },
+  { tag = "NNPDF40MCnlo_as01180qed", value = "NNPDF40MC_nlo_as_01180_qed", label = "NNPDF 4.0 MC QCD+QED NLO" },
+]
+
 # Sherpa's multiple-interaction handler: Amisic, or None.
 [quantities.mpi]
 description = "Sherpa's multiple interactions (MI_HANDLER)"
@@ -41,7 +53,6 @@ handler = { sherpa = "MI_HANDLER" }
 # The electron's (resolved photon's) PDF: its library and set, for the hard process and for MPI.
 [quantities.electron_pdf]
 description = "Sherpa's electron (resolved photon) PDF: its library and set, for the hard process and MPI"
-exclude = [1]                          # None is the direct card's only: never varied
 fixed  = "SAS2M"
 points = [
   { tag = "None",   library = "None",       set = "None",   mpi_library = "None",       mpi_set = "None",   label = "no photon PDF (direct)" },
@@ -138,35 +149,35 @@ look   = { colour = "pdf", line = "electron_pdf" }
 [cfgs.nlo_central]
 title       = "Sherpa 3 (NLO): the central point, weighted and unweighted"
 description = "Sherpa 3 MC@NLO resolved photoproduction at HERA against ZEUS 2012: NNPDF4.0 MC NLO, SaS 2M, MPI, DR 0.8, PTMin 12 GeV; Weighted 10M and Unweighted 1M"
-vary        = ["evgen"]
+points      = "evgen"
 fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", electron_pdf = "SAS2M", mpi = "mpi", jet_ptmin = "jpt12", jet_dr = "dr08" }
 draw        = ["totality", "evgen_curves"]
 
 [cfgs.nlo_pdf]
 title       = "Sherpa 3 (NLO): proton PDF"
 description = "Sherpa 3 MC@NLO at HERA: the proton's PDF (NNPDF4.0 MC NLO, NNPDF4.0 LO, MSHT20 LO) x the generation mode; the rest central"
-vary        = [{ points = [{ pdf = "NNPDF40MCnlo_as01180qed" }, { pdf = "NNPDF40lo_as01180" }, { pdf = "MSHT20lo_as130" }] }, "evgen"]
+points      = { pdf = ["NNPDF40MCnlo_as01180qed", "NNPDF40lo_as01180", "MSHT20lo_as130"], evgen = "all" }
 fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", jet_ptmin = "jpt12", jet_dr = "dr08" }
 draw        = ["totality", "pdf_curves", "evgen_curves"]
 
 [cfgs.nlo_epdf]
 title       = "Sherpa 3 (NLO): photon PDF"
 description = "Sherpa 3 MC@NLO at HERA: the resolved photon's PDF (SaS 2M, CJK LO) x the generation mode; the rest central"
-vary        = [{ points = [{ electron_pdf = "SAS2M" }, { electron_pdf = "CJKLLO" }] }, "evgen"]
+points      = { electron_pdf = ["SAS2M", "CJKLLO"], evgen = "all" }
 fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", mpi = "mpi", jet_ptmin = "jpt12", jet_dr = "dr08" }
 draw        = ["totality", "electron_pdf_curves", "evgen_curves"]
 
 [cfgs.nlo_mpi]
 title       = "Sherpa 3 (NLO): MPI on and off"
 description = "Sherpa 3 MC@NLO at HERA: Amisic MPI on and off x the generation mode; the rest central"
-vary        = ["mpi", "evgen"]
+points      = { mpi = "all", evgen = "all" }
 fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", electron_pdf = "SAS2M", jet_ptmin = "jpt12", jet_dr = "dr08" }
 draw        = ["totality", "mpi_curves", "evgen_curves"]
 
 [cfgs.nlo_ptmin]
 title       = "Sherpa 3 (NLO): generation PTMin 10 and 12 GeV"
 description = "Sherpa 3 MC@NLO at HERA: FastjetFinder PTMin 10 and 12 GeV (should agree above ZEUS's 17 GeV) x the generation mode; the rest central"
-vary        = [{ points = [{ jet_ptmin = "jpt10" }, { jet_ptmin = "jpt12" }] }, "evgen"]
+points      = { jet_ptmin = ["jpt10", "jpt12"], evgen = "all" }
 fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", electron_pdf = "SAS2M", mpi = "mpi", jet_dr = "dr08" }
 draw        = ["totality", "jet_ptmin_curves", "evgen_curves"]
 
@@ -174,7 +185,7 @@ draw        = ["totality", "jet_ptmin_curves", "evgen_curves"]
 title       = "Sherpa 3 (LO): direct photoproduction"
 description = "Sherpa 3 LO direct photoproduction (zeus_LO_direct.yaml: the photon in the matrix element) at HERA, NNPDF4.0 MC NLO, DR 0.8, PTMin 12 GeV, no MPI; Weighted and Unweighted"
 vars        = { sherpa_card = "zeus_LO_direct.yaml" }
-vary        = ["evgen"]
+points      = "evgen"
 fixed       = { generator = "sh3", pdf = "NNPDF40MCnlo_as01180qed", electron_pdf = "None", mpi = "nompi", jet_ptmin = "jpt12", jet_dr = "dr08" }
 draw        = ["totality", "evgen_curves"]
 
@@ -182,34 +193,34 @@ draw        = ["totality", "evgen_curves"]
 [cfgs.sherpa_single]
 title       = "Sherpa 3: MSHT20 LO, DR 0.4, MPI, PTMin 6 GeV"
 description = "Sherpa 3 at one point: MSHT20 LO, FastjetFinder DR 0.4, PTMin 6 GeV, MPI, at HERA, against ZEUS 2012"
-vary        = []
+points      = []
 fixed       = { generator = "sh3", electron_pdf = "SAS2M", mpi = "mpi", jet_ptmin = "jpt06", pdf = "MSHT20lo_as130", jet_dr = "dr04" }
 
 [cfgs.epdf_pdf]
 title       = "Sherpa 3 (NLO): electron PDF x proton PDF"
 description = "Sherpa 3 (NLO) at HERA: the electron's PDF (SaS 2M, CJK LO) x the proton's PDF, a curve per value of each in turn and one set with both together; jet pT-min, DR and MPI fixed"
-vary        = ["electron_pdf", "pdf"]
+points      = { electron_pdf = "!None", pdf = ["MSHT20lo_as130", "PDF4LHC21", "NNPDF23lo"] }        # None is the direct card's only
 fixed       = { generator = "sh3", jet_ptmin = "jpt06", jet_dr = "dr04", mpi = "mpi" }
 draw        = ["totality", "electron_pdf_curves", "pdf_curves", "electron_pdf_pdf_together"]
 
 [cfgs.epdf_jet_ptmin]
 title       = "Sherpa 3 (NLO): electron PDF x jet pT-min"
 description = "Sherpa 3 (NLO) at HERA: the electron's PDF x FastjetFinder PTMin, a curve per value of each in turn; proton PDF, DR and MPI fixed"
-vary        = ["electron_pdf", "jet_ptmin"]
+points      = { electron_pdf = "!None", jet_ptmin = "all" }        # None is the direct card's only
 fixed       = { generator = "sh3", pdf = "MSTW08lo", jet_dr = "dr04", mpi = "mpi" }
 draw        = ["totality", "electron_pdf_curves", "jet_ptmin_curves"]
 
 [cfgs.pdf_jet_ptmin]
 title       = "Sherpa 3 (NLO): proton PDF x jet pT-min"
 description = "Sherpa 3 (NLO) at HERA: the proton's PDF x FastjetFinder PTMin, a curve per value of each in turn; electron PDF, DR and MPI fixed"
-vary        = ["pdf", "jet_ptmin"]
+points      = { pdf = ["MSHT20lo_as130", "PDF4LHC21", "NNPDF23lo"], jet_ptmin = "all" }
 fixed       = { generator = "sh3", electron_pdf = "SAS2M", jet_dr = "dr04", mpi = "mpi" }
 draw        = ["totality", "pdf_curves", "jet_ptmin_curves"]
 
 [cfgs.pdf_epdf_ptmin]
 title       = "Sherpa 3 (NLO): proton PDF x jet pT-min"
 description = "Sherpa 3 (NLO) at HERA: the proton's PDF x FastjetFinder PTMin, a curve per value of each in turn; electron PDF, DR and MPI fixed"
-vary        = ["pdf", "jet_ptmin","electron_pdf"]
+points      = { pdf = ["MSHT20lo_as130", "PDF4LHC21", "NNPDF23lo"], jet_ptmin = "all", electron_pdf = "!None" }        # None is the direct card's only
 fixed       = { generator = "sh3", jet_dr = "dr04", mpi = "mpi" }
 draw        = ["totality", "pdf_curves", "jet_ptmin_curves"]
 
@@ -230,7 +241,7 @@ draw        = ["totality", "pdf_curves", "jet_ptmin_curves"]
 [cfgs.mpi]
 title       = "Sherpa 3 (NLO): MPI"
 description = "Sherpa 3 (NLO) at HERA: MPI on and off x FastjetFinder DR 0.2, 0.4, 0.8, a curve per value of each in turn and one set with both together; proton PDF, electron PDF and jet pT-min fixed"
-vary        = ["mpi", "jet_dr"]
+points      = { mpi = "all", jet_dr = "all" }
 fixed       = { generator = "sh3", pdf = "MSHT20lo_as130", electron_pdf = "SAS2M", jet_ptmin = "jpt06" }
 draw        = ["totality", "mpi_curves", "jet_dr_curves", "mpi_dr_together"]
 

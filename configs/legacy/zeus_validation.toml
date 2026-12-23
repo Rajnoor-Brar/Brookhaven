@@ -34,14 +34,16 @@ assignment    = "PhotoProduction"
 configuration = "single"
 sweep_runs    = ["default3", "default4"]
 seed = "random"
-parallelism   = 2
 threads       = 6
 chain         = [["pythia", "rivet"], "yd2rt"]   # every configuration's chain (V99)
+
+[local]
+workers = 2
 
 [cfgs.default]
 events      = 25_000_000
 description = "Proton-PDF comparison at 27.5x920 GeV e+p against ZEUS 2012 (built-in Rivet analysis)"
-vary        = ["pdf"]
+points      = "pdf"
 
 # The same comparison at more events: each is `default` with its own folder and event count.
 [cfgs.default01]
@@ -77,12 +79,12 @@ events      = 200_000_000
 [cfgs.ptref]
 description = "MPI pT0Ref scan, 2.8–3.4 GeV, at 27.5x920 GeV e+p (the zeus_ptref/ptref*.cmnd set)"
 events      = 200_000_000
-vary        = ["pt0ref"]
+points      = "pt0ref"
 
 [cfgs.mpi]
 description = "Multiparton interactions on vs off, at the static pT0Ref (zeus_ptref/nompi.cmnd)"
 events      = 200_000_000
-vary        = ["mpi"]
+points      = "mpi"
 
 [cfgs.single]
 events      = 25_000_000

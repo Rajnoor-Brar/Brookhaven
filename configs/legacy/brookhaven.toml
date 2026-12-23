@@ -46,7 +46,14 @@ output         = "photo.yoda" # as the imported rivet table's, which yd2rt and m
 folder      = "Energies_10M"
 events      = 10_000_000
 description = "Electron–ion comparison: each nucleus at its own beam energy, 9 GeV electrons"
-vary        = [["ions", "energies", "nuclear"]]   # entangled: the n-th of each together
+points      = [                                   # the n-th of each together
+  { ions = "p",     energies = "9x130",  nuclear = "free" },
+  { ions = "p275",  energies = "9x275",  nuclear = "free275" },
+  { ions = "d",     energies = "9x130d", nuclear = "npdf" },
+  { ions = "He4",   energies = "9x166",  nuclear = "npdfHe" },
+  { ions = "Ag107", energies = "9x115",  nuclear = "npdfAg" },
+  { ions = "Au197", energies = "9x100",  nuclear = "npdfAu" },
+]
 
 [quantities.energies]                         # [E_A per nucleon, E_e] in GeV: beam A is the proton
 points = [
