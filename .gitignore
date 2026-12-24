@@ -79,3 +79,7 @@ __pycache__/
 # The papers (literature/README.md lists them)
 literature/*
 !literature/README.md
+
+# Local data files
+datasets/*.db
+datasets/*.parquet
